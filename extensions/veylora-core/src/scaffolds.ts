@@ -1,4 +1,4 @@
-export const SCAFFOLD_IDS = ['python', 'node', 'typescript', 'rust', 'go', 'web'] as const;
+export const SCAFFOLD_IDS = ['python', 'node', 'typescript', 'rust', 'go', 'java', 'web'] as const;
 
 export type ScaffoldId = (typeof SCAFFOLD_IDS)[number];
 
@@ -273,6 +273,55 @@ const SCAFFOLDS: readonly ScaffoldTemplate[] = [
     ]
   },
   {
+    id: 'java',
+    label: 'Java',
+    detail: 'Maven project with a simple App.java, no third-party dependencies',
+    openPath: 'src/main/java/App.java',
+    files: (context) => [
+      {
+        relativePath: 'pom.xml',
+        contents: pomXml(context.projectName)
+      },
+      {
+        relativePath: 'src/main/java/App.java',
+        contents: javaMain(context.displayName)
+      },
+      {
+        relativePath: '.gitignore',
+        contents: 'target/\n*.class\n.DS_Store\n'
+      },
+      {
+        relativePath: '.vscode/tasks.json',
+        contents: tasksJson([
+          {
+            label: 'Maven compile',
+            type: 'shell',
+            command: 'mvn',
+            args: ['compile'],
+            group: { kind: 'build', isDefault: true },
+            problemMatcher: []
+          },
+          {
+            label: 'Maven package',
+            type: 'shell',
+            command: 'mvn',
+            args: ['package'],
+            problemMatcher: []
+          }
+        ])
+      },
+      {
+        relativePath: 'README.md',
+        contents: readme(
+          context.displayName,
+          'Local Java Maven app created with Veylora. No third-party dependencies.',
+          'mvn compile && mvn exec:java',
+          'Requires JDK 17+ and Maven. `mvn test` runs tests (none by default).'
+        )
+      }
+    ]
+  },
+  {
     id: 'web',
     label: 'Web',
     detail: 'Static HTML, CSS, and JS with no third-party requests',
@@ -479,42 +528,15 @@ function tasksJson(tasks: unknown[]): string {
 }
 
 function pyproject(name: string): string {
-  return `[project]
-name = ${JSON.stringify(name)}
-version = "0.1.0"
-description = "Python app scaffolded by Veylora."
-requires-python = ">=3.11"
-readme = "README.md"
-
-[tool.veylora]
-template = "python"
-privacy = "local-only"
-`;
+  return `[project]\nname = ${JSON.stringify(name)}\nversion = \"0.1.0\"\ndescription = \"Python app scaffolded by Veylora.\"\nrequires-python = \">=3.11\"\nreadme = \"README.md\"\n\n[tool.veylora]\ntemplate = \"python\"\nprivacy = \"local-only\"\n`;
 }
 
 function pythonMain(displayName: string): string {
-  return `"""Entry point for this Veylora Python project."""
-
-
-def main() -> None:
-    print(${JSON.stringify(displayName)})
-
-
-if __name__ == "__main__":
-    main()
-`;
+  return `\"\"\"Entry point for this Veylora Python project.\"\"\"\n\n\ndef main() -> None:\n    print(${JSON.stringify(displayName)})\n\n\nif __name__ == \"__main__\":\n    main()\n`;
 }
 
 function pythonGitignore(): string {
-  return `__pycache__/
-*.py[cod]
-.venv/
-venv/
-.pytest_cache/
-.mypy_cache/
-dist/
-*.egg-info/
-`;
+  return `__pycache__/\n*.py[cod]\n.venv/\nvenv/\n.pytest_cache/\n.mypy_cache/\ndist/\n*.egg-info/\n`;
 }
 
 function nodePackage(name: string): string {
@@ -535,28 +557,11 @@ function nodePackage(name: string): string {
 }
 
 function nodeIndex(displayName: string): string {
-  return `import { pathToFileURL } from 'node:url';
-
-export function greet(name = ${JSON.stringify(displayName)}) {
-  return \`Hello from \${name}\`;
-}
-
-const invokedDirectly = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
-if (invokedDirectly) {
-  console.log(greet());
-}
-`;
+  return `import { pathToFileURL } from 'node:url';\n\nexport function greet(name = ${JSON.stringify(displayName)}) {\n  return \`Hello from \${name}\`;\n}\n\nconst invokedDirectly = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;\nif (invokedDirectly) {\n  console.log(greet());\n}\n`;
 }
 
 function nodeTest(): string {
-  return `import test from 'node:test';
-import assert from 'node:assert/strict';
-import { greet } from './index.js';
-
-test('greet names the caller', () => {
-  assert.match(greet('demo'), /demo/);
-});
-`;
+  return `import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { greet } from './index.js';\n\ntest('greet names the caller', () => {\n  assert.match(greet('demo'), /demo/);\n});\n`;
 }
 
 function tsPackage(name: string): string {
@@ -602,171 +607,58 @@ function tsConfig(): string {
 }
 
 function tsIndex(displayName: string): string {
-  return `export function greet(name = ${JSON.stringify(displayName)}): string {
-  return \`Hello from \${name}\`;
-}
-
-if (import.meta.url === \`file://\${process.argv[1]}\` || process.argv[1]?.endsWith('index.js')) {
-  console.log(greet());
-}
-`;
+  return `export function greet(name = ${JSON.stringify(displayName)}): string {\n  return \`Hello from \${name}\`;\n}\n\nif (import.meta.url === \`file://\${process.argv[1]}\` || process.argv[1]?.endsWith('index.js')) {\n  console.log(greet());\n}\n`;
 }
 
 function tsTest(): string {
-  return `import test from 'node:test';
-import assert from 'node:assert/strict';
-import { greet } from './index.ts';
-
-test('greet names the caller', () => {
-  assert.match(greet('demo'), /demo/);
-});
-`;
+  return `import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { greet } from './index.ts';\n\ntest('greet names the caller', () => {\n  assert.match(greet('demo'), /demo/);\n});\n`;
 }
 
 function cargoToml(name: string): string {
-  return `[package]
-name = ${JSON.stringify(name)}
-version = "0.1.0"
-edition = "2021"
-description = "Rust binary scaffolded by Veylora."
-
-[dependencies]
-`;
+  return `[package]\nname = ${JSON.stringify(name)}\nversion = \"0.1.0\"\nedition = \"2021\"\ndescription = \"Rust binary scaffolded by Veylora.\"\n\n[dependencies]\n`;
 }
 
 function rustMain(displayName: string): string {
-  return `fn main() {
-    println!("${displayName.replace(/"/g, '\\"')}");
-}
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn it_works() {
-        assert!(true);
-    }
-}
-`;
+  return `fn main() {\n    println!(\"${displayName.replace(/\"/g, '\\\\\"')}\");\n}\n\n#[cfg(test)]\nmod tests {\n    #[test]\n    fn it_works() {\n        assert!(true);\n    }\n}\n`;
 }
 
 function goMod(name: string): string {
-  return `module ${name}
-
-go 1.21
-`;
+  return `module ${name}\n\ngo 1.21\n`;
 }
 
 function goMain(displayName: string): string {
-  return `package main
-
-import "fmt"
-
-func main() {
-	fmt.Println(${JSON.stringify(displayName)})
+  return `package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(${JSON.stringify(displayName)})\n}\n`;
 }
-`;
+
+function pomXml(name: string): string {
+  const safe = name.replace(/[^a-zA-Z0-9._-]/g, '-');
+  return `<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<project xmlns=\"http://maven.apache.org/POM/4.0.0\"\n         xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n         xsi:schemaLocation=\"http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd\">\n  <modelVersion>4.0.0</modelVersion>\n  <groupId>com.veylora</groupId>\n  <artifactId>${safe}</artifactId>\n  <version>0.1.0</version>\n  <packaging>jar</packaging>\n  <name>${safe}</name>\n  <description>Java app scaffolded by Veylora.</description>\n  <properties>\n    <maven.compiler.source>17</maven.compiler.source>\n    <maven.compiler.target>17</maven.compiler.target>\n    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>\n  </properties>\n  <build>\n    <plugins>\n      <plugin>\n        <groupId>org.codehaus.mojo</groupId>\n        <artifactId>exec-maven-plugin</artifactId>\n        <version>3.1.0</version>\n        <configuration>\n          <mainClass>App</mainClass>\n        </configuration>\n      </plugin>\n    </plugins>\n  </build>\n</project>\n`;
+}
+
+function javaMain(displayName: string): string {
+  const safe = displayName.replace(/\\/g, '\\\\').replace(/\"/g, '\\\"');
+  return `public class App {\n    public static void main(String[] args) {\n        System.out.println(\"${safe}\");\n    }\n}\n`;
 }
 
 function webHtml(displayName: string): string {
   const safe = escapeHtml(displayName);
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${safe}</title>
-  <link rel="stylesheet" href="./styles.css">
-</head>
-<body>
-  <main>
-    <p class="eyebrow">Veylora scaffold</p>
-    <h1>${safe}</h1>
-    <p id="status">Local page. No third-party scripts.</p>
-  </main>
-  <script src="./main.js"></script>
-</body>
-</html>
-`;
+  return `<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>${safe}</title>\n  <link rel=\"stylesheet\" href=\"./styles.css\">\n</head>\n<body>\n  <main>\n    <p class=\"eyebrow\">Veylora scaffold</p>\n    <h1>${safe}</h1>\n    <p id=\"status\">Local page. No third-party scripts.</p>\n  </main>\n  <script src=\"./main.js\"></script>\n</body>\n</html>\n`;
 }
 
 function webCss(): string {
-  return `:root {
-  color-scheme: light dark;
-  --bg: #0f1117;
-  --fg: #f4f6fb;
-  --muted: #b7c0d4;
-  --accent: #7c74f2;
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    --bg: #f7f8fc;
-    --fg: #171923;
-    --muted: #4b556d;
-    --accent: #5146c8;
-  }
-}
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  background: var(--bg);
-  color: var(--fg);
-  font-family: system-ui, sans-serif;
-}
-
-main {
-  max-width: 36rem;
-  padding: 2rem;
-}
-
-.eyebrow {
-  margin: 0;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent);
-  font-size: 0.75rem;
-}
-
-h1 {
-  font-size: 2.25rem;
-  margin: 0.25rem 0 0.75rem;
-}
-
-p {
-  color: var(--muted);
-  line-height: 1.5;
-}
-`;
+  return `:root {\n  color-scheme: light dark;\n  --bg: #0f1117;\n  --fg: #f4f6fb;\n  --muted: #b7c0d4;\n  --accent: #7c74f2;\n}\n\n@media (prefers-color-scheme: light) {\n  :root {\n    --bg: #f7f8fc;\n    --fg: #171923;\n    --muted: #4b556d;\n    --accent: #5146c8;\n  }\n}\n\nbody {\n  margin: 0;\n  min-height: 100vh;\n  display: grid;\n  place-items: center;\n  background: var(--bg);\n  color: var(--fg);\n  font-family: system-ui, sans-serif;\n}\n\nmain {\n  max-width: 36rem;\n  padding: 2rem;\n}\n\n.eyebrow {\n  margin: 0;\n  letter-spacing: 0.08em;\n  text-transform: uppercase;\n  color: var(--accent);\n  font-size: 0.75rem;\n}\n\nh1 {\n  font-size: 2.25rem;\n  margin: 0.25rem 0 0.75rem;\n}\n\np {\n  color: var(--muted);\n  line-height: 1.5;\n}\n`;
 }
 
 function webJs(): string {
-  return `const status = document.querySelector('#status');
-if (status) {
-  status.textContent = 'Ready — running locally in Veylora.';
-}
-`;
+  return `const status = document.querySelector('#status');\nif (status) {\n  status.textContent = 'Ready — running locally in Veylora.';\n}\n`;
 }
 
 function readme(displayName: string, summary: string, command: string, note: string): string {
-  return `# ${displayName}
-
-${summary}
-
-## Run
-
-\`\`\`bash
-${command}
-\`\`\`
-
-${note}
-`;
+  return `# ${displayName}\n\n${summary}\n\n## Run\n\n\`\`\`bash\n${command}\n\`\`\`\n\n${note}\n`;
 }
 
 function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (character) => {
+  return value.replace(/[&<>\"']/g, (character) => {
     switch (character) {
       case '&':
         return '&' + 'amp;';
@@ -774,9 +666,9 @@ function escapeHtml(value: string): string {
         return '&' + 'lt;';
       case '>':
         return '&' + 'gt;';
-      case '"':
+      case '\"':
         return '&' + 'quot;';
-      case "'":
+      case \"'\"::
         return '&' + '#39;';
       default:
         return character;
