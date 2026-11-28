@@ -1,4 +1,4 @@
-export const SCAFFOLD_IDS = ['python', 'node', 'typescript', 'web'] as const;
+export const SCAFFOLD_IDS = ['python', 'node', 'typescript', 'rust', 'go', 'web'] as const;
 
 export type ScaffoldId = (typeof SCAFFOLD_IDS)[number];
 
@@ -170,6 +170,104 @@ const SCAFFOLDS: readonly ScaffoldTemplate[] = [
           'Local TypeScript app created with Veylora. Strict mode, privacy-first.',
           'npm run build && npm start',
           'Requires Node.js 22+. `npm test` uses the built-in runner. `npm run build` emits to dist/.'
+        )
+      }
+    ]
+  },
+  {
+    id: 'rust',
+    label: 'Rust',
+    detail: 'Cargo binary with edition 2021, no third-party crates',
+    openPath: 'src/main.rs',
+    files: (context) => [
+      {
+        relativePath: 'Cargo.toml',
+        contents: cargoToml(context.projectName)
+      },
+      {
+        relativePath: 'src/main.rs',
+        contents: rustMain(context.displayName)
+      },
+      {
+        relativePath: '.gitignore',
+        contents: 'target/\nCargo.lock\n.DS_Store\n'
+      },
+      {
+        relativePath: '.vscode/tasks.json',
+        contents: tasksJson([
+          {
+            label: 'Cargo build',
+            type: 'shell',
+            command: 'cargo',
+            args: ['build'],
+            group: { kind: 'build', isDefault: true },
+            problemMatcher: '$rustc'
+          },
+          {
+            label: 'Cargo run',
+            type: 'shell',
+            command: 'cargo',
+            args: ['run'],
+            problemMatcher: []
+          }
+        ])
+      },
+      {
+        relativePath: 'README.md',
+        contents: readme(
+          context.displayName,
+          'Local Rust binary created with Veylora. No external crates.',
+          'cargo run',
+          'Requires Rust 1.70+ (edition 2021). `cargo test` runs the unit tests.'
+        )
+      }
+    ]
+  },
+  {
+    id: 'go',
+    label: 'Go',
+    detail: 'Go module with a main package, stdlib only',
+    openPath: 'main.go',
+    files: (context) => [
+      {
+        relativePath: 'go.mod',
+        contents: goMod(context.projectName)
+      },
+      {
+        relativePath: 'main.go',
+        contents: goMain(context.displayName)
+      },
+      {
+        relativePath: '.gitignore',
+        contents: '*.exe\n*.exe~\n*.dll\n*.so\n*.dylib\n.DS_Store\n'
+      },
+      {
+        relativePath: '.vscode/tasks.json',
+        contents: tasksJson([
+          {
+            label: 'Go build',
+            type: 'shell',
+            command: 'go',
+            args: ['build', '.'],
+            group: { kind: 'build', isDefault: true },
+            problemMatcher: []
+          },
+          {
+            label: 'Go run',
+            type: 'shell',
+            command: 'go',
+            args: ['run', '.'],
+            problemMatcher: []
+          }
+        ])
+      },
+      {
+        relativePath: 'README.md',
+        contents: readme(
+          context.displayName,
+          'Local Go module created with Veylora. Standard library only.',
+          'go run .',
+          'Requires Go 1.21+. `go test ./...` runs the tests.'
         )
       }
     ]
@@ -522,6 +620,50 @@ import { greet } from './index.ts';
 test('greet names the caller', () => {
   assert.match(greet('demo'), /demo/);
 });
+`;
+}
+
+function cargoToml(name: string): string {
+  return `[package]
+name = ${JSON.stringify(name)}
+version = "0.1.0"
+edition = "2021"
+description = "Rust binary scaffolded by Veylora."
+
+[dependencies]
+`;
+}
+
+function rustMain(displayName: string): string {
+  return `fn main() {
+    println!("${displayName.replace(/"/g, '\\"')}");
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn it_works() {
+        assert!(true);
+    }
+}
+`;
+}
+
+function goMod(name: string): string {
+  return `module ${name}
+
+go 1.21
+`;
+}
+
+function goMain(displayName: string): string {
+  return `package main
+
+import "fmt"
+
+func main() {
+	fmt.Println(${JSON.stringify(displayName)})
+}
 `;
 }
 
