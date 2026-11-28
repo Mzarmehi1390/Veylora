@@ -28,7 +28,7 @@ This document is the single entry point for another AI or developer taking over.
 | Ref | Meaning |
 | --- | --- |
 | `main` | Last merged foundation (Code-OSS adoption, Core ~0.2, basic CI) |
-| `develop/modern-foundation` | **Preferred work branch** — Core 0.4.11, scaffolds (incl. TypeScript/Rust/Go/Java), modern profile (refined), light theme, walkthrough, multi-root helpers, optional AI integration points, tasks helpers (incl. Rust/Go/TypeScript/Java) + richer health, dashboard project-kind display, HTML escaping fix, improved product icon, restored dashboard/commands entrypoint, multi-language snippets, release workflow, contribution guide. CI + Build green. |
+| `develop/modern-foundation` | **Preferred work branch** — Core 0.4.11, scaffolds (incl. TypeScript/Rust/Go/Java), modern profile (refined), light theme, walkthrough, multi-root helpers, optional AI integration points, tasks helpers (incl. Rust/Go/TypeScript/Java) + richer health, dashboard project-kind display, HTML escaping fix (syntax + Java test alignment), improved product icon, restored dashboard/commands entrypoint, multi-language snippets, release workflow, contribution guide. CI + Build green. |
 
 If `develop/modern-foundation` is not yet merged, continue from that branch (or merge it to `main` first).
 
@@ -62,13 +62,13 @@ Pinned upstream example (verify with `git submodule status`):
 - [x] Build workflow that packages VSIX
 - [x] Release workflow: tag `v*` publishes the VSIX plus `SHA256SUMS` on a GitHub Release
 - [x] Docs: architecture, upstream, licensing, roadmap, contribution guide, this handoff
-- [x] CI + Build green on latest develop/modern-foundation
+- [x] CI + Build green on latest develop/modern-foundation (after scaffolds HTML escape syntax fix + Java Maven schema test alignment)
 
 ---
 
 ## 7. Suggested next work (priority order)
 
-1. **Confirm CI + Build green** on `develop/modern-foundation` and merge to `main` (create/update PR; review and merge when ready).
+1. **Create and merge PR** from `develop/modern-foundation` to `main` (CI + Build already green). Owner review recommended.
 2. **Full Linux workbench compile** — harden `compile-workbench-linux` job against the pinned gulp/pnpm scripts (manual/tag only).
 3. **Open VSX publish** for `veylora-core` when ready.
 4. **Installers** — signed or portable archives after the workbench compile is reliable.
