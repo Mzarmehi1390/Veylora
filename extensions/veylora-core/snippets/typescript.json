@@ -1,0 +1,24 @@
+{
+  "Veylora TypeScript entry": {
+    "prefix": "vmain",
+    "body": [
+      "export function main(): void {",
+      "  console.log(${1:'Hello from Veylora'});",
+      "}",
+      "",
+      "if (import.meta.url === `file://${process.argv[1]}`) {",
+      "  main();",
+      "}"
+    ],
+    "description": "Create a simple TypeScript entry point."
+  },
+  "Typed function": {
+    "prefix": "vfn",
+    "body": [
+      "export function ${1:name}(${2:args}): ${3:void} {",
+      "  ${0}",
+      "}"
+    ],
+    "description": "Create a typed exported function."
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "Veylora HTML page": {
+    "prefix": "vpage",
+    "body": [
+      "<!DOCTYPE html>",
+      "<html lang=\"en\">",
+      "<head>",
+      "  <meta charset=\"UTF-8\">",
+      "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
+      "  <title>${1:Veylora Page}</title>",
+      "  <link rel=\"stylesheet\" href=\"./styles.css\">",
+      "</head>",
+      "<body>",
+      "  <main>",
+      "    <h1>${1:Veylora Page}</h1>",
+      "    <p id=\"status\">Local page. No third-party scripts.</p>",
+      "  </main>",
+      "  <script src=\"./main.js\"></script>",
+      "</body>",
+      "</html>"
+    ],
+    "description": "Scaffold a privacy-first static page."
+  }
+}

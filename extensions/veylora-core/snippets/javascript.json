@@ -1,0 +1,16 @@
+{
+  "Veylora Node entry": {
+    "prefix": "vmain",
+    "body": [
+      "export function main() {",
+      "  console.log(${1:'Hello from Veylora'});",
+      "}",
+      "",
+      "const invokedDirectly = process.argv[1] && import.meta.url.endsWith(process.argv[1]);",
+      "if (invokedDirectly) {",
+      "  main();",
+      "}"
+    ],
+    "description": "Create a simple ESM Node entry point."
+  }
+}

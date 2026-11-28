@@ -1,0 +1,24 @@
+{
+  "Veylora Rust main": {
+    "prefix": "vmain",
+    "body": [
+      "fn main() {",
+      "    println!(${1:\"Hello from Veylora\"});",
+      "}"
+    ],
+    "description": "Create a Rust binary entry point."
+  },
+  "Rust test module": {
+    "prefix": "vtest",
+    "body": [
+      "#[cfg(test)]",
+      "mod tests {",
+      "    #[test]",
+      "    fn ${1:it_works}() {",
+      "        assert!(true);",
+      "    }",
+      "}"
+    ],
+    "description": "Add a basic unit-test module."
+  }
+}

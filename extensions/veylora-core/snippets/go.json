@@ -1,0 +1,15 @@
+{
+  "Veylora Go main": {
+    "prefix": "vmain",
+    "body": [
+      "package main",
+      "",
+      "import \"fmt\"",
+      "",
+      "func main() {",
+      "\tfmt.Println(${1:\"Hello from Veylora\"})",
+      "}"
+    ],
+    "description": "Create a Go main package entry point."
+  }
+}

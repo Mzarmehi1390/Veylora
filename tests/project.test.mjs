@@ -22,7 +22,7 @@ test('Veylora Core declares dashboard, health, welcome, scaffold, profile, AI an
   assert.ok(commands.includes('veylora.configureAI'));
   assert.ok(commands.includes('veylora.configureTasks'));
   assert.equal(manifest.main, './dist/extension.js');
-  assert.equal(manifest.version, '0.4.9');
+  assert.equal(manifest.version, '0.4.10');
 });
 
 test('Veylora contributes activity bar view, themes, keybindings and walkthrough', () => {
@@ -55,6 +55,16 @@ test('modern defaults and optional AI configuration are declared', () => {
   assert.equal(props['veylora.ai.enabled'].default, false);
 });
 
+test('snippets are contributed for the main scaffold languages', () => {
+  const snippets = manifest.contributes.snippets.map((item) => item.language);
+  assert.ok(snippets.includes('python'));
+  assert.ok(snippets.includes('typescript'));
+  assert.ok(snippets.includes('javascript'));
+  assert.ok(snippets.includes('rust'));
+  assert.ok(snippets.includes('go'));
+  assert.ok(snippets.includes('html'));
+});
+
 test('the upstream Code - OSS source is pinned as a submodule', async () => {
   const modules = await readFile(new URL('../.gitmodules', import.meta.url), 'utf8');
   assert.ok(modules.includes('path = vendor/code-oss'));
@@ -65,7 +75,7 @@ test('cross-platform development commands point to Node orchestration scripts', 
   assert.equal(rootManifest.scripts.bootstrap, 'node scripts/bootstrap.mjs');
   assert.equal(rootManifest.scripts['dev:watch'], 'node scripts/watch.mjs');
   assert.equal(rootManifest.scripts['dev:launch'], 'node scripts/launch.mjs');
-  assert.equal(rootManifest.version, '0.4.9');
+  assert.equal(rootManifest.version, '0.4.10');
 });
 
 test('all Veylora Node orchestration scripts parse successfully', () => {
