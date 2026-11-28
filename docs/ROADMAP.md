@@ -34,6 +34,7 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 - [x] Dashboard project-kind display + correct HTML escaping in webviews
 - [x] Additional TypeScript project scaffold (Core 0.4.8) with strict tsconfig and tasks detection preference for `tsconfig.json`
 - [x] Rust and Go project scaffolds (Core 0.4.9) matching existing tasks helpers
+- [x] Multi-language snippets for scaffold languages (Core 0.4.10)
 - [ ] Open VSX publish for `veylora-core` when ready
 - [ ] Installers — signed or portable archives after workbench compile is reliable
 
@@ -46,4 +47,4 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 
 ## Notes
 
-Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: 0.4.9.
+Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: 0.4.10.

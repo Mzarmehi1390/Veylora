@@ -42,7 +42,7 @@ The upstream workbench provides the mature foundation for editing, tabs, command
 - Project templates for Python, Node, TypeScript, Rust, Go, and static web (existing files are never overwritten)
 - Workspace health check and richer runtime diagnostics
 - Keybindings (`Ctrl/Cmd+Shift+V` dashboard)
-- Veylora Dark and Light themes, Python snippets
+- Veylora Dark and Light themes, multi-language snippets (Python, TypeScript, JavaScript, Rust, Go, HTML)
 - Optional AI assistant integration points (provider-agnostic: Ollama, OpenAI-compatible, or custom endpoint; disabled by default)
 - Pinned upstream source for reproducible builds
 - Automated tests, TypeScript strict checks, VSIX packaging via GitHub Actions

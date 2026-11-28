@@ -14,7 +14,7 @@ This document is the single entry point for another AI or developer taking over.
 | --- | --- | --- |
 | **Runtime** | Real desktop IDE | `vendor/code-oss` (Git submodule → `microsoft/vscode`) |
 | **Product identity** | Name, Open VSX, no MS Marketplace | `scripts/apply-branding.mjs` → patches `product.json` |
-| **First-party features** | Dashboard, workspace, theme, diagnostics, scaffolds (Python/Node/TypeScript/Rust/Go/web), profile, tasks helpers (Node/Python/web/Rust/Go/TypeScript), multi-root helpers, optional AI points | `extensions/veylora-core/` |
+| **First-party features** | Dashboard, workspace, theme, diagnostics, scaffolds (Python/Node/TypeScript/Rust/Go/web), profile, tasks helpers (Node/Python/web/Rust/Go/TypeScript), multi-root helpers, optional AI points, multi-language snippets | `extensions/veylora-core/` |
 | **Dev orchestration** | Bootstrap / watch / launch | `scripts/*.mjs` |
 | **Legacy prototype** | Old PyQt6 editor — **reference only** | `veylora/`, `legacy/` |
 | **Compat entry** | `python main.py` → same Code-OSS launcher | `main.py` |
@@ -28,7 +28,7 @@ This document is the single entry point for another AI or developer taking over.
 | Ref | Meaning |
 | --- | --- |
 | `main` | Last merged foundation (Code-OSS adoption, Core ~0.2, basic CI) |
-| `develop/modern-foundation` | **Preferred work branch** — Core 0.4.9, scaffolds (incl. TypeScript/Rust/Go), modern profile (refined), light theme, walkthrough, multi-root helpers, optional AI integration points, tasks helpers (incl. Rust/Go/TypeScript) + richer health, dashboard project-kind display, HTML escaping fix, improved product icon, restored dashboard/commands entrypoint, release workflow, contribution guide. CI + Build green. |
+| `develop/modern-foundation` | **Preferred work branch** — Core 0.4.10, scaffolds (incl. TypeScript/Rust/Go), modern profile (refined), light theme, walkthrough, multi-root helpers, optional AI integration points, tasks helpers (incl. Rust/Go/TypeScript) + richer health, dashboard project-kind display, HTML escaping fix, improved product icon, restored dashboard/commands entrypoint, multi-language snippets, release workflow, contribution guide. CI + Build green. |
 
 If `develop/modern-foundation` is not yet merged, continue from that branch (or merge it to `main` first).
 
@@ -46,6 +46,7 @@ Pinned upstream example (verify with `git submodule status`):
 - [x] Core 0.4: project scaffolds for Python, Node, and static web (skip existing files, stamp `.veylora/workspace.json`)
 - [x] Core 0.4.8: TypeScript project scaffold (strict tsconfig, ESM, node:test) + tasks detection prefers `tsconfig.json`
 - [x] Core 0.4.9: Rust (Cargo) and Go (go.mod) project scaffolds + tasks helpers already covered them
+- [x] Core 0.4.10: multi-language snippets (Python, TypeScript, JavaScript, Rust, Go, HTML) with Veylora prefixes
 - [x] Modern settings profile (telemetry off, quieter watcher/search, folder-scoped) + refinements (preview off, auto-save, update/extensions manual, more excludes)
 - [x] Veylora Light theme + getting-started walkthrough
 - [x] Multi-root workspace helpers (folder picker, apply profile to all, health/dashboard awareness)

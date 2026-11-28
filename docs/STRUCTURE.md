@@ -25,7 +25,7 @@ Veylora/
 │       ├── src/workspace.ts  # Multi-root folder selection helpers
 │       ├── src/ai.ts         # Provider-agnostic AI configuration status
 │       ├── themes/           # Veylora Dark + Veylora Light
-│       ├── snippets/
+│       ├── snippets/         # Python, TypeScript, JavaScript, Rust, Go, HTML
 │       ├── resources/        # Improved product icon (veylora.svg)
 │       ├── package.json
 │       └── tsconfig.json
@@ -41,7 +41,7 @@ Veylora/
 ├── veylora/                # LEGACY PyQt package — not the shipped runtime
 ├── legacy/                 # LEGACY prototype scripts
 ├── main.py                 # Compat entry → Code-OSS launcher
-├── package.json            # Root orchestration (v0.4.9 on develop branch)
+├── package.json            # Root orchestration (v0.4.10 on develop branch)
 ├── pyproject.toml
 ├── requirements.txt
 ├── README.md
