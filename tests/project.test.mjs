@@ -22,7 +22,7 @@ test('Veylora Core declares dashboard, health, welcome, scaffold, profile, AI an
   assert.ok(commands.includes('veylora.configureAI'));
   assert.ok(commands.includes('veylora.configureTasks'));
   assert.equal(manifest.main, './dist/extension.js');
-  assert.equal(manifest.version, '0.4.10');
+  assert.equal(manifest.version, '0.4.11');
 });
 
 test('Veylora contributes activity bar view, themes, keybindings and walkthrough', () => {
@@ -63,6 +63,7 @@ test('snippets are contributed for the main scaffold languages', () => {
   assert.ok(snippets.includes('rust'));
   assert.ok(snippets.includes('go'));
   assert.ok(snippets.includes('html'));
+  assert.ok(snippets.includes('java'));
 });
 
 test('the upstream Code - OSS source is pinned as a submodule', async () => {
@@ -75,7 +76,7 @@ test('cross-platform development commands point to Node orchestration scripts', 
   assert.equal(rootManifest.scripts.bootstrap, 'node scripts/bootstrap.mjs');
   assert.equal(rootManifest.scripts['dev:watch'], 'node scripts/watch.mjs');
   assert.equal(rootManifest.scripts['dev:launch'], 'node scripts/launch.mjs');
-  assert.equal(rootManifest.version, '0.4.10');
+  assert.equal(rootManifest.version, '0.4.11');
 });
 
 test('all Veylora Node orchestration scripts parse successfully', () => {
