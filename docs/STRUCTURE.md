@@ -19,7 +19,7 @@ Veylora/
 ├── extensions/
 │   └── veylora-core/       # First-party VS Code-compatible extension
 │       ├── src/extension.ts
-│       ├── src/scaffolds.ts  # Python, Node, TypeScript, and static web starters
+│       ├── src/scaffolds.ts  # Python, Node, TypeScript, Rust, Go, and static web starters
 │       ├── src/profile.ts    # Folder-scoped modern settings profile
 │       ├── src/tasks.ts      # Project-kind detection (Node/Python/web/Rust/Go/TypeScript) + tasks.json helpers
 │       ├── src/workspace.ts  # Multi-root folder selection helpers
@@ -41,7 +41,7 @@ Veylora/
 ├── veylora/                # LEGACY PyQt package — not the shipped runtime
 ├── legacy/                 # LEGACY prototype scripts
 ├── main.py                 # Compat entry → Code-OSS launcher
-├── package.json            # Root orchestration (v0.4.8 on develop branch)
+├── package.json            # Root orchestration (v0.4.9 on develop branch)
 ├── pyproject.toml
 ├── requirements.txt
 ├── README.md

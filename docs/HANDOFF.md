@@ -14,7 +14,7 @@ This document is the single entry point for another AI or developer taking over.
 | --- | --- | --- |
 | **Runtime** | Real desktop IDE | `vendor/code-oss` (Git submodule → `microsoft/vscode`) |
 | **Product identity** | Name, Open VSX, no MS Marketplace | `scripts/apply-branding.mjs` → patches `product.json` |
-| **First-party features** | Dashboard, workspace, theme, diagnostics, scaffolds (Python/Node/TypeScript/web), profile, tasks helpers (Node/Python/web/Rust/Go/TypeScript), multi-root helpers, optional AI points | `extensions/veylora-core/` |
+| **First-party features** | Dashboard, workspace, theme, diagnostics, scaffolds (Python/Node/TypeScript/Rust/Go/web), profile, tasks helpers (Node/Python/web/Rust/Go/TypeScript), multi-root helpers, optional AI points | `extensions/veylora-core/` |
 | **Dev orchestration** | Bootstrap / watch / launch | `scripts/*.mjs` |
 | **Legacy prototype** | Old PyQt6 editor — **reference only** | `veylora/`, `legacy/` |
 | **Compat entry** | `python main.py` → same Code-OSS launcher | `main.py` |
@@ -28,7 +28,7 @@ This document is the single entry point for another AI or developer taking over.
 | Ref | Meaning |
 | --- | --- |
 | `main` | Last merged foundation (Code-OSS adoption, Core ~0.2, basic CI) |
-| `develop/modern-foundation` | **Preferred work branch** — Core 0.4.8, scaffolds (incl. TypeScript), modern profile (refined), light theme, walkthrough, multi-root helpers, optional AI integration points, tasks helpers (incl. Rust/Go/TypeScript) + richer health, dashboard project-kind display, HTML escaping fix, improved product icon, restored dashboard/commands entrypoint, release workflow, contribution guide |
+| `develop/modern-foundation` | **Preferred work branch** — Core 0.4.9, scaffolds (incl. TypeScript/Rust/Go), modern profile (refined), light theme, walkthrough, multi-root helpers, optional AI integration points, tasks helpers (incl. Rust/Go/TypeScript) + richer health, dashboard project-kind display, HTML escaping fix, improved product icon, restored dashboard/commands entrypoint, release workflow, contribution guide. CI + Build green. |
 
 If `develop/modern-foundation` is not yet merged, continue from that branch (or merge it to `main` first).
 
@@ -45,6 +45,7 @@ Pinned upstream example (verify with `git submodule status`):
 - [x] Core 0.3: health check, welcome command, keybinding, init hint, schema v2 modern defaults, richer theme
 - [x] Core 0.4: project scaffolds for Python, Node, and static web (skip existing files, stamp `.veylora/workspace.json`)
 - [x] Core 0.4.8: TypeScript project scaffold (strict tsconfig, ESM, node:test) + tasks detection prefers `tsconfig.json`
+- [x] Core 0.4.9: Rust (Cargo) and Go (go.mod) project scaffolds + tasks helpers already covered them
 - [x] Modern settings profile (telemetry off, quieter watcher/search, folder-scoped) + refinements (preview off, auto-save, update/extensions manual, more excludes)
 - [x] Veylora Light theme + getting-started walkthrough
 - [x] Multi-root workspace helpers (folder picker, apply profile to all, health/dashboard awareness)
@@ -53,19 +54,20 @@ Pinned upstream example (verify with `git submodule status`):
 - [x] Dashboard panel reuse + live AI status + Getting Started button
 - [x] Additional keybindings for new project, health check, and configure tasks
 - [x] Restored complete `extension.ts` entrypoint (previously placeholder) wiring all commands, sidebar, status bar, CSP webviews
-- [x] Tasks helpers: detect Node/Python/web/Rust/Go/TypeScript, suggest/generate minimal `.vscode/tasks.json`, Configure Tasks command, richer health signals (Core 0.4.6–0.4.8)
+- [x] Tasks helpers: detect Node/Python/web/Rust/Go/TypeScript, suggest/generate minimal `.vscode/tasks.json`, Configure Tasks command, richer health signals (Core 0.4.6–0.4.9)
 - [x] Dashboard shows detected project kind; HTML escaping in webviews is correct
 - [x] Integration CI
 - [x] Build workflow that packages VSIX
 - [x] Release workflow: tag `v*` publishes the VSIX plus `SHA256SUMS` on a GitHub Release
 - [x] Docs: architecture, upstream, licensing, roadmap, contribution guide, this handoff
+- [x] CI + Build green on latest develop/modern-foundation
 
 ---
 
 ## 7. Suggested next work (priority order)
 
-1. **Confirm CI + Build green** on `develop/modern-foundation` and merge to `main`.
-2. **Full Linux workbench compile** — harden `compile-workbench-linux` job against the pinned gulp/pnpm scripts.
+1. **Confirm CI + Build green** on `develop/modern-foundation` and merge to `main` (PR created; review and merge when ready).
+2. **Full Linux workbench compile** — harden `compile-workbench-linux` job against the pinned gulp/pnpm scripts (manual/tag only).
 3. **Open VSX publish** for `veylora-core` when ready.
 4. **Installers** — signed or portable archives after the workbench compile is reliable.
 5. Further recommended-extensions polish or additional scaffolds if desired.

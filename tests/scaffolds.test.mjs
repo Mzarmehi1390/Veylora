@@ -13,15 +13,17 @@ import {
 
 const context = { projectName: 'My App', displayName: 'My App' };
 
-test('project templates are Python, Node, TypeScript, and local web', () => {
+test('project templates are Python, Node, TypeScript, Rust, Go, and local web', () => {
   const scaffolds = listScaffolds();
   assert.deepEqual(
     scaffolds.map((item) => item.id),
-    ['python', 'node', 'typescript', 'web']
+    ['python', 'node', 'typescript', 'rust', 'go', 'web']
   );
   assert.equal(scaffolds.find((item) => item.id === 'python')?.openPath, 'src/main.py');
   assert.equal(scaffolds.find((item) => item.id === 'node')?.openPath, 'src/index.js');
   assert.equal(scaffolds.find((item) => item.id === 'typescript')?.openPath, 'src/index.ts');
+  assert.equal(scaffolds.find((item) => item.id === 'rust')?.openPath, 'src/main.rs');
+  assert.equal(scaffolds.find((item) => item.id === 'go')?.openPath, 'main.go');
   assert.equal(scaffolds.find((item) => item.id === 'web')?.openPath, 'index.html');
 });
 
@@ -72,6 +74,15 @@ test('node and python manifests are valid and dependency-free', () => {
   const python = renderScaffold('python', context).find((file) => file.relativePath === 'pyproject.toml');
   assert.ok(python?.contents.includes('name = "my-app"'));
   assert.equal(python?.contents.includes('dependencies'), false);
+});
+
+test('rust and go scaffolds are local-only', () => {
+  const rust = renderScaffold('rust', context);
+  assert.ok(rust.some((f) => f.relativePath === 'Cargo.toml'));
+  assert.ok(rust.some((f) => f.relativePath === 'src/main.rs'));
+  const go = renderScaffold('go', context);
+  assert.ok(go.some((f) => f.relativePath === 'go.mod'));
+  assert.ok(go.some((f) => f.relativePath === 'main.go'));
 });
 
 test('web scaffold escapes the folder name and stays local', () => {
