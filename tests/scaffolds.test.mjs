@@ -37,7 +37,9 @@ test('templates stay inside the folder and do not call third parties', () => {
       assert.equal(file.contents.endsWith('\n'), true, file.relativePath);
       assert.equal(file.contents.includes('telemetry'), false, file.relativePath);
       assert.equal(file.contents.includes('marketplace.visualstudio.com'), false);
-      assert.equal(/https?:\/\/(?!127\.0\.0\.1)/.test(file.contents), false, file.relativePath);
+      // Allow the standard Maven XML schema location (not a runtime request).
+      const withoutSchema = file.contents.replace(/https:\/\/maven\.apache\.org\/xsd\/maven-4\.0\.0\.xsd/g, '');
+      assert.equal(/https?:\/\/(?!127\.0\.0\.1)/.test(withoutSchema), false, file.relativePath);
     }
   }
 });
