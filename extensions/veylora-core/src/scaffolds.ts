@@ -1,4 +1,4 @@
-export const SCAFFOLD_IDS = ['python', 'node', 'web'] as const;
+export const SCAFFOLD_IDS = ['python', 'node', 'typescript', 'web'] as const;
 
 export type ScaffoldId = (typeof SCAFFOLD_IDS)[number];
 
@@ -113,6 +113,63 @@ const SCAFFOLDS: readonly ScaffoldTemplate[] = [
           'Local Node app created with Veylora. Dependencies stay empty until you add them.',
           'npm start',
           'Requires Node.js 22+. `npm test` runs the built-in test runner.'
+        )
+      }
+    ]
+  },
+  {
+    id: 'typescript',
+    label: 'TypeScript',
+    detail: 'Strict TypeScript ESM package with node:test and tsc',
+    openPath: 'src/index.ts',
+    files: (context) => [
+      {
+        relativePath: 'package.json',
+        contents: tsPackage(context.projectName)
+      },
+      {
+        relativePath: 'tsconfig.json',
+        contents: tsConfig()
+      },
+      {
+        relativePath: 'src/index.ts',
+        contents: tsIndex(context.displayName)
+      },
+      {
+        relativePath: 'src/index.test.ts',
+        contents: tsTest()
+      },
+      {
+        relativePath: '.gitignore',
+        contents: 'node_modules/\ndist/\n.DS_Store\n*.tsbuildinfo\n'
+      },
+      {
+        relativePath: '.vscode/tasks.json',
+        contents: tasksJson([
+          {
+            label: 'Build TypeScript',
+            type: 'shell',
+            command: 'npm',
+            args: ['run', 'build'],
+            group: { kind: 'build', isDefault: true },
+            problemMatcher: '$tsc'
+          },
+          {
+            label: 'Start TypeScript app',
+            type: 'shell',
+            command: 'npm',
+            args: ['start'],
+            problemMatcher: []
+          }
+        ])
+      },
+      {
+        relativePath: 'README.md',
+        contents: readme(
+          context.displayName,
+          'Local TypeScript app created with Veylora. Strict mode, no telemetry.',
+          'npm run build && npm start',
+          'Requires Node.js 22+. `npm test` uses the built-in runner. `npm run build` emits to dist/.'
         )
       }
     ]
@@ -397,6 +454,70 @@ function nodeTest(): string {
   return `import test from 'node:test';
 import assert from 'node:assert/strict';
 import { greet } from './index.js';
+
+test('greet names the caller', () => {
+  assert.match(greet('demo'), /demo/);
+});
+`;
+}
+
+function tsPackage(name: string): string {
+  return jsonText({
+    name,
+    version: '0.1.0',
+    private: true,
+    type: 'module',
+    description: 'TypeScript app scaffolded by Veylora.',
+    scripts: {
+      build: 'tsc',
+      start: 'node dist/index.js',
+      test: 'node --experimental-strip-types --test src/index.test.ts'
+    },
+    engines: {
+      node: '>=22'
+    },
+    devDependencies: {
+      typescript: '^5.9.0',
+      '@types/node': '^22.0.0'
+    }
+  });
+}
+
+function tsConfig(): string {
+  return jsonText({
+    compilerOptions: {
+      target: 'ES2022',
+      module: 'NodeNext',
+      moduleResolution: 'NodeNext',
+      outDir: 'dist',
+      rootDir: 'src',
+      strict: true,
+      esModuleInterop: true,
+      skipLibCheck: true,
+      forceConsistentCasingInFileNames: true,
+      declaration: true,
+      sourceMap: true
+    },
+    include: ['src/**/*'],
+    exclude: ['node_modules', 'dist']
+  });
+}
+
+function tsIndex(displayName: string): string {
+  return `export function greet(name = ${JSON.stringify(displayName)}): string {
+  return \`Hello from \${name}\`;
+}
+
+if (import.meta.url === \`file://\${process.argv[1]}\` || process.argv[1]?.endsWith('index.js')) {
+  console.log(greet());
+}
+`;
+}
+
+function tsTest(): string {
+  return `import test from 'node:test';
+import assert from 'node:assert/strict';
+import { greet } from './index.ts';
 
 test('greet names the caller', () => {
   assert.match(greet('demo'), /demo/);
