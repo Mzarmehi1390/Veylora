@@ -67,7 +67,7 @@ jobs:
       - name: System dependencies for Electron/native builds
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential pkg-config libx11-dev libxkbfile-dev libsecret-1-dev
+          sudo apt-get install -y build-essential pkg-config libx11-dev libxkbfile-dev libsecret-1-dev libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxcomposite1 libxdamage1 libxrandr2 libgbm1 libasound2
 
       - name: Bootstrap upstream and extension
         run: |
@@ -81,12 +81,21 @@ jobs:
         working-directory: vendor/code-oss
         run: |
           corepack enable
-          # Prefer the project's documented compile entry; fall back gracefully.
+          set +e
+          # Prefer documented entry points; surface failures clearly.
           if corepack pnpm run compile --help >/dev/null 2>&1; then
             corepack pnpm run compile
+            status=$?
           else
             corepack pnpm exec gulp compile
+            status=$?
           fi
+          set -e
+          if [ $status -ne 0 ]; then
+            echo "Code-OSS compile failed with status $status"
+            exit $status
+          fi
+          echo "Compile completed successfully"
 
       - name: Upload compile markers
         uses: actions/upload-artifact@v4
