@@ -32,6 +32,7 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 - [x] Tasks helpers and richer workspace health signals (Core 0.4.6–0.4.7, now includes Rust/Go)
 - [x] Settings profile refinements (more privacy/performance defaults)
 - [x] Dashboard project-kind display + correct HTML escaping in webviews
+- [x] Additional TypeScript project scaffold (Core 0.4.8) with strict tsconfig and tasks detection preference for `tsconfig.json`
 - [ ] Open VSX publish for `veylora-core` when ready
 - [ ] Installers — signed or portable archives after workbench compile is reliable
 
@@ -44,4 +45,4 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 
 ## Notes
 
-Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: 0.4.7.
+Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: 0.4.8.
