@@ -167,7 +167,7 @@ const SCAFFOLDS: readonly ScaffoldTemplate[] = [
         relativePath: 'README.md',
         contents: readme(
           context.displayName,
-          'Local TypeScript app created with Veylora. Strict mode, no telemetry.',
+          'Local TypeScript app created with Veylora. Strict mode, privacy-first.',
           'npm run build && npm start',
           'Requires Node.js 22+. `npm test` uses the built-in runner. `npm run build` emits to dist/.'
         )
