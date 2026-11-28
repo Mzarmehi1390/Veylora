@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { selectWorkspaceFolder } from './workspace';
 
-export type ProjectKind = 'node' | 'python' | 'web' | 'rust' | 'go' | 'unknown';
+export type ProjectKind = 'node' | 'python' | 'web' | 'rust' | 'go' | 'typescript' | 'unknown';
 
 export interface TaskSuggestion {
   kind: ProjectKind;
@@ -10,6 +10,7 @@ export interface TaskSuggestion {
 }
 
 const MARKERS: Array<{ kind: ProjectKind; files: string[] }> = [
+  { kind: 'typescript', files: ['tsconfig.json'] },
   { kind: 'node', files: ['package.json'] },
   { kind: 'python', files: ['pyproject.toml', 'requirements.txt', 'setup.py'] },
   { kind: 'web', files: ['index.html', 'public/index.html'] },
@@ -34,6 +35,17 @@ export async function detectProjectKind(folder: vscode.WorkspaceFolder): Promise
 
 export function suggestTasks(kind: ProjectKind): TaskSuggestion {
   switch (kind) {
+    case 'typescript':
+      return {
+        kind,
+        label: 'TypeScript',
+        tasks: [
+          { label: 'npm: install', command: 'npm', args: ['install'] },
+          { label: 'npm: build', command: 'npm', args: ['run', 'build'] },
+          { label: 'npm: test', command: 'npm', args: ['test'] },
+          { label: 'npm: start', command: 'npm', args: ['start'] }
+        ]
+      };
     case 'node':
       return {
         kind,
