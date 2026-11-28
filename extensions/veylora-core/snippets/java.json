@@ -1,0 +1,20 @@
+{
+  "Veylora Java main": {
+    "prefix": "vmain",
+    "body": [
+      "public class ${1:App} {",
+      "    public static void main(String[] args) {",
+      "        System.out.println(\"${2:Hello from Veylora}\");",
+      "    }",
+      "}"
+    ],
+    "description": "Create a simple Java main class."
+  },
+  "Print line": {
+    "prefix": "vprint",
+    "body": [
+      "System.out.println(${1:message});"
+    ],
+    "description": "Print a line to stdout."
+  }
+}
