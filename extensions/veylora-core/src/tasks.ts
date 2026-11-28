@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { selectWorkspaceFolder } from './workspace';
 
-export type ProjectKind = 'node' | 'python' | 'web' | 'rust' | 'go' | 'typescript' | 'unknown';
+export type ProjectKind = 'node' | 'python' | 'web' | 'rust' | 'go' | 'typescript' | 'java' | 'unknown';
 
 export interface TaskSuggestion {
   kind: ProjectKind;
@@ -15,7 +15,8 @@ const MARKERS: Array<{ kind: ProjectKind; files: string[] }> = [
   { kind: 'python', files: ['pyproject.toml', 'requirements.txt', 'setup.py'] },
   { kind: 'web', files: ['index.html', 'public/index.html'] },
   { kind: 'rust', files: ['Cargo.toml'] },
-  { kind: 'go', files: ['go.mod'] }
+  { kind: 'go', files: ['go.mod'] },
+  { kind: 'java', files: ['pom.xml', 'build.gradle', 'build.gradle.kts'] }
 ];
 
 export async function detectProjectKind(folder: vscode.WorkspaceFolder): Promise<ProjectKind> {
@@ -92,6 +93,16 @@ export function suggestTasks(kind: ProjectKind): TaskSuggestion {
           { label: 'go: build', command: 'go', args: ['build', '.'] },
           { label: 'go: test', command: 'go', args: ['test', './...'] },
           { label: 'go: run', command: 'go', args: ['run', '.'] }
+        ]
+      };
+    case 'java':
+      return {
+        kind,
+        label: 'Java / Maven',
+        tasks: [
+          { label: 'mvn: compile', command: 'mvn', args: ['compile'] },
+          { label: 'mvn: test', command: 'mvn', args: ['test'] },
+          { label: 'mvn: package', command: 'mvn', args: ['package'] }
         ]
       };
     default:
