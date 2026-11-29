@@ -1,0 +1,20 @@
+{
+  "PHP Echo": {
+    "prefix": "veylora-echo",
+    "body": [
+      "echo ${1:Hello from Veylora};"
+    ],
+    "description": "Simple PHP echo (Veylora scaffold style)"
+  },
+  "PHP Strict File": {
+    "prefix": "veylora-php",
+    "body": [
+      "<?php",
+      "declare(strict_types=1);",
+      "",
+      "echo ${1:Hello from Veylora};",
+      ""
+    ],
+    "description": "Minimal strict PHP file"
+  }
+}
