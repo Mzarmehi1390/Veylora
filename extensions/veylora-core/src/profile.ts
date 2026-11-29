@@ -17,10 +17,13 @@ export const MODERN_PROFILE: Record<string, unknown> = {
   'editor.largeFileOptimizations': true,
   'editor.inlineSuggest.enabled': true,
   'editor.suggestSelection': 'first',
+  'editor.unicodeHighlight.ambiguousCharacters': true,
+  'editor.unicodeHighlight.invisibleCharacters': true,
   'workbench.list.smoothScrolling': true,
   'workbench.startupEditor': 'none',
   'workbench.editor.enablePreview': false,
   'workbench.editor.enablePreviewFromQuickOpen': false,
+  'workbench.editor.revealIfOpen': true,
   'workbench.tips.enabled': false,
   'workbench.editor.untitled.hint': 'hidden',
   'files.trimTrailingWhitespace': true,
@@ -57,6 +60,7 @@ export const MODERN_PROFILE: Record<string, unknown> = {
   'git.autofetch': true,
   'git.confirmSync': false,
   'terminal.integrated.scrollback': 10000,
+  'terminal.integrated.cursorBlinking': true,
   'scm.diffDecorations': 'all'
 };
 
