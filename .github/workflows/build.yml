@@ -50,6 +50,7 @@ jobs:
           retention-days: 30
 
   # Full Code - OSS compile is expensive. Trigger manually or from release tags.
+  # Hardened with expanded system deps commonly required by Electron/native rebuilds.
   compile-workbench-linux:
     name: Compile Code-OSS (Linux)
     runs-on: ubuntu-latest
@@ -67,7 +68,14 @@ jobs:
       - name: System dependencies for Electron/native builds
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential pkg-config libx11-dev libxkbfile-dev libsecret-1-dev libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxcomposite1 libxdamage1 libxrandr2 libgbm1 libasound2
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config \
+            libx11-dev libxkbfile-dev libsecret-1-dev \
+            libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 \
+            libdrm2 libxcomposite1 libxdamage1 libxrandr2 libgbm1 libasound2 \
+            libpango-1.0-0 libcairo2 libgtk-3-0 libgdk-pixbuf2.0-0 \
+            libxss1 libxtst6 libxshmfence1 libglu1-mesa \
+            python3 make g++ git curl ca-certificates
 
       - name: Bootstrap upstream and extension
         run: |
@@ -93,6 +101,7 @@ jobs:
           set -e
           if [ $status -ne 0 ]; then
             echo "Code-OSS compile failed with status $status"
+            echo "Check vendor/code-oss/package.json scripts and pinned gulp/pnpm versions."
             exit $status
           fi
           echo "Compile completed successfully"
