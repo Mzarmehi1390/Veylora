@@ -28,7 +28,7 @@ This document is the single entry point for another AI or developer taking over.
 | Ref | Meaning |
 | --- | --- |
 | `main` | Last merged foundation (Code-OSS adoption, Core ~0.2, basic CI) |
-| `develop/modern-foundation` | **Preferred work branch** — Core 0.4.14 (dashboard HTML escaping fixed; modern profile further polished with unicode highlights + revealIfOpen + terminal cursor; dashboard Apply-to-All button). Scaffolds (incl. TypeScript/Rust/Go/Java/C++), modern profile (further refined with more privacy/performance defaults + dashboard status), light theme, walkthrough, multi-root helpers, optional AI integration points, tasks helpers (incl. Rust/Go/TypeScript/Java/C++) + richer health, dashboard project-kind display, improved product icon, restored dashboard/commands entrypoint, multi-language snippets, release workflow, contribution guide. **CI + Build (VSIX) expected green after 0.4.14 alignment**. `compile-workbench-linux` now uses Ubuntu 26.04-compatible package names (`libasound2t64`, `libgdk-pixbuf-2.0-0`) with fallback. Merge PR form presented for owner. |
+| `develop/modern-foundation` | **Preferred work branch** — Core 0.4.15 (further modern profile defaults: eol, detectIndentation off, indentation guides, editor limit; Apply-to-All keybinding). Previous 0.4.14: dashboard HTML escaping fixed; modern profile further polished with unicode highlights + revealIfOpen + terminal cursor; dashboard Apply-to-All button. Scaffolds (incl. TypeScript/Rust/Go/Java/C++), modern profile (further refined with more privacy/performance defaults + dashboard status), light theme, walkthrough, multi-root helpers, optional AI integration points, tasks helpers (incl. Rust/Go/TypeScript/Java/C++) + richer health, dashboard project-kind display, improved product icon, restored dashboard/commands entrypoint, multi-language snippets, release workflow, contribution guide. **CI + Build (VSIX) expected green**. `compile-workbench-linux` now uses Ubuntu 26.04-compatible package names (`libasound2t64`, `libgdk-pixbuf-2.0-0`) with fallback. Merge PR form presented for owner. |
 
 If `develop/modern-foundation` is not yet merged, continue from that branch (or merge it to `main` first).
 
@@ -67,6 +67,7 @@ Pinned upstream example (verify with `git submodule status`):
 - [x] `compile-workbench-linux` hardened for Ubuntu 26.04 package renames (libasound2t64 + libgdk-pixbuf-2.0-0) with fallback for older images
 - [x] Core 0.4.13: enhanced modern profile (inline suggest, more excludes, terminal/scm tweaks, tips off) + dashboard profile status indicator + keybinding for Apply Modern Profile (version alignment fixed)
 - [x] Core 0.4.14: fixed dashboard/sidebar HTML escaping (proper entity encoding); further profile polish (unicode highlight, revealIfOpen, terminal cursor blinking); dashboard Apply-to-All button; versions aligned
+- [x] Core 0.4.15: further modern profile (files.eol, detectIndentation false, indentation guides, editor limit); Apply-to-All keybinding (Ctrl/Cmd+Shift+Alt+A)
 
 ---
 
