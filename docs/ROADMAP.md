@@ -23,11 +23,11 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 - [x] Dashboard panel reuse + live AI status + Getting Started button (Core 0.4.4)
 - [x] Additional keybindings (including Configure Tasks)
 - [x] Release workflow: tag `v*` publishes VSIX + SHA256SUMS
-- [ ] Confirm CI + Build green on `develop/modern-foundation` after Core 0.4.12 source restoration and merge to `main` (create merge PR — form presented)
+- [ ] Owner merges the presented PR from `develop/modern-foundation` → `main` (form shown; CI + VSIX green)
 
 ## Phase 2 — Differentiation & reliability (in progress)
 
-- [x] Harden `compile-workbench-linux` job against the pinned gulp/pnpm scripts (manual/tag only) — expanded Electron system deps + clearer fallbacks added
+- [x] Harden `compile-workbench-linux` job — Ubuntu 26.04 package names (`libasound2t64`, `libgdk-pixbuf-2.0-0`) + fallback for older images
 - [x] Recommended extensions curation + contribution guide polish (`docs/CONTRIBUTING.md`)
 - [x] Tasks helpers and richer workspace health signals (Core 0.4.6–0.4.7, now includes Rust/Go/Java/C++)
 - [x] Settings profile refinements (more privacy/performance defaults)
@@ -49,4 +49,4 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 
 ## Notes
 
-Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: 0.4.12 (sources restored, compile job hardened).
+Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: 0.4.12. Compile job now targets Ubuntu 26.04 (resolute) package layout.
