@@ -38,6 +38,7 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 - [x] Multi-language snippets for scaffold languages (Core 0.4.10)
 - [x] Java Maven project scaffold (Core 0.4.11) + tasks detection for pom.xml/Gradle
 - [x] C++ CMake project scaffold (Core 0.4.12) + tasks detection for CMakeLists.txt
+- [x] Core 0.4.14: fixed dashboard HTML escaping; profile polish (unicode highlights, revealIfOpen, terminal cursor); dashboard Apply-to-All
 - [ ] Open VSX publish for `veylora-core` when ready
 - [ ] Installers — signed or portable archives after workbench compile is reliable
 
@@ -50,4 +51,4 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 
 ## Notes
 
-Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: 0.4.13. Compile job now targets Ubuntu 26.04 (resolute) package layout.
+Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: 0.4.14. Compile job now targets Ubuntu 26.04 (resolute) package layout.
