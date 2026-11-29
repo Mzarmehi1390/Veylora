@@ -1,0 +1,12 @@
+{
+  "Veylora PHP entry": {
+    "prefix": "veylora-php",
+    "body": [
+      "<?php",
+      "// ${1:description}",
+      "echo ${2:'Hello from Veylora'};",
+      "$0"
+    ],
+    "description": "Simple PHP entry point"
+  }
+}
