@@ -1,0 +1,22 @@
+{
+  "C# Program": {
+    "prefix": "veylora-main",
+    "body": [
+      "Console.WriteLine(\"${1:Hello from Veylora}\");"
+    ],
+    "description": "Minimal C# console entry (Veylora scaffold style)"
+  },
+  "C# Class": {
+    "prefix": "veylora-class",
+    "body": [
+      "public class ${1:App}",
+      "{",
+      "    public static void Main(string[] args)",
+      "    {",
+      "        Console.WriteLine(\"${2:Hello}\");",
+      "    }",
+      "}"
+    ],
+    "description": "Simple C# class with Main"
+  }
+}

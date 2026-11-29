@@ -29,9 +29,9 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 
 - [x] Harden `compile-workbench-linux` job — Ubuntu 26.04 package names (`libasound2t64`, `libgdk-pixbuf-2.0-0`) + fallback for older images
 - [x] Recommended extensions curation + contribution guide polish (`docs/CONTRIBUTING.md`)
-- [x] Tasks helpers and richer workspace health signals (Core 0.4.6–0.4.7, now includes Rust/Go/Java/C++)
+- [x] Tasks helpers and richer workspace health signals (Core 0.4.6–0.4.7, now includes Rust/Go/Java/C++/C#)
 - [x] Settings profile refinements (more privacy/performance defaults)
-- [x] Core 0.4.13: further profile enhancements (inline suggest, extra build/target excludes, terminal/scm, tips off) + dashboard shows profile status + Apply Profile keybinding
+- [x] Core 0.4.13: further profile enhancements (inlineSuggest, extra build/target/.cargo excludes, terminal/scm, tips off) + dashboard shows profile status + Apply Profile keybinding
 - [x] Dashboard project-kind display + correct HTML escaping in webviews
 - [x] Additional TypeScript project scaffold (Core 0.4.8) with strict tsconfig and tasks detection preference for `tsconfig.json`
 - [x] Rust and Go project scaffolds (Core 0.4.9) matching existing tasks helpers
@@ -39,6 +39,7 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 - [x] Java Maven project scaffold (Core 0.4.11) + tasks detection for pom.xml/Gradle
 - [x] C++ CMake project scaffold (Core 0.4.12) + tasks detection for CMakeLists.txt
 - [x] Core 0.4.14: fixed dashboard HTML escaping; profile polish (unicode highlights, revealIfOpen, terminal cursor); dashboard Apply-to-All
+- [x] Core 0.4.15: C# (.NET) project scaffold + tasks detection for *.csproj + C# snippets + Apply-to-All keybinding
 - [ ] Open VSX publish for `veylora-core` when ready
 - [ ] Installers — signed or portable archives after workbench compile is reliable
 
@@ -51,4 +52,4 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 
 ## Notes
 
-Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: 0.4.14. Compile job now targets Ubuntu 26.04 (resolute) package layout.
+Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: 0.4.15. Compile job now targets Ubuntu 26.04 (resolute) package layout.
