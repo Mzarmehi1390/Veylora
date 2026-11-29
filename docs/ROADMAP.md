@@ -23,7 +23,7 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 - [x] Dashboard panel reuse + live AI status + Getting Started button (Core 0.4.4)
 - [x] Additional keybindings (including Configure Tasks)
 - [x] Release workflow: tag `v*` publishes VSIX + SHA256SUMS
-- [ ] Confirm CI + Build green on `develop/modern-foundation` and merge to `main` (CI green; create merge PR)
+- [ ] Confirm CI + Build green on `develop/modern-foundation` after Core 0.4.12 source restoration and merge to `main` (create merge PR)
 
 ## Phase 2 — Differentiation & reliability (in progress)
 
@@ -49,4 +49,4 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 
 ## Notes
 
-Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: 0.4.12.
+Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: 0.4.12 (sources restored).
