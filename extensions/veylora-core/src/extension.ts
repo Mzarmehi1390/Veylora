@@ -177,12 +177,22 @@ async function updateDashboardHtml(webview: vscode.Webview): Promise<void> {
   const trusted = vscode.workspace.isTrusted;
 
   let projectKind = 'unknown';
+  let profileStatus = 'not applied';
   const wsFolders = vscode.workspace.workspaceFolders;
   if (wsFolders && wsFolders.length > 0) {
     try {
       projectKind = await detectProjectKind(wsFolders[0]);
     } catch {
       // ignore detection errors
+    }
+    try {
+      const config = vscode.workspace.getConfiguration(undefined, wsFolders[0].uri);
+      const telemetry = config.get<string>('telemetry.telemetryLevel');
+      if (telemetry === 'off') {
+        profileStatus = 'modern (telemetry off)';
+      }
+    } catch {
+      // ignore
     }
   }
 
@@ -212,7 +222,7 @@ async function updateDashboardHtml(webview: vscode.Webview): Promise<void> {
   <div class="card">
     <div class="status">Workspace</div>
     <div>${escapeHtml(label)}</div>
-    <div class="muted">${folders} folder(s) · ${trusted ? 'Trusted' : 'Restricted'} · kind: ${escapeHtml(projectKind)}</div>
+    <div class="muted">${folders} folder(s) · ${trusted ? 'Trusted' : 'Restricted'} · kind: ${escapeHtml(projectKind)} · profile: ${escapeHtml(profileStatus)}</div>
     <div class="row">
       <button data-cmd="health">Health Check</button>
       <button class="secondary" data-cmd="newProject">New Project</button>
@@ -497,8 +507,8 @@ function getNonce(): string {
 
 function escapeHtml(value: string): string {
   return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/&/g, '&')
+    .replace(/</g, '<')
+    .replace(/>/g, '>')
+    .replace(/"/g, '"');
 }
