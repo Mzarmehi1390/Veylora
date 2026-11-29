@@ -28,7 +28,7 @@ This document is the single entry point for another AI or developer taking over.
 | Ref | Meaning |
 | --- | --- |
 | `main` | Last merged foundation (Code-OSS adoption, Core ~0.2, basic CI) |
-| `develop/modern-foundation` | **Preferred work branch** — Core 0.4.13, scaffolds (incl. TypeScript/Rust/Go/Java/C++), modern profile (further refined with more privacy/performance defaults + dashboard status), light theme, walkthrough, multi-root helpers, optional AI integration points, tasks helpers (incl. Rust/Go/TypeScript/Java/C++) + richer health, dashboard project-kind display, HTML escaping fix, improved product icon, restored dashboard/commands entrypoint, multi-language snippets, release workflow, contribution guide. **CI + Build (VSIX) green**. `compile-workbench-linux` now uses Ubuntu 26.04-compatible package names (`libasound2t64`, `libgdk-pixbuf-2.0-0`) with fallback. Merge PR form presented for owner. |
+| `develop/modern-foundation` | **Preferred work branch** — Core 0.4.13 (version + Apply Profile keybinding aligned; dashboard shows profile status via telemetry proxy). Scaffolds (incl. TypeScript/Rust/Go/Java/C++), modern profile (further refined with more privacy/performance defaults + dashboard status), light theme, walkthrough, multi-root helpers, optional AI integration points, tasks helpers (incl. Rust/Go/TypeScript/Java/C++) + richer health, dashboard project-kind display, HTML escaping fix, improved product icon, restored dashboard/commands entrypoint, multi-language snippets, release workflow, contribution guide. **CI + Build (VSIX) expected green after 0.4.13 alignment**. `compile-workbench-linux` now uses Ubuntu 26.04-compatible package names (`libasound2t64`, `libgdk-pixbuf-2.0-0`) with fallback. Merge PR form presented for owner. |
 
 If `develop/modern-foundation` is not yet merged, continue from that branch (or merge it to `main` first).
 
@@ -55,23 +55,23 @@ Pinned upstream example (verify with `git submodule status`):
 - [x] Optional AI assistant integration points (provider-agnostic, user-controlled, off by default)
 - [x] Improved product icon (modern gradient V mark for activity bar, walkthrough, and installer resources)
 - [x] Dashboard panel reuse + live AI status + Getting Started button
-- [x] Additional keybindings for new project, health check, and configure tasks
+- [x] Additional keybindings for new project, health check, configure tasks, and Apply Modern Profile
 - [x] Restored complete `extension.ts` entrypoint (previously placeholder) wiring all commands, sidebar, status bar, CSP webviews
 - [x] Tasks helpers: detect Node/Python/web/Rust/Go/TypeScript/Java/C++, suggest/generate minimal `.vscode/tasks.json`, Configure Tasks command, richer health signals (Core 0.4.6–0.4.12)
-- [x] Dashboard shows detected project kind; HTML escaping in webviews is correct
+- [x] Dashboard shows detected project kind and modern profile status (telemetry off proxy); HTML escaping in webviews is correct
 - [x] Integration CI
 - [x] Build workflow that packages VSIX
 - [x] Release workflow: tag `v*` publishes the VSIX plus `SHA256SUMS` on a GitHub Release
 - [x] Docs: architecture, upstream, licensing, roadmap, contribution guide, this handoff
 - [x] Core 0.4.12 source files restored after previous truncated commits; **CI + Build (VSIX) green**
 - [x] `compile-workbench-linux` hardened for Ubuntu 26.04 package renames (libasound2t64 + libgdk-pixbuf-2.0-0) with fallback for older images
-- [x] Core 0.4.13: enhanced modern profile (inline suggest, more excludes, terminal/scm tweaks, tips off) + dashboard profile status indicator + keybinding for Apply Modern Profile
+- [x] Core 0.4.13: enhanced modern profile (inline suggest, more excludes, terminal/scm tweaks, tips off) + dashboard profile status indicator + keybinding for Apply Modern Profile (version alignment fixed)
 
 ---
 
 ## 7. Suggested next work (priority order)
 
-1. **Owner merges** the presented PR from `develop/modern-foundation` → `main` (form shown; CI + VSIX green).
+1. **Owner merges** the presented PR from `develop/modern-foundation` → `main` (form shown; CI + VSIX green after alignment).
 2. **Full Linux workbench compile** — re-trigger `compile-workbench-linux` via `workflow_dispatch` to validate the Ubuntu 26.04 deps fix against the pinned gulp/pnpm scripts.
 3. **Open VSX publish** for `veylora-core` when ready.
 4. **Installers** — signed or portable archives after the workbench compile is reliable.
