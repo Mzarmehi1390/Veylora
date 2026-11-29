@@ -13,11 +13,11 @@ import {
 
 const context = { projectName: 'My App', displayName: 'My App' };
 
-test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, and local web', () => {
+test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, and local web', () => {
   const scaffolds = listScaffolds();
   assert.deepEqual(
     scaffolds.map((item) => item.id),
-    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp', 'web']
+    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp', 'php', 'web']
   );
   assert.equal(scaffolds.find((item) => item.id === 'python')?.openPath, 'src/main.py');
   assert.equal(scaffolds.find((item) => item.id === 'node')?.openPath, 'src/index.js');
@@ -27,6 +27,7 @@ test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, a
   assert.equal(scaffolds.find((item) => item.id === 'java')?.openPath, 'src/main/java/App.java');
   assert.equal(scaffolds.find((item) => item.id === 'cpp')?.openPath, 'src/main.cpp');
   assert.equal(scaffolds.find((item) => item.id === 'csharp')?.openPath, 'Program.cs');
+  assert.equal(scaffolds.find((item) => item.id === 'php')?.openPath, 'index.php');
   assert.equal(scaffolds.find((item) => item.id === 'web')?.openPath, 'index.html');
 });
 
@@ -82,7 +83,7 @@ test('node and python manifests are valid and dependency-free', () => {
   assert.equal(python?.contents.includes('dependencies'), false);
 });
 
-test('rust, go, java, cpp and csharp scaffolds are local-only', () => {
+test('rust, go, java, cpp, csharp and php scaffolds are local-only', () => {
   const rust = renderScaffold('rust', context);
   assert.ok(rust.some((f) => f.relativePath === 'Cargo.toml'));
   assert.ok(rust.some((f) => f.relativePath === 'src/main.rs'));
@@ -98,6 +99,8 @@ test('rust, go, java, cpp and csharp scaffolds are local-only', () => {
   const csharp = renderScaffold('csharp', context);
   assert.ok(csharp.some((f) => f.relativePath === 'VeyloraApp.csproj'));
   assert.ok(csharp.some((f) => f.relativePath === 'Program.cs'));
+  const php = renderScaffold('php', context);
+  assert.ok(php.some((f) => f.relativePath === 'index.php'));
 });
 
 test('web scaffold escapes the folder name and stays local', () => {
