@@ -13,11 +13,11 @@ import {
 
 const context = { projectName: 'My App', displayName: 'My App' };
 
-test('project templates are Python, Node, TypeScript, Rust, Go, Java, and local web', () => {
+test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, and local web', () => {
   const scaffolds = listScaffolds();
   assert.deepEqual(
     scaffolds.map((item) => item.id),
-    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'web']
+    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'web']
   );
   assert.equal(scaffolds.find((item) => item.id === 'python')?.openPath, 'src/main.py');
   assert.equal(scaffolds.find((item) => item.id === 'node')?.openPath, 'src/index.js');
@@ -25,6 +25,7 @@ test('project templates are Python, Node, TypeScript, Rust, Go, Java, and local 
   assert.equal(scaffolds.find((item) => item.id === 'rust')?.openPath, 'src/main.rs');
   assert.equal(scaffolds.find((item) => item.id === 'go')?.openPath, 'main.go');
   assert.equal(scaffolds.find((item) => item.id === 'java')?.openPath, 'src/main/java/App.java');
+  assert.equal(scaffolds.find((item) => item.id === 'cpp')?.openPath, 'src/main.cpp');
   assert.equal(scaffolds.find((item) => item.id === 'web')?.openPath, 'index.html');
 });
 
@@ -80,7 +81,7 @@ test('node and python manifests are valid and dependency-free', () => {
   assert.equal(python?.contents.includes('dependencies'), false);
 });
 
-test('rust, go and java scaffolds are local-only', () => {
+test('rust, go, java and cpp scaffolds are local-only', () => {
   const rust = renderScaffold('rust', context);
   assert.ok(rust.some((f) => f.relativePath === 'Cargo.toml'));
   assert.ok(rust.some((f) => f.relativePath === 'src/main.rs'));
@@ -90,6 +91,9 @@ test('rust, go and java scaffolds are local-only', () => {
   const java = renderScaffold('java', context);
   assert.ok(java.some((f) => f.relativePath === 'pom.xml'));
   assert.ok(java.some((f) => f.relativePath === 'src/main/java/App.java'));
+  const cpp = renderScaffold('cpp', context);
+  assert.ok(cpp.some((f) => f.relativePath === 'CMakeLists.txt'));
+  assert.ok(cpp.some((f) => f.relativePath === 'src/main.cpp'));
 });
 
 test('web scaffold escapes the folder name and stays local', () => {
