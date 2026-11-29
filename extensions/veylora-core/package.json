@@ -2,7 +2,7 @@
   "name": "veylora-core",
   "displayName": "Veylora Core",
   "description": "First-party workspace, onboarding, diagnostics and modern defaults for Veylora IDE.",
-  "version": "0.4.14",
+  "version": "0.4.15",
   "publisher": "veylora",
   "license": "MIT",
   "engines": {
@@ -111,6 +111,11 @@
         "command": "veylora.applyModernProfile",
         "key": "ctrl+shift+alt+p",
         "mac": "cmd+shift+alt+p"
+      },
+      {
+        "command": "veylora.applyProfileToAll",
+        "key": "ctrl+shift+alt+a",
+        "mac": "cmd+shift+alt+a"
       }
     ],
     "viewsContainers": {
