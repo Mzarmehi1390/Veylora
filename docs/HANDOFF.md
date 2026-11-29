@@ -14,7 +14,7 @@ This document is the single entry point for another AI or developer taking over.
 | --- | --- | --- |
 | **Runtime** | Real desktop IDE | `vendor/code-oss` (Git submodule → `microsoft/vscode`) |
 | **Product identity** | Name, Open VSX, no MS Marketplace | `scripts/apply-branding.mjs` → patches `product.json` |
-| **First-party features** | Dashboard, workspace, theme, diagnostics, scaffolds (Python/Node/TypeScript/Rust/Go/Java/C++/C#/web), profile, tasks helpers (Node/Python/web/Rust/Go/TypeScript/Java/C++/C#), multi-root helpers, optional AI points, multi-language snippets | `extensions/veylora-core/` |
+| **First-party features** | Dashboard, workspace, theme, diagnostics, scaffolds (Python/Node/TypeScript/Rust/Go/Java/C++/C#/PHP/web), profile, tasks helpers (Node/Python/web/Rust/Go/TypeScript/Java/C++/C#/PHP), multi-root helpers, optional AI points, multi-language snippets | `extensions/veylora-core/` |
 | **Dev orchestration** | Bootstrap / watch / launch | `scripts/*.mjs` |
 | **Legacy prototype** | Old PyQt6 editor — **reference only** | `veylora/`, `legacy/` |
 | **Compat entry** | `python main.py` → same Code-OSS launcher | `main.py` |
@@ -28,7 +28,8 @@ This document is the single entry point for another AI or developer taking over.
 | Ref | Meaning |
 | --- | --- |
 | `main` | Last merged foundation (Code-OSS adoption, Core ~0.2, basic CI) |
-| `develop/modern-foundation` | **Preferred work branch** — Core 0.4.15 (C# / .NET console scaffold + tasks detection + snippets; Apply-to-All keybinding). Previous 0.4.14 escape fix and profile polish. Scaffolds now include C#. CI + Build expected green. Merge PR form presented for owner. |
+| `develop/modern-foundation` | **Preferred work branch** — Core 0.4.15 (C# / .NET). CI was red due to missing csharp in scaffolds.test.mjs expectation; fixed on feature branch. |
+| `feat/core-0.4.16-php-scaffold-and-ci-fix` | Current work: CI fix + PHP scaffold (tasks, snippets, version bump). Scaffolds.ts template addition pending full push. |
 
 If `develop/modern-foundation` is not yet merged, continue from that branch (or merge it to `main` first).
 
@@ -68,15 +69,17 @@ Pinned upstream example (verify with `git submodule status`):
 - [x] `compile-workbench-linux` hardened for Ubuntu 26.04 package renames (libasound2t64 + libgdk-pixbuf-2.0-0) with fallback for older images
 - [x] Core 0.4.13: enhanced modern profile (inline suggest, more excludes, terminal/scm tweaks, tips off) + dashboard profile status indicator + keybinding for Apply Modern Profile (version alignment fixed)
 - [x] Core 0.4.14: fixed dashboard/sidebar HTML escaping (proper entity encoding); further profile polish (unicode highlight, revealIfOpen, terminal cursor blinking); dashboard Apply-to-All button; versions aligned
+- [x] CI fix: scaffolds.test.mjs now expects csharp in the list (was the red CI cause for 0.4.15)
 
 ---
 
 ## 7. Suggested next work (priority order)
 
 1. **Owner merges** the presented PR from `develop/modern-foundation` → `main` (form shown; CI + VSIX green after alignment).
-2. **Full Linux workbench compile** — re-trigger `compile-workbench-linux` via `workflow_dispatch` to validate the Ubuntu 26.04 deps fix against the pinned gulp/pnpm scripts.
-3. **Open VSX publish** for `veylora-core` when ready.
-4. **Installers** — signed or portable archives after the workbench compile is reliable.
-5. Further recommended-extensions polish, additional scaffolds, or dashboard UX refinements if desired.
+2. Complete PHP scaffold in `scaffolds.ts` (template + helper) so tests pass fully, then merge feature branch.
+3. **Full Linux workbench compile** — re-trigger `compile-workbench-linux` via `workflow_dispatch` to validate the Ubuntu 26.04 deps fix against the pinned gulp/pnpm scripts.
+4. **Open VSX publish** for `veylora-core` when ready.
+5. **Installers** — signed or portable archives after the workbench compile is reliable.
+6. Further recommended-extensions polish, additional scaffolds, or dashboard UX refinements if desired.
 
 Non-goals: rewriting the editor from scratch; shipping MS branding/Marketplace; forcing any specific AI vendor.
