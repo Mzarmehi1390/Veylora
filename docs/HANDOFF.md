@@ -28,7 +28,7 @@ This document is the single entry point for another AI or developer taking over.
 | Ref | Meaning |
 | --- | --- |
 | `main` | Last merged foundation (Code-OSS adoption, Core ~0.2, basic CI) |
-| `develop/modern-foundation` | **Preferred work branch** — Core 0.4.12, scaffolds (incl. TypeScript/Rust/Go/Java/C++), modern profile (refined), light theme, walkthrough, multi-root helpers, optional AI integration points, tasks helpers (incl. Rust/Go/TypeScript/Java/C++) + richer health, dashboard project-kind display, HTML escaping fix, improved product icon, restored dashboard/commands entrypoint, multi-language snippets, release workflow, contribution guide. **CI + Build green** after source restoration. |
+| `develop/modern-foundation` | **Preferred work branch** — Core 0.4.12, scaffolds (incl. TypeScript/Rust/Go/Java/C++), modern profile (refined), light theme, walkthrough, multi-root helpers, optional AI integration points, tasks helpers (incl. Rust/Go/TypeScript/Java/C++) + richer health, dashboard project-kind display, HTML escaping fix, improved product icon, restored dashboard/commands entrypoint, multi-language snippets, release workflow, contribution guide. **CI + Build green**. Compile-workbench-linux job hardened with expanded Electron system deps. |
 
 If `develop/modern-foundation` is not yet merged, continue from that branch (or merge it to `main` first).
 
@@ -64,13 +64,14 @@ Pinned upstream example (verify with `git submodule status`):
 - [x] Release workflow: tag `v*` publishes the VSIX plus `SHA256SUMS` on a GitHub Release
 - [x] Docs: architecture, upstream, licensing, roadmap, contribution guide, this handoff
 - [x] Core 0.4.12 source files restored after previous truncated commits; **CI + Build green**
+- [x] `compile-workbench-linux` hardened with expanded system dependencies for Electron/native builds
 
 ---
 
 ## 7. Suggested next work (priority order)
 
-1. **Create and merge PR** from `develop/modern-foundation` to `main` (CI + Build green). A PR form was presented for owner review.
-2. **Full Linux workbench compile** — harden `compile-workbench-linux` job against the pinned gulp/pnpm scripts (manual/tag only).
+1. **Create and merge PR** from `develop/modern-foundation` to `main` (CI + Build green). A PR creation form has been presented for owner review in this session.
+2. **Full Linux workbench compile** — trigger the hardened `compile-workbench-linux` job manually (`workflow_dispatch`) or via tag to validate the expanded deps against the pinned gulp/pnpm scripts.
 3. **Open VSX publish** for `veylora-core` when ready.
 4. **Installers** — signed or portable archives after the workbench compile is reliable.
 5. Further recommended-extensions polish or additional scaffolds if desired.
