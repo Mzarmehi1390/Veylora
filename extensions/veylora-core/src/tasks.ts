@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { selectWorkspaceFolder } from './workspace';
 
-export type ProjectKind = 'node' | 'python' | 'web' | 'rust' | 'go' | 'typescript' | 'java' | 'cpp' | 'csharp' | 'unknown';
+export type ProjectKind = 'node' | 'python' | 'web' | 'rust' | 'go' | 'typescript' | 'java' | 'cpp' | 'csharp' | 'php' | 'unknown';
 
 export interface TaskSuggestion {
   kind: ProjectKind;
@@ -18,7 +18,8 @@ const MARKERS: Array<{ kind: ProjectKind; files: string[] }> = [
   { kind: 'go', files: ['go.mod'] },
   { kind: 'java', files: ['pom.xml', 'build.gradle', 'build.gradle.kts'] },
   { kind: 'cpp', files: ['CMakeLists.txt'] },
-  { kind: 'csharp', files: ['*.csproj', 'Program.cs'] }
+  { kind: 'csharp', files: ['*.csproj', 'Program.cs'] },
+  { kind: 'php', files: ['composer.json', 'index.php'] }
 ];
 
 export async function detectProjectKind(folder: vscode.WorkspaceFolder): Promise<ProjectKind> {
@@ -136,6 +137,15 @@ export function suggestTasks(kind: ProjectKind): TaskSuggestion {
           { label: 'dotnet: build', command: 'dotnet', args: ['build'] },
           { label: 'dotnet: test', command: 'dotnet', args: ['test'] },
           { label: 'dotnet: run', command: 'dotnet', args: ['run'] }
+        ]
+      };
+    case 'php':
+      return {
+        kind,
+        label: 'PHP',
+        tasks: [
+          { label: 'php: serve', command: 'php', args: ['-S', '127.0.0.1:8080'] },
+          { label: 'php: lint', command: 'php', args: ['-l', 'index.php'] }
         ]
       };
     default:
