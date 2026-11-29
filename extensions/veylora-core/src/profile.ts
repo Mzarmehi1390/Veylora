@@ -15,10 +15,14 @@ export const MODERN_PROFILE: Record<string, unknown> = {
   'editor.linkedEditing': true,
   'editor.renderWhitespace': 'selection',
   'editor.largeFileOptimizations': true,
+  'editor.inlineSuggest.enabled': true,
+  'editor.suggestSelection': 'first',
   'workbench.list.smoothScrolling': true,
   'workbench.startupEditor': 'none',
   'workbench.editor.enablePreview': false,
   'workbench.editor.enablePreviewFromQuickOpen': false,
+  'workbench.tips.enabled': false,
+  'workbench.editor.untitled.hint': 'hidden',
   'files.trimTrailingWhitespace': true,
   'files.insertFinalNewline': true,
   'files.autoSave': 'afterDelay',
@@ -29,14 +33,19 @@ export const MODERN_PROFILE: Record<string, unknown> = {
     '**/.venv/**': true,
     '**/venv/**': true,
     '**/dist/**': true,
+    '**/build/**': true,
+    '**/target/**': true,
     '**/.tox/**': true,
-    '**/__pycache__/**': true
+    '**/__pycache__/**': true,
+    '**/.cargo/**': true
   },
   'search.exclude': {
     '**/node_modules': true,
     '**/.venv': true,
     '**/venv': true,
     '**/dist': true,
+    '**/build': true,
+    '**/target': true,
     '**/.tox': true,
     '**/__pycache__': true
   },
@@ -46,7 +55,9 @@ export const MODERN_PROFILE: Record<string, unknown> = {
   'extensions.autoUpdate': false,
   'extensions.autoCheckUpdates': false,
   'git.autofetch': true,
-  'git.confirmSync': false
+  'git.confirmSync': false,
+  'terminal.integrated.scrollback': 10000,
+  'scm.diffDecorations': 'all'
 };
 
 export function profileEntries(): Array<[string, unknown]> {
