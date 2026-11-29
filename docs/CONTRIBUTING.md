@@ -35,14 +35,19 @@ Do **not**:
 
 ## Recommended extensions (curation notes)
 
-For everyday work on this repo we suggest (Open VSX):
+For everyday work on this repo we suggest (Open VSX preferred):
 
-- Python / Pylance (or equivalent)
+- Python / Pylance (or equivalent open alternative)
 - ESLint / Prettier
 - GitLens (optional)
 - Markdown All in One
+- TypeScript Next / official TypeScript
+- Rust Analyzer (for Rust scaffolds)
+- Go (official)
+- Java Extension Pack or Language Support for Java (for Maven scaffolds)
+- C/C++ or CMake Tools (for C++ scaffolds)
 
-These are **not** forced. Users control their own extension set. The modern profile keeps telemetry off and auto-update manual by default.
+These are **not** forced. Users control their own extension set. The modern profile keeps telemetry off and auto-update manual by default. Prefer Open VSX gallery; avoid Microsoft Marketplace endpoints.
 
 ## Code style
 
