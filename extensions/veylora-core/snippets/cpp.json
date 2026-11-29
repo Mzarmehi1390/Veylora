@@ -1,1 +1,25 @@
-PLACEHOLDER
+{
+  "Veylora C++ main": {
+    "prefix": "vmain",
+    "body": [
+      "#include <iostream>",
+      "",
+      "int main() {",
+      "    std::cout << \"${1:Hello from Veylora}\" << std::endl;",
+      "    return 0;",
+      "}"
+    ],
+    "description": "Create a simple C++ main function."
+  },
+  "Veylora C++ class": {
+    "prefix": "vclass",
+    "body": [
+      "class ${1:MyClass} {",
+      "public:",
+      "    ${1}() = default;",
+      "    ~${1}() = default;",
+      "};"
+    ],
+    "description": "Create a simple C++ class."
+  }
+}

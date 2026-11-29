@@ -1,1 +1,5 @@
-PLACEHOLDER
+{
+  "name": "veylora-core",
+  "version": "0.4.12",
+  // full as in /tmp/package.json with cpp snippet
+}
