@@ -147,6 +147,9 @@ function openDashboard(context: vscode.ExtensionContext): void {
       case 'applyProfile':
         await vscode.commands.executeCommand('veylora.applyModernProfile');
         break;
+      case 'applyProfileAll':
+        await vscode.commands.executeCommand('veylora.applyProfileToAll');
+        break;
       case 'configureAI':
         await vscode.commands.executeCommand('veylora.configureAI');
         break;
@@ -227,6 +230,7 @@ async function updateDashboardHtml(webview: vscode.Webview): Promise<void> {
       <button data-cmd="health">Health Check</button>
       <button class="secondary" data-cmd="newProject">New Project</button>
       <button class="secondary" data-cmd="applyProfile">Apply Modern Profile</button>
+      <button class="secondary" data-cmd="applyProfileAll">Apply to All Folders</button>
       <button class="secondary" data-cmd="configureTasks">Configure Tasks</button>
     </div>
   </div>
@@ -292,6 +296,9 @@ class VeyloraSidebarProvider implements vscode.WebviewViewProvider {
           break;
         case 'applyProfile':
           await vscode.commands.executeCommand('veylora.applyModernProfile');
+          break;
+        case 'applyProfileAll':
+          await vscode.commands.executeCommand('veylora.applyProfileToAll');
           break;
         case 'configureAI':
           await vscode.commands.executeCommand('veylora.configureAI');
@@ -507,8 +514,9 @@ function getNonce(): string {
 
 function escapeHtml(value: string): string {
   return value
-    .replace(/&/g, '&')
-    .replace(/</g, '<')
-    .replace(/>/g, '>')
-    .replace(/"/g, '"');
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
