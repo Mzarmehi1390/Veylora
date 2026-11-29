@@ -28,7 +28,7 @@ This document is the single entry point for another AI or developer taking over.
 | Ref | Meaning |
 | --- | --- |
 | `main` | Last merged foundation (Code-OSS adoption, Core ~0.2, basic CI) |
-| `develop/modern-foundation` | **Preferred work branch** — Core 0.4.12, scaffolds (incl. TypeScript/Rust/Go/Java/C++), modern profile (refined), light theme, walkthrough, multi-root helpers, optional AI integration points, tasks helpers (incl. Rust/Go/TypeScript/Java/C++) + richer health, dashboard project-kind display, HTML escaping fix, improved product icon, restored dashboard/commands entrypoint, multi-language snippets, release workflow, contribution guide. **CI + Build (VSIX) green**. `compile-workbench-linux` now uses Ubuntu 26.04-compatible package names (`libasound2t64`, `libgdk-pixbuf-2.0-0`) with fallback. Merge PR form presented for owner. |
+| `develop/modern-foundation` | **Preferred work branch** — Core 0.4.13, scaffolds (incl. TypeScript/Rust/Go/Java/C++), modern profile (further refined with more privacy/performance defaults + dashboard status), light theme, walkthrough, multi-root helpers, optional AI integration points, tasks helpers (incl. Rust/Go/TypeScript/Java/C++) + richer health, dashboard project-kind display, HTML escaping fix, improved product icon, restored dashboard/commands entrypoint, multi-language snippets, release workflow, contribution guide. **CI + Build (VSIX) green**. `compile-workbench-linux` now uses Ubuntu 26.04-compatible package names (`libasound2t64`, `libgdk-pixbuf-2.0-0`) with fallback. Merge PR form presented for owner. |
 
 If `develop/modern-foundation` is not yet merged, continue from that branch (or merge it to `main` first).
 
@@ -65,6 +65,7 @@ Pinned upstream example (verify with `git submodule status`):
 - [x] Docs: architecture, upstream, licensing, roadmap, contribution guide, this handoff
 - [x] Core 0.4.12 source files restored after previous truncated commits; **CI + Build (VSIX) green**
 - [x] `compile-workbench-linux` hardened for Ubuntu 26.04 package renames (libasound2t64 + libgdk-pixbuf-2.0-0) with fallback for older images
+- [x] Core 0.4.13: enhanced modern profile (inline suggest, more excludes, terminal/scm tweaks, tips off) + dashboard profile status indicator + keybinding for Apply Modern Profile
 
 ---
 
@@ -74,6 +75,6 @@ Pinned upstream example (verify with `git submodule status`):
 2. **Full Linux workbench compile** — re-trigger `compile-workbench-linux` via `workflow_dispatch` to validate the Ubuntu 26.04 deps fix against the pinned gulp/pnpm scripts.
 3. **Open VSX publish** for `veylora-core` when ready.
 4. **Installers** — signed or portable archives after the workbench compile is reliable.
-5. Further recommended-extensions polish or additional scaffolds if desired.
+5. Further recommended-extensions polish, additional scaffolds, or dashboard UX refinements if desired.
 
 Non-goals: rewriting the editor from scratch; shipping MS branding/Marketplace; forcing any specific AI vendor.
