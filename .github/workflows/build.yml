@@ -50,7 +50,7 @@ jobs:
           retention-days: 30
 
   # Full Code - OSS compile is expensive. Trigger manually or from release tags.
-  # Hardened with expanded system deps commonly required by Electron/native rebuilds.
+  # Hardened for current ubuntu-latest (Ubuntu 26.04 / resolute) package renames.
   compile-workbench-linux:
     name: Compile Code-OSS (Linux)
     runs-on: ubuntu-latest
@@ -68,14 +68,24 @@ jobs:
       - name: System dependencies for Electron/native builds
         run: |
           sudo apt-get update
+          # Prefer t64 / current names used by Ubuntu 24.04+ / 26.04; fall back where needed.
           sudo apt-get install -y --no-install-recommends \
             build-essential pkg-config \
             libx11-dev libxkbfile-dev libsecret-1-dev \
             libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 \
-            libdrm2 libxcomposite1 libxdamage1 libxrandr2 libgbm1 libasound2 \
-            libpango-1.0-0 libcairo2 libgtk-3-0 libgdk-pixbuf2.0-0 \
+            libdrm2 libxcomposite1 libxdamage1 libxrandr2 libgbm1 \
+            libasound2t64 \
+            libpango-1.0-0 libcairo2 libgtk-3-0 libgdk-pixbuf-2.0-0 \
             libxss1 libxtst6 libxshmfence1 libglu1-mesa \
-            python3 make g++ git curl ca-certificates
+            python3 make g++ git curl ca-certificates \
+            || sudo apt-get install -y --no-install-recommends \
+              build-essential pkg-config \
+              libx11-dev libxkbfile-dev libsecret-1-dev \
+              libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 \
+              libdrm2 libxcomposite1 libxdamage1 libxrandr2 libgbm1 libasound2 \
+              libpango-1.0-0 libcairo2 libgtk-3-0 libgdk-pixbuf2.0-0 \
+              libxss1 libxtst6 libxshmfence1 libglu1-mesa \
+              python3 make g++ git curl ca-certificates
 
       - name: Bootstrap upstream and extension
         run: |
