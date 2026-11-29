@@ -41,7 +41,7 @@ Veylora/
 ├── veylora/                # LEGACY PyQt package — not the shipped runtime
 ├── legacy/                 # LEGACY prototype scripts
 ├── main.py                 # Compat entry → Code-OSS launcher
-├── package.json            # Root orchestration (v0.4.14 on develop branch)
+├── package.json            # Root orchestration (v0.4.15)
 ├── pyproject.toml
 ├── requirements.txt
 ├── README.md
