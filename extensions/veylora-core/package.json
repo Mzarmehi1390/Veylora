@@ -2,7 +2,7 @@
   "name": "veylora-core",
   "displayName": "Veylora Core",
   "description": "First-party workspace, onboarding, diagnostics and modern defaults for Veylora IDE.",
-  "version": "0.4.19",
+  "version": "0.4.20",
   "publisher": "veylora",
   "license": "MIT",
   "engines": {
@@ -79,6 +79,11 @@
         "command": "veylora.configureTasks",
         "title": "Veylora: Configure Tasks",
         "category": "Veylora"
+      },
+      {
+        "command": "veylora.recommendExtensions",
+        "title": "Veylora: Recommend Extensions",
+        "category": "Veylora"
       }
     ],
     "keybindings": [
@@ -116,6 +121,11 @@
         "command": "veylora.applyProfileToAll",
         "key": "ctrl+shift+alt+a",
         "mac": "cmd+shift+alt+a"
+      },
+      {
+        "command": "veylora.recommendExtensions",
+        "key": "ctrl+shift+alt+e",
+        "mac": "cmd+shift+alt+e"
       }
     ],
     "viewsContainers": {
