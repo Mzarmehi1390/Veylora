@@ -65,7 +65,8 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand('veylora.configureAI', () =>
       vscode.commands.executeCommand('workbench.action.openSettings', aiSettingsFilter())
     ),
-    vscode.commands.registerCommand('veylora.configureTasks', () => configureTasks(output))
+    vscode.commands.registerCommand('veylora.configureTasks', () => configureTasks(output)),
+    vscode.commands.registerCommand('veylora.recommendExtensions', () => recommendExtensions())
   );
 
   void maybeShowInitHint(context);
@@ -156,6 +157,9 @@ function openDashboard(context: vscode.ExtensionContext): void {
       case 'configureTasks':
         await vscode.commands.executeCommand('veylora.configureTasks');
         break;
+      case 'recommend':
+        await vscode.commands.executeCommand('veylora.recommendExtensions');
+        break;
       case 'refresh':
         await updateDashboardHtml(dashboardPanel!.webview);
         break;
@@ -207,31 +211,36 @@ async function updateDashboardHtml(webview: vscode.Webview): Promise<void> {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Veylora</title>
   <style nonce="${nonce}">
-    :root { color-scheme: light dark; --fg: #e6e6e6; --muted: #a0a0a0; --accent: #7c74f2; --bg: #1e1e1e; --card: #252526; }
-    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--fg); margin: 0; padding: 1.5rem; }
-    h1 { margin: 0 0 0.5rem; font-size: 1.5rem; }
-    .muted { color: var(--muted); margin: 0 0 1.25rem; }
-    .card { background: var(--card); border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1rem; }
-    .row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.75rem; }
-    button { background: var(--accent); color: white; border: none; border-radius: 6px; padding: 0.45rem 0.9rem; cursor: pointer; font-size: 0.9rem; }
-    button.secondary { background: transparent; border: 1px solid #555; color: var(--fg); }
-    .status { font-weight: 500; }
+    :root { color-scheme: light dark; --fg: #e6e6e6; --muted: #a0a0a0; --accent: #7c74f2; --bg: #1e1e1e; --card: #252526; --border: #3c3c3c; }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--fg); margin: 0; padding: 1.75rem 1.5rem; line-height: 1.5; }
+    h1 { margin: 0 0 0.25rem; font-size: 1.65rem; font-weight: 600; letter-spacing: -0.01em; }
+    .muted { color: var(--muted); margin: 0 0 1.5rem; font-size: 0.95rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.1rem 1.35rem; margin-bottom: 1.1rem; box-shadow: 0 1px 2px rgba(0,0,0,0.2); }
+    .status { font-weight: 600; font-size: 0.95rem; margin-bottom: 0.35rem; }
+    .badge { display: inline-block; background: #3a3a3a; color: var(--muted); border-radius: 999px; padding: 0.15rem 0.55rem; font-size: 0.75rem; margin-left: 0.4rem; }
+    .badge.good { background: #2d4a2d; color: #9fdf9f; }
+    .row { display: flex; gap: 0.55rem; flex-wrap: wrap; margin-top: 0.85rem; }
+    button { background: var(--accent); color: white; border: none; border-radius: 7px; padding: 0.5rem 1rem; cursor: pointer; font-size: 0.88rem; font-weight: 500; transition: opacity 0.15s; }
+    button:hover { opacity: 0.92; }
+    button.secondary { background: transparent; border: 1px solid var(--border); color: var(--fg); }
+    button.secondary:hover { background: #2a2a2a; }
   </style>
 </head>
 <body>
-  <h1>Veylora</h1>
+  <h1>Veylora <span class="badge">0.4.20</span></h1>
   <p class="muted">Modern, privacy-first workspace on Code - OSS</p>
 
   <div class="card">
-    <div class="status">Workspace</div>
+    <div class="status">Workspace <span class="badge ${trusted ? 'good' : ''}">${trusted ? 'Trusted' : 'Restricted'}</span></div>
     <div>${escapeHtml(label)}</div>
-    <div class="muted">${folders} folder(s) · ${trusted ? 'Trusted' : 'Restricted'} · kind: ${escapeHtml(projectKind)} · profile: ${escapeHtml(profileStatus)}</div>
+    <div class="muted">${folders} folder(s) · kind: ${escapeHtml(projectKind)} · profile: ${escapeHtml(profileStatus)}</div>
     <div class="row">
       <button data-cmd="health">Health Check</button>
       <button class="secondary" data-cmd="newProject">New Project</button>
       <button class="secondary" data-cmd="applyProfile">Apply Modern Profile</button>
-      <button class="secondary" data-cmd="applyProfileAll">Apply to All Folders</button>
+      <button class="secondary" data-cmd="applyProfileAll">Apply to All</button>
       <button class="secondary" data-cmd="configureTasks">Configure Tasks</button>
+      <button class="secondary" data-cmd="recommend">Recommend Extensions</button>
     </div>
   </div>
 
@@ -305,6 +314,9 @@ class VeyloraSidebarProvider implements vscode.WebviewViewProvider {
           break;
         case 'configureTasks':
           await vscode.commands.executeCommand('veylora.configureTasks');
+          break;
+        case 'recommend':
+          await vscode.commands.executeCommand('veylora.recommendExtensions');
           break;
         case 'refresh':
           await updateDashboardHtml(webviewView.webview);
@@ -503,6 +515,42 @@ function showDiagnostics(): void {
   output.clear();
   for (const line of lines) output.appendLine(line);
   output.show(true);
+}
+
+async function recommendExtensions(): Promise<void> {
+  const folder = await selectWorkspaceFolder('Recommend extensions for which folder?');
+  if (!folder) {
+    void vscode.window.showWarningMessage('Open a project folder first.');
+    return;
+  }
+
+  const kind = await detectProjectKind(folder);
+  const recs = getExtensionRecommendations(kind);
+  const message = recs.length
+    ? `For a ${kind} project, consider these Open VSX extensions (install manually as needed): ${recs.join(', ')}.`
+    : `No specific recommendations for ${kind} projects. Browse Open VSX for language support.`;
+
+  output.appendLine(`Recommended extensions for ${folder.name} (${kind}): ${recs.join(', ') || 'none'}`);
+  void vscode.window.showInformationMessage(message);
+}
+
+function getExtensionRecommendations(kind: string): string[] {
+  const map: Record<string, string[]> = {
+    python: ['ms-python.python', 'ms-python.vscode-pylance'],
+    typescript: ['dbaeumer.vscode-eslint', 'esbenp.prettier-vscode'],
+    node: ['dbaeumer.vscode-eslint', 'esbenp.prettier-vscode'],
+    rust: ['rust-lang.rust-analyzer'],
+    go: ['golang.go'],
+    java: ['vscjava.vscode-java-pack'],
+    cpp: ['ms-vscode.cpptools'],
+    csharp: ['ms-dotnettools.csharp'],
+    php: ['bmewburn.vscode-intelephense-client'],
+    ruby: ['rebornix.Ruby'],
+    kotlin: ['fwcd.kotlin'],
+    swift: ['sswg.swift-lang'],
+    web: ['esbenp.prettier-vscode', 'dbaeumer.vscode-eslint']
+  };
+  return map[kind] ?? [];
 }
 
 function getNonce(): string {
