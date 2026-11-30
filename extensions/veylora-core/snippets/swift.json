@@ -1,0 +1,20 @@
+{
+  "Veylora Swift main": {
+    "prefix": "vmain",
+    "body": [
+      "import Foundation",
+      "",
+      "print(\"${1:Hello from Veylora}\")"
+    ],
+    "description": "Create a simple Swift entry point."
+  },
+  "Veylora Swift function": {
+    "prefix": "vfunc",
+    "body": [
+      "func ${1:functionName}(${2:args}) -> ${3:Void} {",
+      "    ${0}",
+      "}"
+    ],
+    "description": "Create a Swift function."
+  }
+}
