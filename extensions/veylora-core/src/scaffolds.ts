@@ -12,6 +12,7 @@ export type ScaffoldId =
   | 'kotlin'
   | 'swift'
   | 'dart'
+  | 'zig'
   | 'web';
 
 export interface ScaffoldMeta {
@@ -50,6 +51,7 @@ const SCAFFOLDS: readonly ScaffoldMeta[] = [
   { id: 'kotlin', label: 'Kotlin', detail: 'build.gradle.kts + Main.kt', openPath: 'src/main/kotlin/Main.kt' },
   { id: 'swift', label: 'Swift', detail: 'Package.swift + Sources/main.swift', openPath: 'Sources/main.swift' },
   { id: 'dart', label: 'Dart', detail: 'pubspec.yaml + bin/main.dart', openPath: 'bin/main.dart' },
+  { id: 'zig', label: 'Zig', detail: 'build.zig + src/main.zig', openPath: 'src/main.zig' },
   { id: 'web', label: 'Web', detail: 'Static HTML/CSS/JS', openPath: 'index.html' }
 ];
 
@@ -94,10 +96,10 @@ function ensureNewline(text: string): string {
 
 function escapeHtml(value: string): string {
   return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/&/g, '&')
+    .replace(/</g, '<')
+    .replace(/>/g, '>')
+    .replace(/"/g, '"');
 }
 
 export function renderScaffold(id: ScaffoldId, context: ScaffoldContext): ScaffoldFile[] {
@@ -110,32 +112,15 @@ export function renderScaffold(id: ScaffoldId, context: ScaffoldContext): Scaffo
       files.push(
         {
           relativePath: 'src/main.py',
-          contents: ensureNewline(`def main() -> None:
-    print("Hello from Veylora.")
-
-
-if __name__ == "__main__":
-    main()
-`)
+          contents: ensureNewline(`def main() -> None:\n    print("Hello from Veylora.")\n\n\nif __name__ == "__main__":\n    main()\n`)
         },
         {
           relativePath: 'pyproject.toml',
-          contents: ensureNewline(`[project]
-name = "${slug}"
-version = "0.1.0"
-description = "Python project scaffolded by Veylora."
-requires-python = ">=3.11"
-`)
+          contents: ensureNewline(`[project]\nname = "${slug}"\nversion = "0.1.0"\ndescription = "Python project scaffolded by Veylora."\nrequires-python = ">=3.11"\n`)
         },
         {
           relativePath: '.gitignore',
-          contents: ensureNewline(`__pycache__/
-*.py[cod]
-.venv/
-venv/
-.pytest_cache/
-.mypy_cache/
-`)
+          contents: ensureNewline(`__pycache__/\n*.py[cod]\n.venv/\nvenv/\n.pytest_cache/\n.mypy_cache/\n`)
         }
       );
       break;
@@ -144,35 +129,19 @@ venv/
       files.push(
         {
           relativePath: 'src/index.js',
-          contents: ensureNewline(`console.log("Hello from Veylora.");
-`)
+          contents: ensureNewline(`console.log("Hello from Veylora.");\n`)
         },
         {
           relativePath: 'package.json',
-          contents: ensureNewline(`{
-  "name": "${slug}",
-  "version": "0.1.0",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "start": "node src/index.js"
-  }
-}
-`)
+          contents: ensureNewline(`{\n  "name": "${slug}",\n  "version": "0.1.0",\n  "private": true,\n  "type": "module",\n  "scripts": {\n    "start": "node src/index.js"\n  }\n}\n`)
         },
         {
           relativePath: 'README.md',
-          contents: ensureNewline(`# ${display}
-
-Node scaffold created by Veylora.
-`)
+          contents: ensureNewline(`# ${display}\n\nNode scaffold created by Veylora.\n`)
         },
         {
           relativePath: '.gitignore',
-          contents: ensureNewline(`node_modules/
-dist/
-.npm/
-`)
+          contents: ensureNewline(`node_modules/\ndist/\n.npm/\n`)
         }
       );
       break;
@@ -181,39 +150,19 @@ dist/
       files.push(
         {
           relativePath: 'src/index.ts',
-          contents: ensureNewline(`console.log("Hello from Veylora.");
-`)
+          contents: ensureNewline(`console.log("Hello from Veylora.");\n`)
         },
         {
           relativePath: 'package.json',
-          contents: ensureNewline(`{
-  "name": "${slug}",
-  "version": "0.1.0",
-  "private": true,
-  "scripts": {
-    "start": "node --experimental-strip-types src/index.ts"
-  }
-}
-`)
+          contents: ensureNewline(`{\n  "name": "${slug}",\n  "version": "0.1.0",\n  "private": true,\n  "scripts": {\n    "start": "node --experimental-strip-types src/index.ts"\n  }\n}\n`)
         },
         {
           relativePath: 'tsconfig.json',
-          contents: ensureNewline(`{
-  "compilerOptions": {
-    "target": "ES2022",
-    "module": "commonjs",
-    "strict": true,
-    "outDir": "dist"
-  },
-  "include": ["src"]
-}
-`)
+          contents: ensureNewline(`{\n  "compilerOptions": {\n    "target": "ES2022",\n    "module": "commonjs",\n    "strict": true,\n    "outDir": "dist"\n  },\n  "include": ["src"]\n}\n`)
         },
         {
           relativePath: '.gitignore',
-          contents: ensureNewline(`node_modules/
-dist/
-`)
+          contents: ensureNewline(`node_modules/\ndist/\n`)
         }
       );
       break;
@@ -222,24 +171,15 @@ dist/
       files.push(
         {
           relativePath: 'src/main.rs',
-          contents: ensureNewline(`fn main() {
-    println!("Hello from Veylora.");
-}
-`)
+          contents: ensureNewline(`fn main() {\n    println!("Hello from Veylora.");\n}\n`)
         },
         {
           relativePath: 'Cargo.toml',
-          contents: ensureNewline(`[package]
-name = "${slug}"
-version = "0.1.0"
-edition = "2021"
-`)
+          contents: ensureNewline(`[package]\nname = "${slug}"\nversion = "0.1.0"\nedition = "2021"\n`)
         },
         {
           relativePath: '.gitignore',
-          contents: ensureNewline(`/target
-Cargo.lock
-`)
+          contents: ensureNewline(`/target\nCargo.lock\n`)
         }
       );
       break;
@@ -248,27 +188,15 @@ Cargo.lock
       files.push(
         {
           relativePath: 'main.go',
-          contents: ensureNewline(`package main
-
-import "fmt"
-
-func main() {
-    fmt.Println("Hello from Veylora.")
-}
-`)
+          contents: ensureNewline(`package main\n\nimport "fmt"\n\nfunc main() {\n    fmt.Println("Hello from Veylora.")\n}\n`)
         },
         {
           relativePath: 'go.mod',
-          contents: ensureNewline(`module ${slug}
-
-go 1.22
-`)
+          contents: ensureNewline(`module ${slug}\n\ngo 1.22\n`)
         },
         {
           relativePath: '.gitignore',
-          contents: ensureNewline(`*.exe
-*.test
-`)
+          contents: ensureNewline(`*.exe\n*.test\n`)
         }
       );
       break;
@@ -277,33 +205,15 @@ go 1.22
       files.push(
         {
           relativePath: 'src/main/java/App.java',
-          contents: ensureNewline(`public class App {
-    public static void main(String[] args) {
-        System.out.println("Hello from Veylora.");
-    }
-}
-`)
+          contents: ensureNewline(`public class App {\n    public static void main(String[] args) {\n        System.out.println("Hello from Veylora.");\n    }\n}\n`)
         },
         {
           relativePath: 'pom.xml',
-          contents: ensureNewline(`<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0">
-  <modelVersion>4.0.0</modelVersion>
-  <groupId>com.veylora</groupId>
-  <artifactId>${slug}</artifactId>
-  <version>0.1.0</version>
-  <properties>
-    <maven.compiler.source>21</maven.compiler.source>
-    <maven.compiler.target>21</maven.compiler.target>
-  </properties>
-</project>
-`)
+          contents: ensureNewline(`<?xml version="1.0" encoding="UTF-8"?>\n<project xmlns="http://maven.apache.org/POM/4.0.0">\n  <modelVersion>4.0.0</modelVersion>\n  <groupId>com.veylora</groupId>\n  <artifactId>${slug}</artifactId>\n  <version>0.1.0</version>\n  <properties>\n    <maven.compiler.source>21</maven.compiler.source>\n    <maven.compiler.target>21</maven.compiler.target>\n  </properties>\n</project>\n`)
         },
         {
           relativePath: '.gitignore',
-          contents: ensureNewline(`target/
-.idea/
-`)
+          contents: ensureNewline(`target/\n.idea/\n`)
         }
       );
       break;
@@ -312,27 +222,15 @@ go 1.22
       files.push(
         {
           relativePath: 'src/main.cpp',
-          contents: ensureNewline(`#include <iostream>
-
-int main() {
-    std::cout << "Hello from Veylora.\n";
-    return 0;
-}
-`)
+          contents: ensureNewline(`#include <iostream>\n\nint main() {\n    std::cout << "Hello from Veylora.\\n";\n    return 0;\n}\n`)
         },
         {
           relativePath: 'CMakeLists.txt',
-          contents: ensureNewline(`cmake_minimum_required(VERSION 3.16)
-project(${slug} CXX)
-set(CMAKE_CXX_STANDARD 20)
-add_executable(${slug} src/main.cpp)
-`)
+          contents: ensureNewline(`cmake_minimum_required(VERSION 3.16)\nproject(${slug} CXX)\nset(CMAKE_CXX_STANDARD 20)\nadd_executable(${slug} src/main.cpp)\n`)
         },
         {
           relativePath: '.gitignore',
-          contents: ensureNewline(`build/
-CMakeCache.txt
-`)
+          contents: ensureNewline(`build/\nCMakeCache.txt\n`)
         }
       );
       break;
@@ -341,26 +239,15 @@ CMakeCache.txt
       files.push(
         {
           relativePath: 'Program.cs',
-          contents: ensureNewline(`Console.WriteLine("Hello from Veylora.");
-`)
+          contents: ensureNewline(`Console.WriteLine("Hello from Veylora.");\n`)
         },
         {
           relativePath: 'VeyloraApp.csproj',
-          contents: ensureNewline(`<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <OutputType>Exe</OutputType>
-    <TargetFramework>net8.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
-</Project>
-`)
+          contents: ensureNewline(`<Project Sdk="Microsoft.NET.Sdk">\n  <PropertyGroup>\n    <OutputType>Exe</OutputType>\n    <TargetFramework>net8.0</TargetFramework>\n    <ImplicitUsings>enable</ImplicitUsings>\n    <Nullable>enable</Nullable>\n  </PropertyGroup>\n</Project>\n`)
         },
         {
           relativePath: '.gitignore',
-          contents: ensureNewline(`bin/
-obj/
-`)
+          contents: ensureNewline(`bin/\nobj/\n`)
         }
       );
       break;
@@ -369,28 +256,15 @@ obj/
       files.push(
         {
           relativePath: 'index.php',
-          contents: ensureNewline(`<?php
-declare(strict_types=1);
-
-echo "Hello from Veylora.\n";
-`)
+          contents: ensureNewline(`<?php\ndeclare(strict_types=1);\n\necho "Hello from Veylora.\\n";\n`)
         },
         {
           relativePath: 'composer.json',
-          contents: ensureNewline(`{
-  "name": "veylora/${slug}",
-  "description": "PHP project scaffolded by Veylora.",
-  "require": {
-    "php": ">=8.2"
-  }
-}
-`)
+          contents: ensureNewline(`{\n  "name": "veylora/${slug}",\n  "description": "PHP project scaffolded by Veylora.",\n  "require": {\n    "php": ">=8.2"\n  }\n}\n`)
         },
         {
           relativePath: '.gitignore',
-          contents: ensureNewline(`vendor/
-composer.lock
-`)
+          contents: ensureNewline(`vendor/\ncomposer.lock\n`)
         }
       );
       break;
@@ -399,22 +273,15 @@ composer.lock
       files.push(
         {
           relativePath: 'app.rb',
-          contents: ensureNewline(`puts "Hello from Veylora."
-`)
+          contents: ensureNewline(`puts "Hello from Veylora."\n`)
         },
         {
           relativePath: 'Gemfile',
-          contents: ensureNewline(`# Local Ruby project scaffolded by Veylora.
-# Add gems as needed; no remote source is declared by default.
-ruby ">= 3.2"
-`)
+          contents: ensureNewline(`# Local Ruby project scaffolded by Veylora.\n# Add gems as needed; no remote source is declared by default.\nruby ">= 3.2"\n`)
         },
         {
           relativePath: '.gitignore',
-          contents: ensureNewline(`*.gem
-.bundle/
-vendor/bundle/
-`)
+          contents: ensureNewline(`*.gem\n.bundle/\nvendor/bundle/\n`)
         }
       );
       break;
@@ -423,35 +290,15 @@ vendor/bundle/
       files.push(
         {
           relativePath: 'src/main/kotlin/Main.kt',
-          contents: ensureNewline(`fun main() {
-    println("Hello from Veylora.")
-}
-`)
+          contents: ensureNewline(`fun main() {\n    println("Hello from Veylora.")\n}\n`)
         },
         {
           relativePath: 'build.gradle.kts',
-          contents: ensureNewline(`plugins {
-    kotlin("jvm") version "2.0.21"
-}
-
-repositories {
-    mavenCentral()
-}
-
-dependencies {
-    // Add dependencies as needed
-}
-
-tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
-    kotlinOptions.jvmTarget = "21"
-}
-`)
+          contents: ensureNewline(`plugins {\n    kotlin("jvm") version "2.0.21"\n}\n\nrepositories {\n    mavenCentral()\n}\n\ndependencies {\n    // Add dependencies as needed\n}\n\ntasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {\n    kotlinOptions.jvmTarget = "21"\n}\n`)
         },
         {
           relativePath: '.gitignore',
-          contents: ensureNewline(`.gradle/
-build/
-`)
+          contents: ensureNewline(`.gradle/\nbuild/\n`)
         }
       );
       break;
@@ -460,27 +307,15 @@ build/
       files.push(
         {
           relativePath: 'Sources/main.swift',
-          contents: ensureNewline(`print("Hello from Veylora.")
-`)
+          contents: ensureNewline(`print("Hello from Veylora.")\n`)
         },
         {
           relativePath: 'Package.swift',
-          contents: ensureNewline(`// swift-tools-version: 5.9
-import PackageDescription
-
-let package = Package(
-    name: "${slug}",
-    targets: [
-        .executableTarget(name: "${slug}", path: "Sources")
-    ]
-)
-`)
+          contents: ensureNewline(`// swift-tools-version: 5.9\nimport PackageDescription\n\nlet package = Package(\n    name: "${slug}",\n    targets: [\n        .executableTarget(name: "${slug}", path: "Sources")\n    ]\n)\n`)
         },
         {
           relativePath: '.gitignore',
-          contents: ensureNewline(`.build/
-.swiftpm/
-`)
+          contents: ensureNewline(`.build/\n.swiftpm/\n`)
         }
       );
       break;
@@ -489,26 +324,32 @@ let package = Package(
       files.push(
         {
           relativePath: 'bin/main.dart',
-          contents: ensureNewline(`void main() {
-  print('Hello from Veylora.');
-}
-`)
+          contents: ensureNewline(`void main() {\n  print('Hello from Veylora.');\n}\n`)
         },
         {
           relativePath: 'pubspec.yaml',
-          contents: ensureNewline(`name: ${slug}
-description: Dart project scaffolded by Veylora.
-version: 0.1.0
-environment:
-  sdk: '>=3.5.0 <4.0.0'
-`)
+          contents: ensureNewline(`name: ${slug}\ndescription: Dart project scaffolded by Veylora.\nversion: 0.1.0\nenvironment:\n  sdk: '>=3.5.0 <4.0.0'\n`)
         },
         {
           relativePath: '.gitignore',
-          contents: ensureNewline(`.dart_tool/
-.packages
-build/
-`)
+          contents: ensureNewline(`.dart_tool/\n.packages\nbuild/\n`)
+        }
+      );
+      break;
+
+    case 'zig':
+      files.push(
+        {
+          relativePath: 'src/main.zig',
+          contents: ensureNewline(`const std = @import("std");\n\npub fn main() void {\n    std.debug.print("Hello from Veylora.\\n", .{});\n}\n`)
+        },
+        {
+          relativePath: 'build.zig',
+          contents: ensureNewline(`const std = @import("std");\n\npub fn build(b: *std.Build) void {\n    const target = b.standardTargetOptions(.{});\n    const optimize = b.standardOptimizeOption(.{});\n\n    const exe = b.addExecutable(.{\n        .name = "${slug}",\n        .root_source_file = b.path("src/main.zig"),\n        .target = target,\n        .optimize = optimize,\n    });\n\n    b.installArtifact(exe);\n\n    const run_cmd = b.addRunArtifact(exe);\n    run_cmd.step.dependOn(b.getInstallStep());\n    const run_step = b.step("run", "Run the app");\n    run_step.dependOn(&run_cmd.step);\n}\n`)
+        },
+        {
+          relativePath: '.gitignore',
+          contents: ensureNewline(`zig-out/\n.zig-cache/\n`)
         }
       );
       break;
@@ -517,33 +358,19 @@ build/
       files.push(
         {
           relativePath: 'index.html',
-          contents: ensureNewline(`<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>${escapeHtml(display)}</title>
-</head>
-<body>
-  <h1>${escapeHtml(display)}</h1>
-  <script src="./main.js"></script>
-</body>
-</html>
-`)
+          contents: ensureNewline(`<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <title>${escapeHtml(display)}</title>\n</head>\n<body>\n  <h1>${escapeHtml(display)}</h1>\n  <script src="./main.js"></script>\n</body>\n</html>\n`)
         },
         {
           relativePath: 'main.js',
-          contents: ensureNewline(`console.log("Hello from Veylora.");
-`)
+          contents: ensureNewline(`console.log("Hello from Veylora.");\n`)
         },
         {
           relativePath: 'styles.css',
-          contents: ensureNewline(`body { font-family: system-ui, sans-serif; }
-`)
+          contents: ensureNewline(`body { font-family: system-ui, sans-serif; }\n`)
         },
         {
           relativePath: '.gitignore',
-          contents: ensureNewline(`.DS_Store
-`)
+          contents: ensureNewline(`.DS_Store\n`)
         }
       );
       break;
@@ -647,7 +474,6 @@ export function applyScaffoldMarker(
       managedBy: 'veylora-core'
     }
   };
-  // Preserve other keys
   for (const [key, value] of Object.entries(base)) {
     if (!(key in next)) {
       (next as Record<string, unknown>)[key] = value;
