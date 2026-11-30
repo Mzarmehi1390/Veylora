@@ -1,1 +1,227 @@
-PLACEHOLDER
+{
+  "name": "veylora-core",
+  "displayName": "Veylora Core",
+  "description": "First-party workspace, scaffolds, modern defaults and diagnostics for Veylora IDE.",
+  "version": "0.4.16",
+  "publisher": "veylora",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.147.0"
+  },
+  "categories": [
+    "Other",
+    "Themes",
+    "Visualization"
+  ],
+  "keywords": [
+    "veylora",
+    "ide",
+    "dashboard",
+    "workspace",
+    "scaffold"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "veylora.openDashboard",
+        "title": "Veylora: Open Dashboard",
+        "category": "Veylora"
+      },
+      {
+        "command": "veylora.createWorkspaceConfig",
+        "title": "Veylora: Initialize Workspace",
+        "category": "Veylora"
+      },
+      {
+        "command": "veylora.showDiagnostics",
+        "title": "Veylora: Show Runtime Diagnostics",
+        "category": "Veylora"
+      },
+      {
+        "command": "veylora.openSettings",
+        "title": "Veylora: Open Settings",
+        "category": "Veylora"
+      },
+      {
+        "command": "veylora.welcome",
+        "title": "Veylora: Welcome",
+        "category": "Veylora"
+      },
+      {
+        "command": "veylora.workspaceHealth",
+        "title": "Veylora: Workspace Health Check",
+        "category": "Veylora"
+      },
+      {
+        "command": "veylora.newProject",
+        "title": "Veylora: New Project from Template",
+        "category": "Veylora"
+      },
+      {
+        "command": "veylora.applyModernProfile",
+        "title": "Veylora: Apply Modern Settings Profile",
+        "category": "Veylora"
+      },
+      {
+        "command": "veylora.applyProfileToAll",
+        "title": "Veylora: Apply Modern Profile to All Folders",
+        "category": "Veylora"
+      },
+      {
+        "command": "veylora.configureAI",
+        "title": "Veylora: Configure AI Assistant",
+        "category": "Veylora"
+      },
+      {
+        "command": "veylora.configureTasks",
+        "title": "Veylora: Configure Tasks",
+        "category": "Veylora"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "veylora.openDashboard",
+        "key": "ctrl+shift+v",
+        "mac": "cmd+shift+v"
+      },
+      {
+        "command": "veylora.showDiagnostics",
+        "key": "ctrl+shift+alt+d",
+        "mac": "cmd+shift+alt+d"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "veylora",
+          "title": "Veylora",
+          "icon": "resources/veylora.svg"
+        }
+      ]
+    },
+    "views": {
+      "veylora": [
+        {
+          "id": "veylora.workspace",
+          "name": "Workspace",
+          "type": "webview"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Veylora",
+      "properties": {
+        "veylora.workspace.showStatusBarItem": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the Veylora dashboard shortcut in the status bar."
+        },
+        "veylora.workspace.autoInitHint": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show a one-time hint to initialize a Veylora workspace when a folder is opened without .veylora/workspace.json."
+        },
+        "veylora.modernDefaults.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Prefer modern editor defaults when initializing a new Veylora workspace configuration."
+        },
+        "veylora.ai.enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable the optional local or compatible AI assistant (off by default)."
+        },
+        "veylora.ai.provider": {
+          "type": "string",
+          "enum": ["none", "ollama", "openai-compatible", "custom"],
+          "default": "none",
+          "description": "AI provider. None is the privacy-first default."
+        },
+        "veylora.ai.endpoint": {
+          "type": "string",
+          "default": "",
+          "description": "Endpoint URL for the selected AI provider."
+        },
+        "veylora.ai.model": {
+          "type": "string",
+          "default": "",
+          "description": "Model name for the selected AI provider."
+        }
+      }
+    },
+    "snippets": [
+      { "language": "python", "path": "./snippets/python.json" },
+      { "language": "javascript", "path": "./snippets/javascript.json" },
+      { "language": "typescript", "path": "./snippets/typescript.json" },
+      { "language": "rust", "path": "./snippets/rust.json" },
+      { "language": "go", "path": "./snippets/go.json" },
+      { "language": "java", "path": "./snippets/java.json" },
+      { "language": "cpp", "path": "./snippets/cpp.json" },
+      { "language": "csharp", "path": "./snippets/csharp.json" },
+      { "language": "php", "path": "./snippets/php.json" },
+      { "language": "html", "path": "./snippets/html.json" }
+    ],
+    "themes": [
+      {
+        "label": "Veylora Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/veylora-dark-color-theme.json"
+      },
+      {
+        "label": "Veylora Light",
+        "uiTheme": "vs",
+        "path": "./themes/veylora-light-color-theme.json"
+      }
+    ],
+    "walkthroughs": [
+      {
+        "id": "veylora.gettingStarted",
+        "title": "Get started with Veylora",
+        "description": "Open a folder, scaffold a project, and apply privacy-first defaults.",
+        "steps": [
+          {
+            "id": "folder",
+            "title": "Open a folder",
+            "description": "Veylora works inside a project folder.\n[Open Folder](command:workbench.action.files.openFolder)",
+            "media": {
+              "svg": "resources/veylora.svg",
+              "altText": "Veylora mark"
+            }
+          },
+          {
+            "id": "scaffold",
+            "title": "Scaffold a project",
+            "description": "Add a Python, Node, PHP, C# or web starter. Existing files are left untouched.\n[New Project](command:veylora.newProject)",
+            "media": {
+              "svg": "resources/veylora.svg",
+              "altText": "Veylora mark"
+            }
+          },
+          {
+            "id": "profile",
+            "title": "Apply modern defaults",
+            "description": "Write a quieter settings profile for this folder. Telemetry is set to off.\n[Apply Profile](command:veylora.applyModernProfile)",
+            "media": {
+              "svg": "resources/veylora.svg",
+              "altText": "Veylora mark"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "npm run compile && npx --yes @vscode/vsce package --no-dependencies --allow-missing-repository"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.146.0",
+    "typescript": "^5.9.3",
+    "@types/node": "^22.0.0"
+  }
+}
