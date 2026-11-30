@@ -1,0 +1,11 @@
+{
+  "Hello Dart": {
+    "prefix": "hello",
+    "body": [
+      "void main() {",
+      "  print('Hello from Veylora.');",
+      "}"
+    ],
+    "description": "Dart main function"
+  }
+}
