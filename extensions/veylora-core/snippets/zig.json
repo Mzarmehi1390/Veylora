@@ -1,0 +1,13 @@
+{
+  "Hello Zig": {
+    "prefix": "hello",
+    "body": [
+      "const std = @import(\"std\");",
+      "",
+      "pub fn main() void {",
+      "    std.debug.print(\"Hello from Veylora.\\n\", .{});",
+      "}"
+    ],
+    "description": "Zig main with std.debug.print"
+  }
+}
