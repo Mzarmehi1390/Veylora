@@ -1,7 +1,23 @@
 import * as vscode from 'vscode';
 import { selectWorkspaceFolder } from './workspace';
 
-export type ProjectKind = 'node' | 'python' | 'web' | 'rust' | 'go' | 'typescript' | 'java' | 'cpp' | 'csharp' | 'php' | 'ruby' | 'kotlin' | 'swift' | 'dart' | 'unknown';
+export type ProjectKind =
+  | 'node'
+  | 'python'
+  | 'web'
+  | 'rust'
+  | 'go'
+  | 'typescript'
+  | 'java'
+  | 'cpp'
+  | 'csharp'
+  | 'php'
+  | 'ruby'
+  | 'kotlin'
+  | 'swift'
+  | 'dart'
+  | 'zig'
+  | 'unknown';
 
 export interface TaskSuggestion {
   kind: ProjectKind;
@@ -23,7 +39,8 @@ const MARKERS: Array<{ kind: ProjectKind; files: string[] }> = [
   { kind: 'ruby', files: ['Gemfile', 'Rakefile', 'app.rb'] },
   { kind: 'kotlin', files: ['build.gradle.kts', 'src/main/kotlin/Main.kt'] },
   { kind: 'swift', files: ['Package.swift', 'Sources/main.swift'] },
-  { kind: 'dart', files: ['pubspec.yaml', 'bin/main.dart'] }
+  { kind: 'dart', files: ['pubspec.yaml', 'bin/main.dart'] },
+  { kind: 'zig', files: ['build.zig', 'src/main.zig'] }
 ];
 
 export async function detectProjectKind(folder: vscode.WorkspaceFolder): Promise<ProjectKind> {
@@ -87,9 +104,7 @@ export function suggestTasks(kind: ProjectKind): TaskSuggestion {
       return {
         kind,
         label: 'Static web',
-        tasks: [
-          { label: 'serve', command: 'npx', args: ['--yes', 'serve', '.'] }
-        ]
+        tasks: [{ label: 'serve', command: 'npx', args: ['--yes', 'serve', '.'] }]
       };
     case 'rust':
       return {
@@ -190,6 +205,16 @@ export function suggestTasks(kind: ProjectKind): TaskSuggestion {
           { label: 'dart: pub get', command: 'dart', args: ['pub', 'get'] },
           { label: 'dart: run', command: 'dart', args: ['run'] },
           { label: 'dart: test', command: 'dart', args: ['test'] }
+        ]
+      };
+    case 'zig':
+      return {
+        kind,
+        label: 'Zig',
+        tasks: [
+          { label: 'zig: build', command: 'zig', args: ['build'] },
+          { label: 'zig: run', command: 'zig', args: ['build', 'run'] },
+          { label: 'zig: test', command: 'zig', args: ['build', 'test'] }
         ]
       };
     default:
