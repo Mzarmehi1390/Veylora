@@ -13,11 +13,11 @@ import {
 
 const context = { projectName: 'My App', displayName: 'My App' };
 
-test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, and local web', () => {
+test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, and local web', () => {
   const scaffolds = listScaffolds();
   assert.deepEqual(
     scaffolds.map((item) => item.id),
-    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp', 'php', 'ruby', 'kotlin', 'swift', 'web']
+    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp', 'php', 'ruby', 'kotlin', 'swift', 'dart', 'web']
   );
   assert.equal(scaffolds.find((item) => item.id === 'python')?.openPath, 'src/main.py');
   assert.equal(scaffolds.find((item) => item.id === 'node')?.openPath, 'src/index.js');
@@ -31,6 +31,7 @@ test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, P
   assert.equal(scaffolds.find((item) => item.id === 'ruby')?.openPath, 'app.rb');
   assert.equal(scaffolds.find((item) => item.id === 'kotlin')?.openPath, 'src/main/kotlin/Main.kt');
   assert.equal(scaffolds.find((item) => item.id === 'swift')?.openPath, 'Sources/main.swift');
+  assert.equal(scaffolds.find((item) => item.id === 'dart')?.openPath, 'bin/main.dart');
   assert.equal(scaffolds.find((item) => item.id === 'web')?.openPath, 'index.html');
 });
 
@@ -58,7 +59,7 @@ test('existing files are skipped and nothing is overwritten', () => {
   assert.equal(plan.create.length, files.length - 2);
 });
 
-test('rust, go, java, cpp, csharp, php, ruby, kotlin and swift scaffolds are local-only', () => {
+test('rust, go, java, cpp, csharp, php, ruby, kotlin, swift and dart scaffolds are local-only', () => {
   const rust = renderScaffold('rust', context);
   assert.ok(rust.some((f) => f.relativePath === 'Cargo.toml'));
   assert.ok(rust.some((f) => f.relativePath === 'src/main.rs'));
@@ -86,6 +87,9 @@ test('rust, go, java, cpp, csharp, php, ruby, kotlin and swift scaffolds are loc
   const swift = renderScaffold('swift', context);
   assert.ok(swift.some((f) => f.relativePath === 'Sources/main.swift'));
   assert.ok(swift.some((f) => f.relativePath === 'Package.swift'));
+  const dart = renderScaffold('dart', context);
+  assert.ok(dart.some((f) => f.relativePath === 'bin/main.dart'));
+  assert.ok(dart.some((f) => f.relativePath === 'pubspec.yaml'));
 });
 
 test('web scaffold escapes the folder name and stays local', () => {
