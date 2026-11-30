@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { selectWorkspaceFolder } from './workspace';
 
-export type ProjectKind = 'node' | 'python' | 'web' | 'rust' | 'go' | 'typescript' | 'java' | 'cpp' | 'csharp' | 'php' | 'unknown';
+export type ProjectKind = 'node' | 'python' | 'web' | 'rust' | 'go' | 'typescript' | 'java' | 'cpp' | 'csharp' | 'php' | 'ruby' | 'unknown';
 
 export interface TaskSuggestion {
   kind: ProjectKind;
@@ -19,7 +19,8 @@ const MARKERS: Array<{ kind: ProjectKind; files: string[] }> = [
   { kind: 'java', files: ['pom.xml', 'build.gradle', 'build.gradle.kts'] },
   { kind: 'cpp', files: ['CMakeLists.txt'] },
   { kind: 'csharp', files: ['*.csproj', 'Program.cs'] },
-  { kind: 'php', files: ['composer.json', 'index.php'] }
+  { kind: 'php', files: ['composer.json', 'index.php'] },
+  { kind: 'ruby', files: ['Gemfile', 'Rakefile', 'app.rb'] }
 ];
 
 export async function detectProjectKind(folder: vscode.WorkspaceFolder): Promise<ProjectKind> {
@@ -146,6 +147,16 @@ export function suggestTasks(kind: ProjectKind): TaskSuggestion {
           { label: 'php: serve', command: 'php', args: ['-S', '127.0.0.1:8080'] },
           { label: 'php: lint', command: 'php', args: ['-l', 'index.php'] },
           { label: 'composer: install', command: 'composer', args: ['install'] }
+        ]
+      };
+    case 'ruby':
+      return {
+        kind,
+        label: 'Ruby',
+        tasks: [
+          { label: 'bundle: install', command: 'bundle', args: ['install'] },
+          { label: 'ruby: run', command: 'ruby', args: ['app.rb'] },
+          { label: 'rake: test', command: 'bundle', args: ['exec', 'rake'] }
         ]
       };
     default:

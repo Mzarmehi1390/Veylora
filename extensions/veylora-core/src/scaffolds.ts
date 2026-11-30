@@ -8,6 +8,7 @@ export type ScaffoldId =
   | 'cpp'
   | 'csharp'
   | 'php'
+  | 'ruby'
   | 'web';
 
 export interface ScaffoldMeta {
@@ -42,6 +43,7 @@ const SCAFFOLDS: readonly ScaffoldMeta[] = [
   { id: 'cpp', label: 'C++', detail: 'CMakeLists.txt + src/main.cpp', openPath: 'src/main.cpp' },
   { id: 'csharp', label: 'C#', detail: 'VeyloraApp.csproj + Program.cs', openPath: 'Program.cs' },
   { id: 'php', label: 'PHP', detail: 'composer.json + index.php', openPath: 'index.php' },
+  { id: 'ruby', label: 'Ruby', detail: 'Gemfile + app.rb', openPath: 'app.rb' },
   { id: 'web', label: 'Web', detail: 'Static HTML/CSS/JS', openPath: 'index.html' }
 ];
 
@@ -382,6 +384,31 @@ echo "Hello from Veylora.\n";
           relativePath: '.gitignore',
           contents: ensureNewline(`vendor/
 composer.lock
+`)
+        }
+      );
+      break;
+
+    case 'ruby':
+      files.push(
+        {
+          relativePath: 'app.rb',
+          contents: ensureNewline(`puts "Hello from Veylora."
+`)
+        },
+        {
+          relativePath: 'Gemfile',
+          contents: ensureNewline(`source "https://rubygems.org"
+
+# gem "rails", "~> 7.1"
+ruby ">= 3.2"
+`)
+        },
+        {
+          relativePath: '.gitignore',
+          contents: ensureNewline(`*.gem
+.bundle/
+vendor/bundle/
 `)
         }
       );
