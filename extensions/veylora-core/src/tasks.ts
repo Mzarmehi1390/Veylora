@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { selectWorkspaceFolder } from './workspace';
 
-export type ProjectKind = 'node' | 'python' | 'web' | 'rust' | 'go' | 'typescript' | 'java' | 'cpp' | 'csharp' | 'php' | 'ruby' | 'kotlin' | 'unknown';
+export type ProjectKind = 'node' | 'python' | 'web' | 'rust' | 'go' | 'typescript' | 'java' | 'cpp' | 'csharp' | 'php' | 'ruby' | 'kotlin' | 'swift' | 'unknown';
 
 export interface TaskSuggestion {
   kind: ProjectKind;
@@ -21,7 +21,8 @@ const MARKERS: Array<{ kind: ProjectKind; files: string[] }> = [
   { kind: 'csharp', files: ['*.csproj', 'Program.cs'] },
   { kind: 'php', files: ['composer.json', 'index.php'] },
   { kind: 'ruby', files: ['Gemfile', 'Rakefile', 'app.rb'] },
-  { kind: 'kotlin', files: ['build.gradle.kts', 'src/main/kotlin/Main.kt'] }
+  { kind: 'kotlin', files: ['build.gradle.kts', 'src/main/kotlin/Main.kt'] },
+  { kind: 'swift', files: ['Package.swift', 'Sources/main.swift'] }
 ];
 
 export async function detectProjectKind(folder: vscode.WorkspaceFolder): Promise<ProjectKind> {
@@ -168,6 +169,16 @@ export function suggestTasks(kind: ProjectKind): TaskSuggestion {
           { label: 'gradle: build', command: './gradlew', args: ['build'] },
           { label: 'gradle: run', command: './gradlew', args: ['run'] },
           { label: 'gradle: test', command: './gradlew', args: ['test'] }
+        ]
+      };
+    case 'swift':
+      return {
+        kind,
+        label: 'Swift / SPM',
+        tasks: [
+          { label: 'swift: build', command: 'swift', args: ['build'] },
+          { label: 'swift: test', command: 'swift', args: ['test'] },
+          { label: 'swift: run', command: 'swift', args: ['run'] }
         ]
       };
     default:

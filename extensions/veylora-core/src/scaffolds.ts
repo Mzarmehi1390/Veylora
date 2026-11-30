@@ -10,6 +10,7 @@ export type ScaffoldId =
   | 'php'
   | 'ruby'
   | 'kotlin'
+  | 'swift'
   | 'web';
 
 export interface ScaffoldMeta {
@@ -46,6 +47,7 @@ const SCAFFOLDS: readonly ScaffoldMeta[] = [
   { id: 'php', label: 'PHP', detail: 'composer.json + index.php', openPath: 'index.php' },
   { id: 'ruby', label: 'Ruby', detail: 'Gemfile + app.rb', openPath: 'app.rb' },
   { id: 'kotlin', label: 'Kotlin', detail: 'build.gradle.kts + Main.kt', openPath: 'src/main/kotlin/Main.kt' },
+  { id: 'swift', label: 'Swift', detail: 'Package.swift + Sources/main.swift', openPath: 'Sources/main.swift' },
   { id: 'web', label: 'Web', detail: 'Static HTML/CSS/JS', openPath: 'index.html' }
 ];
 
@@ -447,6 +449,35 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
           relativePath: '.gitignore',
           contents: ensureNewline(`.gradle/
 build/
+`)
+        }
+      );
+      break;
+
+    case 'swift':
+      files.push(
+        {
+          relativePath: 'Sources/main.swift',
+          contents: ensureNewline(`print("Hello from Veylora.")
+`)
+        },
+        {
+          relativePath: 'Package.swift',
+          contents: ensureNewline(`// swift-tools-version: 5.9
+import PackageDescription
+
+let package = Package(
+    name: "${slug}",
+    targets: [
+        .executableTarget(name: "${slug}", path: "Sources")
+    ]
+)
+`)
+        },
+        {
+          relativePath: '.gitignore',
+          contents: ensureNewline(`.build/
+.swiftpm/
 `)
         }
       );
