@@ -11,6 +11,7 @@ export type ScaffoldId =
   | 'ruby'
   | 'kotlin'
   | 'swift'
+  | 'dart'
   | 'web';
 
 export interface ScaffoldMeta {
@@ -48,6 +49,7 @@ const SCAFFOLDS: readonly ScaffoldMeta[] = [
   { id: 'ruby', label: 'Ruby', detail: 'Gemfile + app.rb', openPath: 'app.rb' },
   { id: 'kotlin', label: 'Kotlin', detail: 'build.gradle.kts + Main.kt', openPath: 'src/main/kotlin/Main.kt' },
   { id: 'swift', label: 'Swift', detail: 'Package.swift + Sources/main.swift', openPath: 'Sources/main.swift' },
+  { id: 'dart', label: 'Dart', detail: 'pubspec.yaml + bin/main.dart', openPath: 'bin/main.dart' },
   { id: 'web', label: 'Web', detail: 'Static HTML/CSS/JS', openPath: 'index.html' }
 ];
 
@@ -478,6 +480,34 @@ let package = Package(
           relativePath: '.gitignore',
           contents: ensureNewline(`.build/
 .swiftpm/
+`)
+        }
+      );
+      break;
+
+    case 'dart':
+      files.push(
+        {
+          relativePath: 'bin/main.dart',
+          contents: ensureNewline(`void main() {
+  print('Hello from Veylora.');
+}
+`)
+        },
+        {
+          relativePath: 'pubspec.yaml',
+          contents: ensureNewline(`name: ${slug}
+description: Dart project scaffolded by Veylora.
+version: 0.1.0
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+`)
+        },
+        {
+          relativePath: '.gitignore',
+          contents: ensureNewline(`.dart_tool/
+.packages
+build/
 `)
         }
       );
