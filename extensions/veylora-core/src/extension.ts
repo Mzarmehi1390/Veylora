@@ -227,7 +227,7 @@ async function updateDashboardHtml(webview: vscode.Webview): Promise<void> {
   </style>
 </head>
 <body>
-  <h1>Veylora <span class="badge">0.4.21</span></h1>
+  <h1>Veylora <span class="badge">0.4.22</span></h1>
   <p class="muted">Modern, privacy-first workspace on Code - OSS</p>
 
   <div class="card">
@@ -549,6 +549,7 @@ function getExtensionRecommendations(kind: string): string[] {
     kotlin: ['fwcd.kotlin'],
     swift: ['sswg.swift-lang'],
     dart: ['dart-code.dart-code'],
+    zig: ['ziglang.vscode-zig'],
     web: ['esbenp.prettier-vscode', 'dbaeumer.vscode-eslint']
   };
   return map[kind] ?? [];
@@ -563,9 +564,9 @@ function getNonce(): string {
 
 function escapeHtml(value: string): string {
   return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
+    .replace(/&/g, '&')
+    .replace(/</g, '<')
+    .replace(/>/g, '>')
+    .replace(/"/g, '"')
     .replace(/'/g, '&#39;');
 }
