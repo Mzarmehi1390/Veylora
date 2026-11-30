@@ -46,7 +46,7 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 - [x] Core 0.4.19: Swift project scaffold + tasks detection for Package.swift + Swift snippets
 - [x] Core 0.4.20: dashboard UX refinements (modern cards, badges, spacing) + recommended extensions helper based on project kind
 - [x] Core 0.4.21: Dart project scaffold + tasks detection for pubspec.yaml + Dart snippets + recommendation
-- [x] Core 0.4.22: Zig project scaffold + tasks detection for build.zig + Zig snippets; Ruby snippets for parity
+- [x] Core 0.4.22: Zig project scaffold + tasks detection for build.zig + Zig snippets; Ruby snippets for parity; dashboard badge synced to 0.4.22 + Zig extension recommendation
 - [ ] Open VSX publish for `veylora-core` when ready
 - [ ] Installers — signed or portable archives after workbench compile is reliable
 
@@ -59,4 +59,4 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 
 ## Notes
 
-Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: **0.4.22**. Compile job now targets Ubuntu 26.04 (resolute) package layout.
+Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: **0.4.22**. Compile job now targets Ubuntu 26.04 (resolute) package layout. Dashboard badge and diagnostics version are in sync.
