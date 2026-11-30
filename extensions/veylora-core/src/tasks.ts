@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { selectWorkspaceFolder } from './workspace';
 
-export type ProjectKind = 'node' | 'python' | 'web' | 'rust' | 'go' | 'typescript' | 'java' | 'cpp' | 'csharp' | 'php' | 'ruby' | 'unknown';
+export type ProjectKind = 'node' | 'python' | 'web' | 'rust' | 'go' | 'typescript' | 'java' | 'cpp' | 'csharp' | 'php' | 'ruby' | 'kotlin' | 'unknown';
 
 export interface TaskSuggestion {
   kind: ProjectKind;
@@ -20,7 +20,8 @@ const MARKERS: Array<{ kind: ProjectKind; files: string[] }> = [
   { kind: 'cpp', files: ['CMakeLists.txt'] },
   { kind: 'csharp', files: ['*.csproj', 'Program.cs'] },
   { kind: 'php', files: ['composer.json', 'index.php'] },
-  { kind: 'ruby', files: ['Gemfile', 'Rakefile', 'app.rb'] }
+  { kind: 'ruby', files: ['Gemfile', 'Rakefile', 'app.rb'] },
+  { kind: 'kotlin', files: ['build.gradle.kts', 'src/main/kotlin/Main.kt'] }
 ];
 
 export async function detectProjectKind(folder: vscode.WorkspaceFolder): Promise<ProjectKind> {
@@ -157,6 +158,16 @@ export function suggestTasks(kind: ProjectKind): TaskSuggestion {
           { label: 'bundle: install', command: 'bundle', args: ['install'] },
           { label: 'ruby: run', command: 'ruby', args: ['app.rb'] },
           { label: 'rake: test', command: 'bundle', args: ['exec', 'rake'] }
+        ]
+      };
+    case 'kotlin':
+      return {
+        kind,
+        label: 'Kotlin / Gradle',
+        tasks: [
+          { label: 'gradle: build', command: './gradlew', args: ['build'] },
+          { label: 'gradle: run', command: './gradlew', args: ['run'] },
+          { label: 'gradle: test', command: './gradlew', args: ['test'] }
         ]
       };
     default:

@@ -1,0 +1,20 @@
+{
+  "Veylora Kotlin main": {
+    "prefix": "vmain",
+    "body": [
+      "fun main() {",
+      "    println(\"${1:Hello from Veylora}\")",
+      "}"
+    ],
+    "description": "Create a simple Kotlin main function."
+  },
+  "Veylora Kotlin function": {
+    "prefix": "vfun",
+    "body": [
+      "fun ${1:functionName}(${2:args}): ${3:Unit} {",
+      "    ${0}",
+      "}"
+    ],
+    "description": "Create a Kotlin function."
+  }
+}
