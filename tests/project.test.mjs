@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const rootPkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+const corePkg = JSON.parse(readFileSync(join(root, 'extensions/veylora-core/package.json'), 'utf8'));
+
+test('root package is Veylora 0.4.x', () => {
+  assert.equal(rootPkg.name, 'veylora');
+  assert.match(rootPkg.version, /^0\.4\./);
+  assert.ok(rootPkg.scripts.test);
+  assert.ok(rootPkg.scripts.typecheck);
+});
+
+test('veylora-core package declares expected commands and themes', () => {
+  assert.equal(corePkg.name, 'veylora-core');
+  assert.equal(corePkg.publisher, 'veylora');
+  assert.match(corePkg.version, /^0\.4\./);
+
+  const commands = corePkg.contributes.commands.map((c) => c.command);
+  for (const expected of [
+    'veylora.openDashboard',
+    'veylora.createWorkspaceConfig',
+    'veylora.newProject',
+    'veylora.applyModernProfile',
+    'veylora.applyProfileToAll',
+    'veylora.configureTasks',
+    'veylora.workspaceHealth',
+    'veylora.welcome'
+  ]) {
+    assert.ok(commands.includes(expected), expected);
+  }
+
+  const themeLabels = corePkg.contributes.themes.map((t) => t.label);
+  assert.ok(themeLabels.includes('Veylora Dark'));
+  assert.ok(themeLabels.includes('Veylora Light'));
+
+  const snippetLangs = corePkg.contributes.snippets.map((s) => s.language);
+  assert.ok(snippetLangs.includes('php'));
+  assert.ok(snippetLangs.includes('csharp'));
+  assert.ok(snippetLangs.includes('python'));
+  assert.ok(snippetLangs.includes('typescript'));
+});
