@@ -398,9 +398,8 @@ composer.lock
         },
         {
           relativePath: 'Gemfile',
-          contents: ensureNewline(`source "https://rubygems.org"
-
-# gem "rails", "~> 7.1"
+          contents: ensureNewline(`# Local Ruby project scaffolded by Veylora.
+# Add gems as needed; no remote source is declared by default.
 ruby ">= 3.2"
 `)
         },

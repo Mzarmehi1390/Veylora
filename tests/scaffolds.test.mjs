@@ -13,11 +13,11 @@ import {
 
 const context = { projectName: 'My App', displayName: 'My App' };
 
-test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, and local web', () => {
+test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, and local web', () => {
   const scaffolds = listScaffolds();
   assert.deepEqual(
     scaffolds.map((item) => item.id),
-    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp', 'php', 'web']
+    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp', 'php', 'ruby', 'web']
   );
   assert.equal(scaffolds.find((item) => item.id === 'python')?.openPath, 'src/main.py');
   assert.equal(scaffolds.find((item) => item.id === 'node')?.openPath, 'src/index.js');
@@ -28,6 +28,7 @@ test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, P
   assert.equal(scaffolds.find((item) => item.id === 'cpp')?.openPath, 'src/main.cpp');
   assert.equal(scaffolds.find((item) => item.id === 'csharp')?.openPath, 'Program.cs');
   assert.equal(scaffolds.find((item) => item.id === 'php')?.openPath, 'index.php');
+  assert.equal(scaffolds.find((item) => item.id === 'ruby')?.openPath, 'app.rb');
   assert.equal(scaffolds.find((item) => item.id === 'web')?.openPath, 'index.html');
 });
 
@@ -74,6 +75,9 @@ test('rust, go, java, cpp and csharp scaffolds are local-only', () => {
   const php = renderScaffold('php', context);
   assert.ok(php.some((f) => f.relativePath === 'index.php'));
   assert.ok(php.some((f) => f.relativePath === 'composer.json'));
+  const ruby = renderScaffold('ruby', context);
+  assert.ok(ruby.some((f) => f.relativePath === 'app.rb'));
+  assert.ok(ruby.some((f) => f.relativePath === 'Gemfile'));
 });
 
 test('web scaffold escapes the folder name and stays local', () => {
