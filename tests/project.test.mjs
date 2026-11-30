@@ -49,10 +49,12 @@ test('veylora-core package declares expected commands and themes', () => {
   assert.ok(snippetLangs.includes('dart'));
   assert.ok(snippetLangs.includes('ruby'));
   assert.ok(snippetLangs.includes('zig'));
+  assert.ok(snippetLangs.includes('elixir'));
 });
 
-test('walkthrough mentions Zig scaffold', () => {
+test('walkthrough mentions Zig and Elixir scaffolds', () => {
   const walkthrough = corePkg.contributes.walkthroughs[0];
   const scaffoldStep = walkthrough.steps.find((s) => s.id === 'scaffold');
   assert.ok(scaffoldStep.description.includes('Zig'));
+  assert.ok(scaffoldStep.description.includes('Elixir'));
 });
