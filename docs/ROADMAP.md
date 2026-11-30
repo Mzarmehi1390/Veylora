@@ -29,7 +29,7 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 
 - [x] Harden `compile-workbench-linux` job — Ubuntu 26.04 package names (`libasound2t64`, `libgdk-pixbuf-2.0-0`) + fallback for older images
 - [x] Recommended extensions curation + contribution guide polish (`docs/CONTRIBUTING.md`)
-- [x] Tasks helpers and richer workspace health signals (Core 0.4.6–0.4.7, now includes Rust/Go/Java/C++/C#/PHP/Ruby)
+- [x] Tasks helpers and richer workspace health signals (Core 0.4.6–0.4.7, now includes Rust/Go/Java/C++/C#/PHP/Ruby/Kotlin)
 - [x] Settings profile refinements (more privacy/performance defaults)
 - [x] Core 0.4.13: further profile enhancements (inlineSuggest, extra build/target/.cargo excludes, terminal/scm, tips off) + dashboard shows profile status + Apply Profile keybinding
 - [x] Dashboard project-kind display + correct HTML escaping in webviews
@@ -42,6 +42,7 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 - [x] Core 0.4.15: C# (.NET) project scaffold + tasks detection for *.csproj + C# snippets + Apply-to-All keybinding
 - [x] Core 0.4.16: PHP project scaffold + tasks detection for composer.json/index.php + PHP snippets
 - [x] Core 0.4.17: Ruby project scaffold + tasks detection for Gemfile/app.rb
+- [x] Core 0.4.18: Kotlin project scaffold + tasks detection for build.gradle.kts + Kotlin snippets
 - [ ] Open VSX publish for `veylora-core` when ready
 - [ ] Installers — signed or portable archives after workbench compile is reliable
 
@@ -54,4 +55,4 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 
 ## Notes
 
-Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: 0.4.17. Compile job now targets Ubuntu 26.04 (resolute) package layout.
+Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: 0.4.18. Compile job now targets Ubuntu 26.04 (resolute) package layout.
