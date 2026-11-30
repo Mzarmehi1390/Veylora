@@ -13,11 +13,11 @@ import {
 
 const context = { projectName: 'My App', displayName: 'My App' };
 
-test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, and local web', () => {
+test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, and local web', () => {
   const scaffolds = listScaffolds();
   assert.deepEqual(
     scaffolds.map((item) => item.id),
-    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp', 'php', 'ruby', 'kotlin', 'swift', 'dart', 'web']
+    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp', 'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'web']
   );
   assert.equal(scaffolds.find((item) => item.id === 'python')?.openPath, 'src/main.py');
   assert.equal(scaffolds.find((item) => item.id === 'node')?.openPath, 'src/index.js');
@@ -32,6 +32,7 @@ test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, P
   assert.equal(scaffolds.find((item) => item.id === 'kotlin')?.openPath, 'src/main/kotlin/Main.kt');
   assert.equal(scaffolds.find((item) => item.id === 'swift')?.openPath, 'Sources/main.swift');
   assert.equal(scaffolds.find((item) => item.id === 'dart')?.openPath, 'bin/main.dart');
+  assert.equal(scaffolds.find((item) => item.id === 'zig')?.openPath, 'src/main.zig');
   assert.equal(scaffolds.find((item) => item.id === 'web')?.openPath, 'index.html');
 });
 
@@ -44,7 +45,6 @@ test('templates stay inside the folder and do not call third parties', () => {
       assert.equal(file.contents.endsWith('\n'), true, file.relativePath);
       assert.equal(file.contents.includes('telemetry'), false, file.relativePath);
       assert.equal(file.contents.includes('marketplace.visualstudio.com'), false);
-      // Allow standard XML/Maven schema and namespace URLs (not runtime requests).
       const withoutSchema = file.contents
         .replace(/https?:\/\/(?:maven\.apache\.org|www\.w3\.org)\/[^\s"']+/g, '');
       assert.equal(/https?:\/\/(?!127\.0\.0\.1)/.test(withoutSchema), false, file.relativePath);
@@ -59,7 +59,7 @@ test('existing files are skipped and nothing is overwritten', () => {
   assert.equal(plan.create.length, files.length - 2);
 });
 
-test('rust, go, java, cpp, csharp, php, ruby, kotlin, swift and dart scaffolds are local-only', () => {
+test('rust, go, java, cpp, csharp, php, ruby, kotlin, swift, dart and zig scaffolds are local-only', () => {
   const rust = renderScaffold('rust', context);
   assert.ok(rust.some((f) => f.relativePath === 'Cargo.toml'));
   assert.ok(rust.some((f) => f.relativePath === 'src/main.rs'));
@@ -90,6 +90,9 @@ test('rust, go, java, cpp, csharp, php, ruby, kotlin, swift and dart scaffolds a
   const dart = renderScaffold('dart', context);
   assert.ok(dart.some((f) => f.relativePath === 'bin/main.dart'));
   assert.ok(dart.some((f) => f.relativePath === 'pubspec.yaml'));
+  const zig = renderScaffold('zig', context);
+  assert.ok(zig.some((f) => f.relativePath === 'src/main.zig'));
+  assert.ok(zig.some((f) => f.relativePath === 'build.zig'));
 });
 
 test('web scaffold escapes the folder name and stays local', () => {
