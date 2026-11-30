@@ -42,7 +42,7 @@ For everyday work on this repo we suggest (Open VSX):
 - GitLens (optional)
 - Markdown All in One
 
-These are **not** forced. Users control their own extension set. The modern profile keeps telemetry off and auto-update manual by default.
+These are **not** forced. Users control their own extension set. The modern profile keeps telemetry off and auto-update manual by default. Core 0.4.20 adds a `veylora.recommendExtensions` command that suggests language tools based on the detected project kind.
 
 ## Code style
 

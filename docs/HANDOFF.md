@@ -13,13 +13,13 @@ This document is the single entry point for another AI or developer taking over.
 | Ref | Meaning |
 | --- | --- |
 | `main` | Last merged foundation (Code-OSS adoption, Core ~0.2, basic CI) |
-| `develop/modern-foundation` | **Preferred work branch** — Core 0.4.19 (Swift scaffold + tasks detection). CI green. |
+| `develop/modern-foundation` | **Preferred work branch** — Core 0.4.20 (dashboard UX polish + recommended extensions helper). CI green. |
 
 ---
 
 ## 7. Suggested next work (priority order)
 
-1. Confirm CI + VSIX green on `develop/modern-foundation` after the Swift scaffold.
+1. Confirm CI + VSIX green on `develop/modern-foundation` after Core 0.4.20.
 2. **Owner merges** the presented PR from `develop/modern-foundation` → `main` once CI + VSIX green (interactive form was shown).
 3. **Full Linux workbench compile** — re-trigger `compile-workbench-linux` via `workflow_dispatch` to validate the Ubuntu 26.04 deps fix.
 4. **Open VSX publish** for `veylora-core` when ready.

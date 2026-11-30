@@ -44,6 +44,7 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 - [x] Core 0.4.17: Ruby project scaffold + tasks detection for Gemfile/app.rb
 - [x] Core 0.4.18: Kotlin project scaffold + tasks detection for build.gradle.kts + Kotlin snippets
 - [x] Core 0.4.19: Swift project scaffold + tasks detection for Package.swift + Swift snippets
+- [x] Core 0.4.20: dashboard UX refinements (modern cards, badges, spacing) + recommended extensions helper based on project kind
 - [ ] Open VSX publish for `veylora-core` when ready
 - [ ] Installers — signed or portable archives after workbench compile is reliable
 
@@ -56,4 +57,4 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 
 ## Notes
 
-Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: 0.4.19. Compile job now targets Ubuntu 26.04 (resolute) package layout.
+Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: 0.4.20. Compile job now targets Ubuntu 26.04 (resolute) package layout.

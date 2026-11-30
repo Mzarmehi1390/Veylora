@@ -29,7 +29,8 @@ test('veylora-core package declares expected commands and themes', () => {
     'veylora.applyProfileToAll',
     'veylora.configureTasks',
     'veylora.workspaceHealth',
-    'veylora.welcome'
+    'veylora.welcome',
+    'veylora.recommendExtensions'
   ]) {
     assert.ok(commands.includes(expected), expected);
   }
