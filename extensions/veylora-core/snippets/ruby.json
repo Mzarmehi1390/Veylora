@@ -1,0 +1,20 @@
+{
+  "Hello Ruby": {
+    "prefix": "hello",
+    "body": [
+      "puts \"Hello from Veylora.\""
+    ],
+    "description": "Simple Ruby hello"
+  },
+  "Ruby main": {
+    "prefix": "main",
+    "body": [
+      "def main",
+      "  puts \"Hello from Veylora.\"",
+      "end",
+      "",
+      "main if __FILE__ == $PROGRAM_NAME"
+    ],
+    "description": "Ruby main entrypoint"
+  }
+}
