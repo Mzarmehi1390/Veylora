@@ -96,10 +96,10 @@ function ensureNewline(text: string): string {
 
 function escapeHtml(value: string): string {
   return value
-    .replace(/&/g, '&')
-    .replace(/</g, '<')
-    .replace(/>/g, '>')
-    .replace(/"/g, '"');
+    .replace(/&/g, String.fromCharCode(38) + 'amp;')
+    .replace(/</g, String.fromCharCode(38) + 'lt;')
+    .replace(/>/g, String.fromCharCode(38) + 'gt;')
+    .replace(/"/g, String.fromCharCode(38) + 'quot;');
 }
 
 export function renderScaffold(id: ScaffoldId, context: ScaffoldContext): ScaffoldFile[] {
@@ -112,7 +112,7 @@ export function renderScaffold(id: ScaffoldId, context: ScaffoldContext): Scaffo
       files.push(
         {
           relativePath: 'src/main.py',
-          contents: ensureNewline(`def main() -> None:\n    print("Hello from Veylora.")\n\n\nif __name__ == "__main__":\n    main()\n`)
+          contents: ensureNewline('def main() -> None:\n    print("Hello from Veylora.")\n\n\nif __name__ == "__main__":\n    main()\n')
         },
         {
           relativePath: 'pyproject.toml',
@@ -120,7 +120,7 @@ export function renderScaffold(id: ScaffoldId, context: ScaffoldContext): Scaffo
         },
         {
           relativePath: '.gitignore',
-          contents: ensureNewline(`__pycache__/\n*.py[cod]\n.venv/\nvenv/\n.pytest_cache/\n.mypy_cache/\n`)
+          contents: ensureNewline('__pycache__/\n*.py[cod]\n.venv/\nvenv/\n.pytest_cache/\n.mypy_cache/\n')
         }
       );
       break;
@@ -129,7 +129,7 @@ export function renderScaffold(id: ScaffoldId, context: ScaffoldContext): Scaffo
       files.push(
         {
           relativePath: 'src/index.js',
-          contents: ensureNewline(`console.log("Hello from Veylora.");\n`)
+          contents: ensureNewline('console.log("Hello from Veylora.");\n')
         },
         {
           relativePath: 'package.json',
@@ -141,7 +141,7 @@ export function renderScaffold(id: ScaffoldId, context: ScaffoldContext): Scaffo
         },
         {
           relativePath: '.gitignore',
-          contents: ensureNewline(`node_modules/\ndist/\n.npm/\n`)
+          contents: ensureNewline('node_modules/\ndist/\n.npm/\n')
         }
       );
       break;
@@ -150,7 +150,7 @@ export function renderScaffold(id: ScaffoldId, context: ScaffoldContext): Scaffo
       files.push(
         {
           relativePath: 'src/index.ts',
-          contents: ensureNewline(`console.log("Hello from Veylora.");\n`)
+          contents: ensureNewline('console.log("Hello from Veylora.");\n')
         },
         {
           relativePath: 'package.json',
@@ -158,11 +158,11 @@ export function renderScaffold(id: ScaffoldId, context: ScaffoldContext): Scaffo
         },
         {
           relativePath: 'tsconfig.json',
-          contents: ensureNewline(`{\n  "compilerOptions": {\n    "target": "ES2022",\n    "module": "commonjs",\n    "strict": true,\n    "outDir": "dist"\n  },\n  "include": ["src"]\n}\n`)
+          contents: ensureNewline('{\n  "compilerOptions": {\n    "target": "ES2022",\n    "module": "commonjs",\n    "strict": true,\n    "outDir": "dist"\n  },\n  "include": ["src"]\n}\n')
         },
         {
           relativePath: '.gitignore',
-          contents: ensureNewline(`node_modules/\ndist/\n`)
+          contents: ensureNewline('node_modules/\ndist/\n')
         }
       );
       break;
@@ -171,7 +171,7 @@ export function renderScaffold(id: ScaffoldId, context: ScaffoldContext): Scaffo
       files.push(
         {
           relativePath: 'src/main.rs',
-          contents: ensureNewline(`fn main() {\n    println!("Hello from Veylora.");\n}\n`)
+          contents: ensureNewline('fn main() {\n    println!("Hello from Veylora.");\n}\n')
         },
         {
           relativePath: 'Cargo.toml',
@@ -179,7 +179,7 @@ export function renderScaffold(id: ScaffoldId, context: ScaffoldContext): Scaffo
         },
         {
           relativePath: '.gitignore',
-          contents: ensureNewline(`/target\nCargo.lock\n`)
+          contents: ensureNewline('/target\nCargo.lock\n')
         }
       );
       break;
@@ -188,7 +188,7 @@ export function renderScaffold(id: ScaffoldId, context: ScaffoldContext): Scaffo
       files.push(
         {
           relativePath: 'main.go',
-          contents: ensureNewline(`package main\n\nimport "fmt"\n\nfunc main() {\n    fmt.Println("Hello from Veylora.")\n}\n`)
+          contents: ensureNewline('package main\n\nimport "fmt"\n\nfunc main() {\n    fmt.Println("Hello from Veylora.")\n}\n')
         },
         {
           relativePath: 'go.mod',
@@ -196,7 +196,7 @@ export function renderScaffold(id: ScaffoldId, context: ScaffoldContext): Scaffo
         },
         {
           relativePath: '.gitignore',
-          contents: ensureNewline(`*.exe\n*.test\n`)
+          contents: ensureNewline('*.exe\n*.test\n')
         }
       );
       break;
@@ -205,7 +205,7 @@ export function renderScaffold(id: ScaffoldId, context: ScaffoldContext): Scaffo
       files.push(
         {
           relativePath: 'src/main/java/App.java',
-          contents: ensureNewline(`public class App {\n    public static void main(String[] args) {\n        System.out.println("Hello from Veylora.");\n    }\n}\n`)
+          contents: ensureNewline('public class App {\n    public static void main(String[] args) {\n        System.out.println("Hello from Veylora.");\n    }\n}\n')
         },
         {
           relativePath: 'pom.xml',
@@ -213,7 +213,7 @@ export function renderScaffold(id: ScaffoldId, context: ScaffoldContext): Scaffo
         },
         {
           relativePath: '.gitignore',
-          contents: ensureNewline(`target/\n.idea/\n`)
+          contents: ensureNewline('target/\n.idea/\n')
         }
       );
       break;
@@ -222,7 +222,7 @@ export function renderScaffold(id: ScaffoldId, context: ScaffoldContext): Scaffo
       files.push(
         {
           relativePath: 'src/main.cpp',
-          contents: ensureNewline(`#include <iostream>\n\nint main() {\n    std::cout << "Hello from Veylora.\\n";\n    return 0;\n}\n`)
+          contents: ensureNewline('#include <iostream>\n\nint main() {\n    std::cout << "Hello from Veylora.\\n";\n    return 0;\n}\n')
         },
         {
           relativePath: 'CMakeLists.txt',
@@ -230,7 +230,7 @@ export function renderScaffold(id: ScaffoldId, context: ScaffoldContext): Scaffo
         },
         {
           relativePath: '.gitignore',
-          contents: ensureNewline(`build/\nCMakeCache.txt\n`)
+          contents: ensureNewline('build/\nCMakeCache.txt\n')
         }
       );
       break;
@@ -239,15 +239,15 @@ export function renderScaffold(id: ScaffoldId, context: ScaffoldContext): Scaffo
       files.push(
         {
           relativePath: 'Program.cs',
-          contents: ensureNewline(`Console.WriteLine("Hello from Veylora.");\n`)
+          contents: ensureNewline('Console.WriteLine("Hello from Veylora.");\n')
         },
         {
           relativePath: 'VeyloraApp.csproj',
-          contents: ensureNewline(`<Project Sdk="Microsoft.NET.Sdk">\n  <PropertyGroup>\n    <OutputType>Exe</OutputType>\n    <TargetFramework>net8.0</TargetFramework>\n    <ImplicitUsings>enable</ImplicitUsings>\n    <Nullable>enable</Nullable>\n  </PropertyGroup>\n</Project>\n`)
+          contents: ensureNewline('<Project Sdk="Microsoft.NET.Sdk">\n  <PropertyGroup>\n    <OutputType>Exe</OutputType>\n    <TargetFramework>net8.0</TargetFramework>\n    <ImplicitUsings>enable</ImplicitUsings>\n    <Nullable>enable</Nullable>\n  </PropertyGroup>\n</Project>\n')
         },
         {
           relativePath: '.gitignore',
-          contents: ensureNewline(`bin/\nobj/\n`)
+          contents: ensureNewline('bin/\nobj/\n')
         }
       );
       break;
@@ -256,7 +256,7 @@ export function renderScaffold(id: ScaffoldId, context: ScaffoldContext): Scaffo
       files.push(
         {
           relativePath: 'index.php',
-          contents: ensureNewline(`<?php\ndeclare(strict_types=1);\n\necho "Hello from Veylora.\\n";\n`)
+          contents: ensureNewline('<?php\ndeclare(strict_types=1);\n\necho "Hello from Veylora.\\n";\n')
         },
         {
           relativePath: 'composer.json',
@@ -264,7 +264,7 @@ export function renderScaffold(id: ScaffoldId, context: ScaffoldContext): Scaffo
         },
         {
           relativePath: '.gitignore',
-          contents: ensureNewline(`vendor/\ncomposer.lock\n`)
+          contents: ensureNewline('vendor/\ncomposer.lock\n')
         }
       );
       break;
@@ -273,15 +273,15 @@ export function renderScaffold(id: ScaffoldId, context: ScaffoldContext): Scaffo
       files.push(
         {
           relativePath: 'app.rb',
-          contents: ensureNewline(`puts "Hello from Veylora."\n`)
+          contents: ensureNewline('puts "Hello from Veylora."\n')
         },
         {
           relativePath: 'Gemfile',
-          contents: ensureNewline(`# Local Ruby project scaffolded by Veylora.\n# Add gems as needed; no remote source is declared by default.\nruby ">= 3.2"\n`)
+          contents: ensureNewline('# Local Ruby project scaffolded by Veylora.\n# Add gems as needed; no remote source is declared by default.\nruby ">= 3.2"\n')
         },
         {
           relativePath: '.gitignore',
-          contents: ensureNewline(`*.gem\n.bundle/\nvendor/bundle/\n`)
+          contents: ensureNewline('*.gem\n.bundle/\nvendor/bundle/\n')
         }
       );
       break;
@@ -290,15 +290,15 @@ export function renderScaffold(id: ScaffoldId, context: ScaffoldContext): Scaffo
       files.push(
         {
           relativePath: 'src/main/kotlin/Main.kt',
-          contents: ensureNewline(`fun main() {\n    println("Hello from Veylora.")\n}\n`)
+          contents: ensureNewline('fun main() {\n    println("Hello from Veylora.")\n}\n')
         },
         {
           relativePath: 'build.gradle.kts',
-          contents: ensureNewline(`plugins {\n    kotlin("jvm") version "2.0.21"\n}\n\nrepositories {\n    mavenCentral()\n}\n\ndependencies {\n    // Add dependencies as needed\n}\n\ntasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {\n    kotlinOptions.jvmTarget = "21"\n}\n`)
+          contents: ensureNewline('plugins {\n    kotlin("jvm") version "2.0.21"\n}\n\nrepositories {\n    mavenCentral()\n}\n\ndependencies {\n    // Add dependencies as needed\n}\n\ntasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {\n    kotlinOptions.jvmTarget = "21"\n}\n')
         },
         {
           relativePath: '.gitignore',
-          contents: ensureNewline(`.gradle/\nbuild/\n`)
+          contents: ensureNewline('.gradle/\nbuild/\n')
         }
       );
       break;
@@ -307,7 +307,7 @@ export function renderScaffold(id: ScaffoldId, context: ScaffoldContext): Scaffo
       files.push(
         {
           relativePath: 'Sources/main.swift',
-          contents: ensureNewline(`print("Hello from Veylora.")\n`)
+          contents: ensureNewline('print("Hello from Veylora.")\n')
         },
         {
           relativePath: 'Package.swift',
@@ -315,7 +315,7 @@ export function renderScaffold(id: ScaffoldId, context: ScaffoldContext): Scaffo
         },
         {
           relativePath: '.gitignore',
-          contents: ensureNewline(`.build/\n.swiftpm/\n`)
+          contents: ensureNewline('.build/\n.swiftpm/\n')
         }
       );
       break;
@@ -324,7 +324,7 @@ export function renderScaffold(id: ScaffoldId, context: ScaffoldContext): Scaffo
       files.push(
         {
           relativePath: 'bin/main.dart',
-          contents: ensureNewline(`void main() {\n  print('Hello from Veylora.');\n}\n`)
+          contents: ensureNewline("void main() {\n  print('Hello from Veylora.');\n}\n")
         },
         {
           relativePath: 'pubspec.yaml',
@@ -332,7 +332,7 @@ export function renderScaffold(id: ScaffoldId, context: ScaffoldContext): Scaffo
         },
         {
           relativePath: '.gitignore',
-          contents: ensureNewline(`.dart_tool/\n.packages\nbuild/\n`)
+          contents: ensureNewline('.dart_tool/\n.packages\nbuild/\n')
         }
       );
       break;
@@ -341,7 +341,7 @@ export function renderScaffold(id: ScaffoldId, context: ScaffoldContext): Scaffo
       files.push(
         {
           relativePath: 'src/main.zig',
-          contents: ensureNewline(`const std = @import("std");\n\npub fn main() void {\n    std.debug.print("Hello from Veylora.\\n", .{});\n}\n`)
+          contents: ensureNewline('const std = @import("std");\n\npub fn main() void {\n    std.debug.print("Hello from Veylora.\\n", .{});\n}\n')
         },
         {
           relativePath: 'build.zig',
@@ -349,31 +349,39 @@ export function renderScaffold(id: ScaffoldId, context: ScaffoldContext): Scaffo
         },
         {
           relativePath: '.gitignore',
-          contents: ensureNewline(`zig-out/\n.zig-cache/\n`)
+          contents: ensureNewline('zig-out/\n.zig-cache/\n')
         }
       );
       break;
 
-    case 'web':
+    case 'web': {
+      const title = escapeHtml(display);
       files.push(
         {
           relativePath: 'index.html',
-          contents: ensureNewline(`<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <title>${escapeHtml(display)}</title>\n</head>\n<body>\n  <h1>${escapeHtml(display)}</h1>\n  <script src="./main.js"></script>\n</body>\n</html>\n`)
+          contents: ensureNewline(
+            '<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <title>' +
+              title +
+              '</title>\n</head>\n<body>\n  <h1>' +
+              title +
+              '</h1>\n  <script src="./main.js"></script>\n</body>\n</html>\n'
+          )
         },
         {
           relativePath: 'main.js',
-          contents: ensureNewline(`console.log("Hello from Veylora.");\n`)
+          contents: ensureNewline('console.log("Hello from Veylora.");\n')
         },
         {
           relativePath: 'styles.css',
-          contents: ensureNewline(`body { font-family: system-ui, sans-serif; }\n`)
+          contents: ensureNewline('body { font-family: system-ui, sans-serif; }\n')
         },
         {
           relativePath: '.gitignore',
-          contents: ensureNewline(`.DS_Store\n`)
+          contents: ensureNewline('.DS_Store\n')
         }
       );
       break;
+    }
   }
 
   for (const file of files) {
