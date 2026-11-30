@@ -9,6 +9,7 @@ export type ScaffoldId =
   | 'csharp'
   | 'php'
   | 'ruby'
+  | 'kotlin'
   | 'web';
 
 export interface ScaffoldMeta {
@@ -44,6 +45,7 @@ const SCAFFOLDS: readonly ScaffoldMeta[] = [
   { id: 'csharp', label: 'C#', detail: 'VeyloraApp.csproj + Program.cs', openPath: 'Program.cs' },
   { id: 'php', label: 'PHP', detail: 'composer.json + index.php', openPath: 'index.php' },
   { id: 'ruby', label: 'Ruby', detail: 'Gemfile + app.rb', openPath: 'app.rb' },
+  { id: 'kotlin', label: 'Kotlin', detail: 'build.gradle.kts + src/main/kotlin/Main.kt', openPath: 'src/main/kotlin/Main.kt' },
   { id: 'web', label: 'Web', detail: 'Static HTML/CSS/JS', openPath: 'index.html' }
 ];
 
@@ -408,6 +410,43 @@ ruby ">= 3.2"
           contents: ensureNewline(`*.gem
 .bundle/
 vendor/bundle/
+`)
+        }
+      );
+      break;
+
+    case 'kotlin':
+      files.push(
+        {
+          relativePath: 'src/main/kotlin/Main.kt',
+          contents: ensureNewline(`fun main() {
+    println("Hello from Veylora.")
+}
+`)
+        },
+        {
+          relativePath: 'build.gradle.kts',
+          contents: ensureNewline(`plugins {
+    kotlin("jvm") version "2.0.21"
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // local project
+}
+
+kotlin {
+    jvmToolchain(21)
+}
+`)
+        },
+        {
+          relativePath: '.gitignore',
+          contents: ensureNewline(`.gradle/
+build/
 `)
         }
       );

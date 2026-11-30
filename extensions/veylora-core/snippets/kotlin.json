@@ -1,0 +1,17 @@
+{
+  "Kotlin main": {
+    "prefix": "kmain",
+    "body": [
+      "fun main() {",
+      "    println(\"$1\")",
+      "    $0",
+      "}"
+    ],
+    "description": "Kotlin main function"
+  },
+  "Kotlin println": {
+    "prefix": "kprint",
+    "body": ["println(\"$1\")", "$0"],
+    "description": "Print line"
+  }
+}
