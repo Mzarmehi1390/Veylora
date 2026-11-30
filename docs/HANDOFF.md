@@ -13,7 +13,7 @@ This document is the single entry point for another AI or developer taking over.
 | Ref | Meaning |
 | --- | --- |
 | `main` | Last merged foundation (Code-OSS adoption, Core ~0.2, basic CI) |
-| `develop/modern-foundation` | **Preferred work branch** — Core **0.4.23** (Elixir scaffold + tasks + snippets; dashboard HTML escaping fixed). Integration CI + Build green. |
+| `develop/modern-foundation` | **Preferred work branch** — Core **0.4.23** (Elixir scaffold + tasks + snippets + recommendation; full extension.ts restored with proper HTML escaping). Integration CI should be green after the typecheck fix. |
 
 ---
 

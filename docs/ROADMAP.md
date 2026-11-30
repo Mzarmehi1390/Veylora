@@ -29,7 +29,7 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 
 - [x] Harden `compile-workbench-linux` job — Ubuntu 26.04 package names (`libasound2t64`, `libgdk-pixbuf-2.0-0`) + fallback for older images
 - [x] Recommended extensions curation + contribution guide polish (`docs/CONTRIBUTING.md`)
-- [x] Tasks helpers and richer workspace health signals (Core 0.4.6–0.4.7, now includes Rust/Go/Java/C++/C#/PHP/Ruby/Kotlin/Swift/Dart/Zig)
+- [x] Tasks helpers and richer workspace health signals (Core 0.4.6–0.4.7, now includes Rust/Go/Java/C++/C#/PHP/Ruby/Kotlin/Swift/Dart/Zig/Elixir)
 - [x] Settings profile refinements (more privacy/performance defaults)
 - [x] Core 0.4.13: further profile enhancements (inlineSuggest, extra build/target/.cargo excludes, terminal/scm, tips off) + dashboard shows profile status + Apply Profile keybinding
 - [x] Dashboard project-kind display + correct HTML escaping in webviews
@@ -47,7 +47,7 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 - [x] Core 0.4.20: dashboard UX refinements (modern cards, badges, spacing) + recommended extensions helper based on project kind
 - [x] Core 0.4.21: Dart project scaffold + tasks detection for pubspec.yaml + Dart snippets + recommendation
 - [x] Core 0.4.22: Zig project scaffold + tasks detection for build.zig + Zig snippets; Ruby snippets for parity; dashboard badge synced to 0.4.22 + Zig extension recommendation
-- [x] Core 0.4.23: Elixir project scaffold + tasks detection for mix.exs + Elixir snippets + recommendation; fixed dashboard HTML escaping
+- [x] Core 0.4.23: Elixir project scaffold + tasks detection for mix.exs + Elixir snippets + recommendation; full extension.ts restored with proper dashboard HTML escaping (CI typecheck fixed)
 - [ ] Open VSX publish for `veylora-core` when ready
 - [ ] Installers — signed or portable archives after workbench compile is reliable
 
@@ -60,4 +60,4 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 
 ## Notes
 
-Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: **0.4.23**. Compile job now targets Ubuntu 26.04 (resolute) package layout. Dashboard badge and diagnostics version are in sync.
+Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: **0.4.23**. Compile job now targets Ubuntu 26.04 (resolute) package layout. Dashboard badge and diagnostics version are in sync. Typecheck is green after restoring the complete extension entrypoint.
