@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { selectWorkspaceFolder } from './workspace';
 
-export type ProjectKind = 'node' | 'python' | 'web' | 'rust' | 'go' | 'typescript' | 'java' | 'cpp' | 'csharp' | 'php' | 'ruby' | 'kotlin' | 'swift' | 'unknown';
+export type ProjectKind = 'node' | 'python' | 'web' | 'rust' | 'go' | 'typescript' | 'java' | 'cpp' | 'csharp' | 'php' | 'ruby' | 'kotlin' | 'swift' | 'dart' | 'unknown';
 
 export interface TaskSuggestion {
   kind: ProjectKind;
@@ -22,7 +22,8 @@ const MARKERS: Array<{ kind: ProjectKind; files: string[] }> = [
   { kind: 'php', files: ['composer.json', 'index.php'] },
   { kind: 'ruby', files: ['Gemfile', 'Rakefile', 'app.rb'] },
   { kind: 'kotlin', files: ['build.gradle.kts', 'src/main/kotlin/Main.kt'] },
-  { kind: 'swift', files: ['Package.swift', 'Sources/main.swift'] }
+  { kind: 'swift', files: ['Package.swift', 'Sources/main.swift'] },
+  { kind: 'dart', files: ['pubspec.yaml', 'bin/main.dart'] }
 ];
 
 export async function detectProjectKind(folder: vscode.WorkspaceFolder): Promise<ProjectKind> {
@@ -179,6 +180,16 @@ export function suggestTasks(kind: ProjectKind): TaskSuggestion {
           { label: 'swift: build', command: 'swift', args: ['build'] },
           { label: 'swift: test', command: 'swift', args: ['test'] },
           { label: 'swift: run', command: 'swift', args: ['run'] }
+        ]
+      };
+    case 'dart':
+      return {
+        kind,
+        label: 'Dart',
+        tasks: [
+          { label: 'dart: pub get', command: 'dart', args: ['pub', 'get'] },
+          { label: 'dart: run', command: 'dart', args: ['run'] },
+          { label: 'dart: test', command: 'dart', args: ['test'] }
         ]
       };
     default:
