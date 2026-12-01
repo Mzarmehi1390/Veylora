@@ -1,0 +1,18 @@
+{
+  "Hello from Veylora": {
+    "prefix": "hello",
+    "body": [
+      "cat(\"Hello from Veylora.\\n\")"
+    ],
+    "description": "Print a greeting"
+  },
+  "Function": {
+    "prefix": "fun",
+    "body": [
+      "${1:name} <- function(${2:args}) {",
+      "  ${3:# body}",
+      "}"
+    ],
+    "description": "Define an R function"
+  }
+}
