@@ -13,7 +13,7 @@ This document is the single entry point for another AI or developer taking over.
 | Ref | Meaning |
 | --- | --- |
 | `main` | Last merged foundation (Code-OSS adoption, Core ~0.2, basic CI) |
-| `develop/modern-foundation` | **Preferred work branch** — Core **0.4.29** (Crystal scaffold + tasks + snippets + recommendation; dashboard badge synced). Placeholder files from the initial Nim commits have been restored; Integration CI should now be green. |
+| `develop/modern-foundation` | **Preferred work branch** — Core **0.4.29** (Crystal scaffold + tasks + snippets + recommendation; dashboard badge synced; HTML escaping fixed). Placeholder files from the initial Nim commits have been restored; Integration CI should now be green. |
 
 ---
 
