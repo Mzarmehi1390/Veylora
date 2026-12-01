@@ -1,1 +1,11 @@
-PLACEHOLDER
+{
+  "Hello function": {
+    "prefix": "hello",
+    "body": [
+      "function hello()",
+      "  print(\"Hello from Veylora.\")",
+      "end"
+    ],
+    "description": "Simple hello function"
+  }
+}
