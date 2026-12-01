@@ -1,0 +1,11 @@
+{
+  "Hello function": {
+    "prefix": "hello",
+    "body": [
+      "local function hello()",
+      "  print(\"Hello from Veylora.\")",
+      "end"
+    ],
+    "description": "Simple hello function"
+  }
+}
