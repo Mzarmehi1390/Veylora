@@ -21,6 +21,7 @@ export type ProjectKind =
   | 'lua'
   | 'julia'
   | 'scala'
+  | 'haskell'
   | 'unknown';
 
 export interface TaskSuggestion {
@@ -48,7 +49,8 @@ const MARKERS: Array<{ kind: ProjectKind; files: string[] }> = [
   { kind: 'elixir', files: ['mix.exs', 'lib/app.ex'] },
   { kind: 'lua', files: ['main.lua'] },
   { kind: 'julia', files: ['Project.toml', 'main.jl'] },
-  { kind: 'scala', files: ['build.sbt', 'src/main/scala/Main.scala'] }
+  { kind: 'scala', files: ['build.sbt', 'src/main/scala/Main.scala'] },
+  { kind: 'haskell', files: ['Main.hs', '*.cabal'] }
 ];
 
 export async function detectProjectKind(folder: vscode.WorkspaceFolder): Promise<ProjectKind> {
@@ -57,7 +59,7 @@ export async function detectProjectKind(folder: vscode.WorkspaceFolder): Promise
       if (rel.includes('*')) {
         try {
           const entries = await vscode.workspace.fs.readDirectory(folder.uri);
-          if (entries.some(([name]) => name.endsWith('.csproj'))) return marker.kind;
+          if (entries.some(([name]) => name.endsWith('.csproj') || name.endsWith('.cabal'))) return marker.kind;
         } catch {
           // ignore
         }
@@ -253,6 +255,16 @@ export function suggestTasks(kind: ProjectKind): TaskSuggestion {
           { label: 'sbt: compile', command: 'sbt', args: ['compile'] },
           { label: 'sbt: run', command: 'sbt', args: ['run'] },
           { label: 'sbt: test', command: 'sbt', args: ['test'] }
+        ]
+      };
+    case 'haskell':
+      return {
+        kind,
+        label: 'Haskell / Cabal',
+        tasks: [
+          { label: 'cabal: build', command: 'cabal', args: ['build'] },
+          { label: 'cabal: run', command: 'cabal', args: ['run'] },
+          { label: 'ghc: compile', command: 'ghc', args: ['Main.hs'] }
         ]
       };
     case 'zig':
