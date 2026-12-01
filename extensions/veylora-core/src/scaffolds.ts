@@ -16,6 +16,7 @@ export type ScaffoldId =
   | 'elixir'
   | 'lua'
   | 'julia'
+  | 'scala'
   | 'web';
 
 export interface ScaffoldMeta {
@@ -58,6 +59,7 @@ const SCAFFOLDS: readonly ScaffoldMeta[] = [
   { id: 'elixir', label: 'Elixir', detail: 'mix.exs + lib/app.ex', openPath: 'lib/app.ex' },
   { id: 'lua', label: 'Lua', detail: 'main.lua', openPath: 'main.lua' },
   { id: 'julia', label: 'Julia', detail: 'Project.toml + main.jl', openPath: 'main.jl' },
+  { id: 'scala', label: 'Scala', detail: 'build.sbt + Main.scala', openPath: 'src/main/scala/Main.scala' },
   { id: 'web', label: 'Web', detail: 'Static HTML/CSS/JS', openPath: 'index.html' }
 ];
 
@@ -386,6 +388,23 @@ export function renderScaffold(id: ScaffoldId, context: ScaffoldContext): Scaffo
         {
           relativePath: '.gitignore',
           contents: ensureNewline('Manifest.toml\n*.jl.cov\n*.jl.*.cov\n*.jl.mem\n')
+        }
+      );
+      break;
+
+    case 'scala':
+      files.push(
+        {
+          relativePath: 'src/main/scala/Main.scala',
+          contents: ensureNewline('object Main {\n  def main(args: Array[String]): Unit = {\n    println("Hello from Veylora.")\n  }\n}\n')
+        },
+        {
+          relativePath: 'build.sbt',
+          contents: ensureNewline(`ThisBuild / scalaVersion := "3.4.2"\nThisBuild / organization := "com.veylora"\nThisBuild / version := "0.1.0"\n\nlazy val root = (project in file("."))\n  .settings(\n    name := "${slug}"\n  )\n`)
+        },
+        {
+          relativePath: '.gitignore',
+          contents: ensureNewline('target/\n.bsp/\n.metals/\n')
         }
       );
       break;
