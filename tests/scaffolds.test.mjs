@@ -13,11 +13,11 @@ import {
 
 const context = { projectName: 'My App', displayName: 'My App' };
 
-test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, and local web', () => {
+test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, and local web', () => {
   const scaffolds = listScaffolds();
   assert.deepEqual(
     scaffolds.map((item) => item.id),
-    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp', 'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'web']
+    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp', 'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'lua', 'web']
   );
   assert.equal(scaffolds.find((item) => item.id === 'python')?.openPath, 'src/main.py');
   assert.equal(scaffolds.find((item) => item.id === 'node')?.openPath, 'src/index.js');
@@ -34,6 +34,7 @@ test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, P
   assert.equal(scaffolds.find((item) => item.id === 'dart')?.openPath, 'bin/main.dart');
   assert.equal(scaffolds.find((item) => item.id === 'zig')?.openPath, 'src/main.zig');
   assert.equal(scaffolds.find((item) => item.id === 'elixir')?.openPath, 'lib/app.ex');
+  assert.equal(scaffolds.find((item) => item.id === 'lua')?.openPath, 'main.lua');
   assert.equal(scaffolds.find((item) => item.id === 'web')?.openPath, 'index.html');
 });
 
@@ -60,7 +61,7 @@ test('existing files are skipped and nothing is overwritten', () => {
   assert.equal(plan.create.length, files.length - 2);
 });
 
-test('rust, go, java, cpp, csharp, php, ruby, kotlin, swift, dart, zig and elixir scaffolds are local-only', () => {
+test('rust, go, java, cpp, csharp, php, ruby, kotlin, swift, dart, zig, elixir and lua scaffolds are local-only', () => {
   const rust = renderScaffold('rust', context);
   assert.ok(rust.some((f) => f.relativePath === 'Cargo.toml'));
   assert.ok(rust.some((f) => f.relativePath === 'src/main.rs'));
@@ -97,6 +98,9 @@ test('rust, go, java, cpp, csharp, php, ruby, kotlin, swift, dart, zig and elixi
   const elixir = renderScaffold('elixir', context);
   assert.ok(elixir.some((f) => f.relativePath === 'lib/app.ex'));
   assert.ok(elixir.some((f) => f.relativePath === 'mix.exs'));
+  const lua = renderScaffold('lua', context);
+  assert.ok(lua.some((f) => f.relativePath === 'main.lua'));
+  assert.ok(lua.some((f) => f.relativePath === '.gitignore'));
 });
 
 test('web scaffold escapes the folder name and stays local', () => {
