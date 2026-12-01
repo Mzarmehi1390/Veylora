@@ -15,6 +15,7 @@ export type ScaffoldId =
   | 'zig'
   | 'elixir'
   | 'lua'
+  | 'julia'
   | 'web';
 
 export interface ScaffoldMeta {
@@ -56,6 +57,7 @@ const SCAFFOLDS: readonly ScaffoldMeta[] = [
   { id: 'zig', label: 'Zig', detail: 'build.zig + src/main.zig', openPath: 'src/main.zig' },
   { id: 'elixir', label: 'Elixir', detail: 'mix.exs + lib/app.ex', openPath: 'lib/app.ex' },
   { id: 'lua', label: 'Lua', detail: 'main.lua', openPath: 'main.lua' },
+  { id: 'julia', label: 'Julia', detail: 'Project.toml + main.jl', openPath: 'main.jl' },
   { id: 'web', label: 'Web', detail: 'Static HTML/CSS/JS', openPath: 'index.html' }
 ];
 
@@ -367,6 +369,23 @@ export function renderScaffold(id: ScaffoldId, context: ScaffoldContext): Scaffo
         {
           relativePath: '.gitignore',
           contents: ensureNewline('*.luac\n')
+        }
+      );
+      break;
+
+    case 'julia':
+      files.push(
+        {
+          relativePath: 'main.jl',
+          contents: ensureNewline('println("Hello from Veylora.")\n')
+        },
+        {
+          relativePath: 'Project.toml',
+          contents: ensureNewline(`name = "${slug}"\nversion = "0.1.0"\n`)
+        },
+        {
+          relativePath: '.gitignore',
+          contents: ensureNewline('Manifest.toml\n*.jl.cov\n*.jl.*.cov\n*.jl.mem\n')
         }
       );
       break;
