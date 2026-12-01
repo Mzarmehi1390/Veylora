@@ -53,7 +53,7 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 - [x] Core 0.4.26: Scala project scaffold + tasks detection for build.sbt + Scala snippets + recommendation; dashboard badge synced to 0.4.26
 - [x] Core 0.4.27: Haskell project scaffold + tasks detection for Main.hs/*.cabal + Haskell snippets + recommendation; dashboard badge synced to 0.4.27
 - [x] Core 0.4.28: Nim project scaffold + tasks detection for main.nim + Nim snippets + recommendation; dashboard badge synced to 0.4.28
-- [x] Core 0.4.29: Crystal project scaffold + tasks detection for shard.yml + Crystal snippets + recommendation; dashboard badge synced to 0.4.29
+- [x] Core 0.4.29: Crystal project scaffold + tasks detection for shard.yml + Crystal snippets + recommendation; dashboard badge synced to 0.4.29; HTML escaping restored; CI green after completing missing implementation
 - [ ] Open VSX publish for `veylora-core` when ready
 - [ ] Installers — signed or portable archives after workbench compile is reliable
 
@@ -66,4 +66,4 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 
 ## Notes
 
-Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: **0.4.29**. Compile job now targets Ubuntu 26.04 (resolute) package layout. Dashboard badge and diagnostics version are in sync. Typecheck is green after restoring the complete extension entrypoint.
+Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: **0.4.29**. Compile job now targets Ubuntu 26.04 (resolute) package layout. Dashboard badge and diagnostics version are in sync. Typecheck is green after restoring the complete extension entrypoint and Crystal scaffold.
