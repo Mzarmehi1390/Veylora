@@ -2,7 +2,7 @@
   "name": "veylora-core",
   "displayName": "Veylora Core",
   "description": "First-party workspace, onboarding, diagnostics and modern defaults for Veylora IDE.",
-  "version": "0.4.30",
+  "version": "0.4.31",
   "publisher": "veylora",
   "license": "MIT",
   "engines": {
@@ -290,6 +290,10 @@
       {
         "language": "r",
         "path": "./snippets/r.json"
+      },
+      {
+        "language": "perl",
+        "path": "./snippets/perl.json"
       }
     ],
     "themes": [
@@ -322,7 +326,7 @@
           {
             "id": "scaffold",
             "title": "Scaffold a project",
-            "description": "Add a Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, or web starter. Files you already have are left untouched.\n[New Project](command:veylora.newProject)",
+            "description": "Add a Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, or web starter. Files you already have are left untouched.\n[New Project](command:veylora.newProject)",
             "media": {
               "svg": "resources/veylora.svg",
               "altText": "Veylora mark"

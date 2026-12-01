@@ -1,0 +1,18 @@
+{
+  "Hello from Veylora": {
+    "prefix": "hello",
+    "body": [
+      "print \"Hello from Veylora.\\n\";"
+    ],
+    "description": "Print a greeting"
+  },
+  "Subroutine": {
+    "prefix": "sub",
+    "body": [
+      "sub ${1:name} {",
+      "  ${2:# body}",
+      "}"
+    ],
+    "description": "Define a Perl subroutine"
+  }
+}
