@@ -23,6 +23,7 @@ export type ProjectKind =
   | 'scala'
   | 'haskell'
   | 'nim'
+  | 'crystal'
   | 'unknown';
 
 export interface TaskSuggestion {
@@ -52,7 +53,8 @@ const MARKERS: Array<{ kind: ProjectKind; files: string[] }> = [
   { kind: 'julia', files: ['Project.toml', 'main.jl'] },
   { kind: 'scala', files: ['build.sbt', 'src/main/scala/Main.scala'] },
   { kind: 'haskell', files: ['Main.hs', '*.cabal'] },
-  { kind: 'nim', files: ['main.nim', 'nim.cfg'] }
+  { kind: 'nim', files: ['main.nim', 'nim.cfg'] },
+  { kind: 'crystal', files: ['shard.yml', 'src/main.cr'] }
 ];
 
 export async function detectProjectKind(folder: vscode.WorkspaceFolder): Promise<ProjectKind> {
@@ -277,6 +279,16 @@ export function suggestTasks(kind: ProjectKind): TaskSuggestion {
           { label: 'nim: compile', command: 'nim', args: ['c', 'main.nim'] },
           { label: 'nim: run', command: 'nim', args: ['r', 'main.nim'] },
           { label: 'nim: clean', command: 'nim', args: ['clean'] }
+        ]
+      };
+    case 'crystal':
+      return {
+        kind,
+        label: 'Crystal',
+        tasks: [
+          { label: 'shards: install', command: 'shards', args: ['install'] },
+          { label: 'crystal: build', command: 'crystal', args: ['build', 'src/main.cr'] },
+          { label: 'crystal: run', command: 'crystal', args: ['run', 'src/main.cr'] }
         ]
       };
     case 'zig':
