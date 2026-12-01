@@ -1,1 +1,20 @@
-PLACEHOLDER_WILL_REPLACE
+{
+  "Hello main": {
+    "prefix": "hello",
+    "body": [
+      "echo \"Hello from Veylora.\""
+    ],
+    "description": "Simple Nim hello"
+  },
+  "Main procedure": {
+    "prefix": "main",
+    "body": [
+      "proc main() =",
+      "  echo \"Hello from Veylora.\"",
+      "",
+      "when isMainModule:",
+      "  main()"
+    ],
+    "description": "Nim main procedure"
+  }
+}
