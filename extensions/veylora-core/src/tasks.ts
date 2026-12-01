@@ -20,6 +20,7 @@ export type ProjectKind =
   | 'elixir'
   | 'lua'
   | 'julia'
+  | 'scala'
   | 'unknown';
 
 export interface TaskSuggestion {
@@ -46,7 +47,8 @@ const MARKERS: Array<{ kind: ProjectKind; files: string[] }> = [
   { kind: 'zig', files: ['build.zig', 'src/main.zig'] },
   { kind: 'elixir', files: ['mix.exs', 'lib/app.ex'] },
   { kind: 'lua', files: ['main.lua'] },
-  { kind: 'julia', files: ['Project.toml', 'main.jl'] }
+  { kind: 'julia', files: ['Project.toml', 'main.jl'] },
+  { kind: 'scala', files: ['build.sbt', 'src/main/scala/Main.scala'] }
 ];
 
 export async function detectProjectKind(folder: vscode.WorkspaceFolder): Promise<ProjectKind> {
@@ -241,6 +243,16 @@ export function suggestTasks(kind: ProjectKind): TaskSuggestion {
           { label: 'julia: run', command: 'julia', args: ['--project=.', 'main.jl'] },
           { label: 'julia: test', command: 'julia', args: ['--project=.', '-e', 'using Pkg; Pkg.test()'] },
           { label: 'julia: instantiate', command: 'julia', args: ['--project=.', '-e', 'using Pkg; Pkg.instantiate()'] }
+        ]
+      };
+    case 'scala':
+      return {
+        kind,
+        label: 'Scala / sbt',
+        tasks: [
+          { label: 'sbt: compile', command: 'sbt', args: ['compile'] },
+          { label: 'sbt: run', command: 'sbt', args: ['run'] },
+          { label: 'sbt: test', command: 'sbt', args: ['test'] }
         ]
       };
     case 'zig':
