@@ -14,6 +14,7 @@ export type ScaffoldId =
   | 'dart'
   | 'zig'
   | 'elixir'
+  | 'lua'
   | 'web';
 
 export interface ScaffoldMeta {
@@ -54,6 +55,7 @@ const SCAFFOLDS: readonly ScaffoldMeta[] = [
   { id: 'dart', label: 'Dart', detail: 'pubspec.yaml + bin/main.dart', openPath: 'bin/main.dart' },
   { id: 'zig', label: 'Zig', detail: 'build.zig + src/main.zig', openPath: 'src/main.zig' },
   { id: 'elixir', label: 'Elixir', detail: 'mix.exs + lib/app.ex', openPath: 'lib/app.ex' },
+  { id: 'lua', label: 'Lua', detail: 'main.lua', openPath: 'main.lua' },
   { id: 'web', label: 'Web', detail: 'Static HTML/CSS/JS', openPath: 'index.html' }
 ];
 
@@ -352,6 +354,19 @@ export function renderScaffold(id: ScaffoldId, context: ScaffoldContext): Scaffo
         {
           relativePath: '.gitignore',
           contents: ensureNewline('/_build/\n/cover/\n/deps/\n/doc/\n/.fetch\n/.elixir_ls/\n')
+        }
+      );
+      break;
+
+    case 'lua':
+      files.push(
+        {
+          relativePath: 'main.lua',
+          contents: ensureNewline('print("Hello from Veylora.")\n')
+        },
+        {
+          relativePath: '.gitignore',
+          contents: ensureNewline('*.luac\n')
         }
       );
       break;
