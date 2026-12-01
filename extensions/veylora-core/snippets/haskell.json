@@ -1,0 +1,12 @@
+{
+  "Hello main": {
+    "prefix": "hello",
+    "body": [
+      "module Main where",
+      "",
+      "main :: IO ()",
+      "main = putStrLn \"Hello from Veylora.\""
+    ],
+    "description": "Simple Haskell hello main"
+  }
+}

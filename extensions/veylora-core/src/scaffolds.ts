@@ -17,6 +17,7 @@ export type ScaffoldId =
   | 'lua'
   | 'julia'
   | 'scala'
+  | 'haskell'
   | 'web';
 
 export interface ScaffoldMeta {
@@ -60,6 +61,7 @@ const SCAFFOLDS: readonly ScaffoldMeta[] = [
   { id: 'lua', label: 'Lua', detail: 'main.lua', openPath: 'main.lua' },
   { id: 'julia', label: 'Julia', detail: 'Project.toml + main.jl', openPath: 'main.jl' },
   { id: 'scala', label: 'Scala', detail: 'build.sbt + Main.scala', openPath: 'src/main/scala/Main.scala' },
+  { id: 'haskell', label: 'Haskell', detail: 'Main.hs + package.cabal', openPath: 'Main.hs' },
   { id: 'web', label: 'Web', detail: 'Static HTML/CSS/JS', openPath: 'index.html' }
 ];
 
@@ -409,6 +411,23 @@ export function renderScaffold(id: ScaffoldId, context: ScaffoldContext): Scaffo
       );
       break;
 
+    case 'haskell':
+      files.push(
+        {
+          relativePath: 'Main.hs',
+          contents: ensureNewline('module Main where\n\nmain :: IO ()\nmain = putStrLn "Hello from Veylora."\n')
+        },
+        {
+          relativePath: `${slug}.cabal`,
+          contents: ensureNewline(`cabal-version: 3.0\nname:          ${slug}\nversion:       0.1.0.0\n\nexecutable ${slug}\n  main-is: Main.hs\n  build-depends: base\n  default-language: Haskell2010\n`)
+        },
+        {
+          relativePath: '.gitignore',
+          contents: ensureNewline('dist-newstyle/\n*.hi\n*.o\n')
+        }
+      );
+      break;
+
     case 'zig':
       files.push(
         {
@@ -541,23 +560,6 @@ export function applyScaffoldMarker(
     return { ok: false };
   }
   const base = document as Record<string, unknown>;
-  const next: WorkspaceDocument = {
-    schemaVersion: typeof base.schemaVersion === 'number' ? base.schemaVersion : 2,
-    name: typeof base.name === 'string' ? base.name : 'Veylora App',
-    createdAt: typeof base.createdAt === 'string' ? base.createdAt : appliedAt,
-    product: typeof base.product === 'string' ? base.product : 'Veylora IDE',
-    editor: (typeof base.editor === 'object' && base.editor !== null ? base.editor : {}) as Record<string, unknown>,
-    notes: typeof base.notes === 'string' ? base.notes : undefined,
-    scaffold: {
-      id,
-      appliedAt,
-      managedBy: 'veylora-core'
-    }
-  };
-  for (const [key, value] of Object.entries(base)) {
-    if (!(key in next)) {
-      (next as Record<string, unknown>)[key] = value;
-    }
-  }
-  return { ok: true, document: next };
+  const next = { ...base, scaffold: { id, appliedAt, managedBy: 'veylora-core' as const } };
+  return { ok: true, document: next as WorkspaceDocument };
 }
