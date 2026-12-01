@@ -1,0 +1,13 @@
+{
+  "Hello object": {
+    "prefix": "hello",
+    "body": [
+      "object Hello {",
+      "  def main(args: Array[String]): Unit = {",
+      "    println(\"Hello from Veylora.\")",
+      "  }",
+      "}"
+    ],
+    "description": "Simple Scala hello object"
+  }
+}
