@@ -18,6 +18,7 @@ export type ProjectKind =
   | 'dart'
   | 'zig'
   | 'elixir'
+  | 'lua'
   | 'unknown';
 
 export interface TaskSuggestion {
@@ -42,7 +43,8 @@ const MARKERS: Array<{ kind: ProjectKind; files: string[] }> = [
   { kind: 'swift', files: ['Package.swift', 'Sources/main.swift'] },
   { kind: 'dart', files: ['pubspec.yaml', 'bin/main.dart'] },
   { kind: 'zig', files: ['build.zig', 'src/main.zig'] },
-  { kind: 'elixir', files: ['mix.exs', 'lib/app.ex'] }
+  { kind: 'elixir', files: ['mix.exs', 'lib/app.ex'] },
+  { kind: 'lua', files: ['main.lua', 'init.lua'] }
 ];
 
 export async function detectProjectKind(folder: vscode.WorkspaceFolder): Promise<ProjectKind> {
@@ -228,6 +230,15 @@ export function suggestTasks(kind: ProjectKind): TaskSuggestion {
           { label: 'zig: build', command: 'zig', args: ['build'] },
           { label: 'zig: run', command: 'zig', args: ['build', 'run'] },
           { label: 'zig: test', command: 'zig', args: ['build', 'test'] }
+        ]
+      };
+    case 'lua':
+      return {
+        kind,
+        label: 'Lua',
+        tasks: [
+          { label: 'lua: run', command: 'lua', args: ['main.lua'] },
+          { label: 'lua: check', command: 'luac', args: ['-p', 'main.lua'] }
         ]
       };
     default:
