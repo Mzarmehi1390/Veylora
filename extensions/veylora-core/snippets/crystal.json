@@ -1,0 +1,20 @@
+{
+  "Hello main": {
+    "prefix": "hello",
+    "body": [
+      "puts \"Hello from Veylora.\""
+    ],
+    "description": "Simple Crystal hello"
+  },
+  "Main method": {
+    "prefix": "main",
+    "body": [
+      "def main",
+      "  puts \"Hello from Veylora.\"",
+      "end",
+      "",
+      "main"
+    ],
+    "description": "Crystal main method"
+  }
+}
