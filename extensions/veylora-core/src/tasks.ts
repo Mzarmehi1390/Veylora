@@ -19,6 +19,7 @@ export type ProjectKind =
   | 'zig'
   | 'elixir'
   | 'lua'
+  | 'julia'
   | 'unknown';
 
 export interface TaskSuggestion {
@@ -44,7 +45,8 @@ const MARKERS: Array<{ kind: ProjectKind; files: string[] }> = [
   { kind: 'dart', files: ['pubspec.yaml', 'bin/main.dart'] },
   { kind: 'zig', files: ['build.zig', 'src/main.zig'] },
   { kind: 'elixir', files: ['mix.exs', 'lib/app.ex'] },
-  { kind: 'lua', files: ['main.lua'] }
+  { kind: 'lua', files: ['main.lua'] },
+  { kind: 'julia', files: ['Project.toml', 'main.jl'] }
 ];
 
 export async function detectProjectKind(folder: vscode.WorkspaceFolder): Promise<ProjectKind> {
@@ -229,6 +231,16 @@ export function suggestTasks(kind: ProjectKind): TaskSuggestion {
         tasks: [
           { label: 'lua: run', command: 'lua', args: ['main.lua'] },
           { label: 'lua: syntax-check', command: 'luac', args: ['-p', 'main.lua'] }
+        ]
+      };
+    case 'julia':
+      return {
+        kind,
+        label: 'Julia',
+        tasks: [
+          { label: 'julia: run', command: 'julia', args: ['--project=.', 'main.jl'] },
+          { label: 'julia: test', command: 'julia', args: ['--project=.', '-e', 'using Pkg; Pkg.test()'] },
+          { label: 'julia: instantiate', command: 'julia', args: ['--project=.', '-e', 'using Pkg; Pkg.instantiate()'] }
         ]
       };
     case 'zig':
