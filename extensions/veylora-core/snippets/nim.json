@@ -1,9 +1,1 @@
-{
-  "Hello main": {
-    "prefix": "hello",
-    "body": [
-      "echo \"Hello from Veylora.\""
-    ],
-    "description": "Simple Nim hello"
-  }
-}
+PLACEHOLDER_WILL_REPLACE
