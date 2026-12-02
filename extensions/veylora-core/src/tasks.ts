@@ -26,6 +26,7 @@ export type ProjectKind =
   | 'crystal'
   | 'r'
   | 'perl'
+  | 'clojure'
   | 'unknown';
 
 export interface TaskSuggestion {
@@ -58,7 +59,8 @@ const MARKERS: Array<{ kind: ProjectKind; files: string[] }> = [
   { kind: 'nim', files: ['main.nim', 'nim.cfg'] },
   { kind: 'crystal', files: ['shard.yml', 'src/main.cr'] },
   { kind: 'r', files: ['main.R', 'DESCRIPTION'] },
-  { kind: 'perl', files: ['main.pl', 'cpanfile'] }
+  { kind: 'perl', files: ['main.pl', 'cpanfile'] },
+  { kind: 'clojure', files: ['deps.edn', 'src/main.clj'] }
 ];
 
 export async function detectProjectKind(folder: vscode.WorkspaceFolder): Promise<ProjectKind> {
@@ -301,6 +303,15 @@ export function suggestTasks(kind: ProjectKind): TaskSuggestion {
         tasks: [
           { label: 'perl: run', command: 'perl', args: ['main.pl'] },
           { label: 'perl: syntax-check', command: 'perl', args: ['-c', 'main.pl'] }
+        ]
+      };
+    case 'clojure':
+      return {
+        kind,
+        label: 'Clojure',
+        tasks: [
+          { label: 'clj: run', command: 'clj', args: ['-M', '-m', 'app'] },
+          { label: 'clj: repl', command: 'clj' }
         ]
       };
     case 'crystal':

@@ -227,7 +227,7 @@ async function updateDashboardHtml(webview: vscode.Webview): Promise<void> {
   </style>
 </head>
 <body>
-  <h1>Veylora <span class="badge">0.4.32</span></h1>
+  <h1>Veylora <span class="badge">0.4.34</span></h1>
   <p class="muted">Modern, privacy-first workspace on Code - OSS</p>
 
   <div class="card">
@@ -543,6 +543,7 @@ async function recommendExtensions(): Promise<void> {
     crystal: ['crystal-lang-tools.crystal-lang'],
     r: ['REditorSupport.r'],
     perl: ['richterger.perl'],
+    clojure: ['betterthantomorrow.calva'],
     web: ['ecmel.vscode-html-css']
   };
   const ids = recommendations[kind] ?? [];

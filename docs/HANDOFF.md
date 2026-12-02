@@ -13,7 +13,7 @@ This document is the single entry point for another AI or developer taking over.
 | Ref | Meaning |
 | --- | --- |
 | `main` | Last merged foundation (Code-OSS adoption, Core ~0.2, basic CI) |
-| `develop/modern-foundation` | **Preferred work branch** — Core **0.4.33** (profile refinements + scaffolds complete; CI green; full Linux compile triggered via workflow_dispatch). |
+| `develop/modern-foundation` | **Preferred work branch** — Core **0.4.34** (Clojure scaffold + previous profile refinements; CI green). |
 
 ---
 

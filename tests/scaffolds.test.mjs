@@ -13,11 +13,11 @@ import {
 
 const context = { projectName: 'My App', displayName: 'My App' };
 
-test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, and local web', () => {
+test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, and local web', () => {
   const scaffolds = listScaffolds();
   assert.deepEqual(
     scaffolds.map((item) => item.id),
-    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp', 'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'lua', 'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'web']
+    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp', 'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'lua', 'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'web']
   );
   assert.equal(scaffolds.find((item) => item.id === 'python')?.openPath, 'src/main.py');
   assert.equal(scaffolds.find((item) => item.id === 'node')?.openPath, 'src/index.js');
@@ -42,6 +42,7 @@ test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, P
   assert.equal(scaffolds.find((item) => item.id === 'crystal')?.openPath, 'src/main.cr');
   assert.equal(scaffolds.find((item) => item.id === 'r')?.openPath, 'main.R');
   assert.equal(scaffolds.find((item) => item.id === 'perl')?.openPath, 'main.pl');
+  assert.equal(scaffolds.find((item) => item.id === 'clojure')?.openPath, 'src/main.clj');
   assert.equal(scaffolds.find((item) => item.id === 'web')?.openPath, 'index.html');
 });
 
@@ -68,7 +69,7 @@ test('existing files are skipped and nothing is overwritten', () => {
   assert.equal(plan.create.length, files.length - 2);
 });
 
-test('rust, go, java, cpp, csharp, php, ruby, kotlin, swift, dart, zig, elixir, lua, julia, scala, haskell, nim, crystal, r and perl scaffolds are local-only', () => {
+test('rust, go, java, cpp, csharp, php, ruby, kotlin, swift, dart, zig, elixir, lua, julia, scala, haskell, nim, crystal, r, perl and clojure scaffolds are local-only', () => {
   const rust = renderScaffold('rust', context);
   assert.ok(rust.some((f) => f.relativePath === 'Cargo.toml'));
   assert.ok(rust.some((f) => f.relativePath === 'src/main.rs'));
@@ -129,6 +130,10 @@ test('rust, go, java, cpp, csharp, php, ruby, kotlin, swift, dart, zig, elixir, 
   const perl = renderScaffold('perl', context);
   assert.ok(perl.some((f) => f.relativePath === 'main.pl'));
   assert.ok(perl.some((f) => f.relativePath === '.gitignore'));
+  const clojure = renderScaffold('clojure', context);
+  assert.ok(clojure.some((f) => f.relativePath === 'src/main.clj'));
+  assert.ok(clojure.some((f) => f.relativePath === 'deps.edn'));
+  assert.ok(clojure.some((f) => f.relativePath === '.gitignore'));
 });
 
 test('web scaffold escapes the folder name and stays local', () => {
