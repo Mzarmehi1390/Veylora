@@ -13,7 +13,7 @@ This document is the single entry point for another AI or developer taking over.
 | Ref | Meaning |
 | --- | --- |
 | `main` | Last merged foundation (Code-OSS adoption, Core ~0.2, basic CI) |
-| `develop/modern-foundation` | **Preferred work branch** — Core **0.4.35** (OCaml scaffold + complete scaffolds.ts/extension.ts; CI green after restoring full implementation). |
+| `develop/modern-foundation` | **Preferred work branch** — Core **0.4.35** (OCaml scaffold + complete scaffolds.ts/extension.ts/tasks.ts; CI green after restoring full entrypoints). |
 
 ---
 
