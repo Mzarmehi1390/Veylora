@@ -1,12 +1,17 @@
 {
-  "Print": {
-    "prefix": "print",
-    "body": ["(println \"${1:hello}\")$0"],
-    "description": "Print a line"
+  "Hello from Veylora": {
+    "prefix": "hello",
+    "body": [
+      "(println \"Hello from Veylora.\")"
+    ],
+    "description": "Print a greeting"
   },
   "Defn": {
     "prefix": "defn",
-    "body": ["(defn ${1:name} [${2:args}]\n  ${3:body})$0"],
+    "body": [
+      "(defn ${1:name} [${2:args}]",
+      "  ${3:body})"
+    ],
     "description": "Define a function"
   }
 }
