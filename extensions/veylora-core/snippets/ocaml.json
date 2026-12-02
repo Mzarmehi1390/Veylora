@@ -1,1 +1,19 @@
-PLACEHOLDER
+{
+  "Hello World": {
+    "prefix": "hello",
+    "body": [
+      "let () =",
+      "  print_endline \"Hello from ${1:Veylora}\""
+    ],
+    "description": "Simple OCaml hello world"
+  },
+  "Module": {
+    "prefix": "module",
+    "body": [
+      "module ${1:Name} = struct",
+      "  $0",
+      "end"
+    ],
+    "description": "OCaml module"
+  }
+}
