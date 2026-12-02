@@ -1,1 +1,1 @@
-PLACEHOLDER_TASKS
+$(cat /tmp/tasks.ts)
