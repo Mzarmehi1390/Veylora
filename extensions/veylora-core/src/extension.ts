@@ -1,1 +1,1 @@
-PLACEHOLDER_EXT
+$(cat /tmp/extension.ts)
