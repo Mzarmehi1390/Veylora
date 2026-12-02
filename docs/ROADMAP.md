@@ -60,6 +60,7 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 - [x] Core 0.4.33: further profile refinements (font ligatures, bracket pair independent colors, vendor exclude, diff ignoreTrimWhitespace false)
 - [x] Core 0.4.34: Clojure project scaffold + tasks detection for deps.edn/src/main.clj + Clojure snippets + recommendation (Calva); dashboard badge synced to 0.4.34
 - [x] Core 0.4.35: OCaml project scaffold + tasks detection for dune-project/bin/main.ml + OCaml snippets + recommendation; dashboard badge synced to 0.4.35; full extension.ts and tasks.ts restored (were PLACEHOLDER; CI typecheck fixed)
+- [ ] Core 0.4.36: F# project scaffold (partial attempt; needs full scaffolds.ts restore + tasks/snippet/docs/tests completion)
 - [ ] Open VSX publish for `veylora-core` when ready
 - [ ] Installers — signed or portable archives after workbench compile is reliable
 
@@ -72,4 +73,4 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 
 ## Notes
 
-Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: **0.4.35**. Compile job now targets Ubuntu 26.04 (resolute) package layout. Dashboard badge and diagnostics version are in sync. Typecheck is green after restoring the complete scaffolds.ts, extension.ts and tasks.ts entrypoints.
+Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: **0.4.35** (F# 0.4.36 in progress). Compile job now targets Ubuntu 26.04 (resolute) package layout. Dashboard badge and diagnostics version are in sync. Typecheck was green after restoring the complete scaffolds.ts, extension.ts and tasks.ts entrypoints for 0.4.35.
