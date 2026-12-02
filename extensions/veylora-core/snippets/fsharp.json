@@ -1,0 +1,17 @@
+{
+  "Hello World": {
+    "prefix": "hello",
+    "body": [
+      "printfn \"Hello from ${1:Veylora}\""
+    ],
+    "description": "Simple F# hello world"
+  },
+  "Module": {
+    "prefix": "module",
+    "body": [
+      "module ${1:Name} =",
+      "  $0"
+    ],
+    "description": "F# module"
+  }
+}
