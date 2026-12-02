@@ -1,17 +1,1 @@
-{
-  "Hello from Veylora": {
-    "prefix": "hello",
-    "body": [
-      "print_endline \"Hello from Veylora.\""
-    ],
-    "description": "Print a greeting"
-  },
-  "Let binding": {
-    "prefix": "let",
-    "body": [
-      "let ${1:name} = ${2:value} in",
-      "  ${3:body}"
-    ],
-    "description": "Let binding"
-  }
-}
+PLACEHOLDER
