@@ -19,6 +19,8 @@ export const MODERN_PROFILE: Record<string, unknown> = {
   'editor.suggestSelection': 'first',
   'editor.unicodeHighlight.ambiguousCharacters': true,
   'editor.unicodeHighlight.invisibleCharacters': true,
+  'editor.fontLigatures': true,
+  'editor.bracketPairColorization.independentColorPoolPerBracketType': true,
   'workbench.list.smoothScrolling': true,
   'workbench.startupEditor': 'none',
   'workbench.editor.enablePreview': false,
@@ -40,7 +42,8 @@ export const MODERN_PROFILE: Record<string, unknown> = {
     '**/target/**': true,
     '**/.tox/**': true,
     '**/__pycache__/**': true,
-    '**/.cargo/**': true
+    '**/.cargo/**': true,
+    '**/vendor/**': true
   },
   'search.exclude': {
     '**/node_modules': true,
@@ -50,7 +53,8 @@ export const MODERN_PROFILE: Record<string, unknown> = {
     '**/build': true,
     '**/target': true,
     '**/.tox': true,
-    '**/__pycache__': true
+    '**/__pycache__': true,
+    '**/vendor': true
   },
   'explorer.compactFolders': false,
   'telemetry.telemetryLevel': 'off',
@@ -61,7 +65,8 @@ export const MODERN_PROFILE: Record<string, unknown> = {
   'git.confirmSync': false,
   'terminal.integrated.scrollback': 10000,
   'terminal.integrated.cursorBlinking': true,
-  'scm.diffDecorations': 'all'
+  'scm.diffDecorations': 'all',
+  'diffEditor.ignoreTrimWhitespace': false
 };
 
 export function profileEntries(): Array<[string, unknown]> {
