@@ -1,0 +1,12 @@
+{
+  "Print": {
+    "prefix": "print",
+    "body": ["(println \"${1:hello}\")$0"],
+    "description": "Print a line"
+  },
+  "Defn": {
+    "prefix": "defn",
+    "body": ["(defn ${1:name} [${2:args}]\n  ${3:body})$0"],
+    "description": "Define a function"
+  }
+}
