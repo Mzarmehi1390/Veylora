@@ -29,7 +29,7 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 
 - [x] Harden `compile-workbench-linux` job — Ubuntu 26.04 package names (`libasound2t64`, `libgdk-pixbuf-2.0-0`) + fallback for older images
 - [x] Recommended extensions curation + contribution guide polish (`docs/CONTRIBUTING.md`)
-- [x] Tasks helpers and richer workspace health signals (Core 0.4.6–0.4.7, now includes Rust/Go/Java/C++/C#/PHP/Ruby/Kotlin/Swift/Dart/Zig/Elixir/Lua/Julia/Scala/Haskell/Nim/Crystal)
+- [x] Tasks helpers and richer workspace health signals (Core 0.4.6–0.4.7, now includes Rust/Go/Java/C++/C#/PHP/Ruby/Kotlin/Swift/Dart/Zig/Elixir/Lua/Julia/Scala/Haskell/Nim/Crystal/R)
 - [x] Settings profile refinements (more privacy/performance defaults)
 - [x] Core 0.4.13: further profile enhancements (inlineSuggest, extra build/target/.cargo excludes, terminal/scm, tips off) + dashboard shows profile status + Apply Profile keybinding
 - [x] Dashboard project-kind display + correct HTML escaping in webviews
@@ -55,6 +55,7 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 - [x] Core 0.4.28: Nim project scaffold + tasks detection for main.nim + Nim snippets + recommendation; dashboard badge synced to 0.4.28
 - [x] Core 0.4.29: Crystal project scaffold + tasks detection for shard.yml + Crystal snippets + recommendation; dashboard badge synced to 0.4.29; HTML escaping restored; CI green after completing missing implementation
 - [x] Core 0.4.30: R project scaffold + tasks detection for main.R + R snippets + recommendation; dashboard badge synced to 0.4.30
+- [x] Core 0.4.31: Perl project scaffold + snippets + recommendation; full scaffolds.ts restored (was PLACEHOLDER); dashboard badge synced to 0.4.31
 - [ ] Open VSX publish for `veylora-core` when ready
 - [ ] Installers — signed or portable archives after workbench compile is reliable
 
@@ -67,4 +68,4 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 
 ## Notes
 
-Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: **0.4.30**. Compile job now targets Ubuntu 26.04 (resolute) package layout. Dashboard badge and diagnostics version are in sync. Typecheck is green after restoring the complete extension entrypoint and Crystal scaffold.
+Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: **0.4.31**. Compile job now targets Ubuntu 26.04 (resolute) package layout. Dashboard badge and diagnostics version are in sync. Typecheck is green after restoring the complete scaffolds.ts and extension entrypoint.
