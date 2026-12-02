@@ -197,7 +197,7 @@ const SCAFFOLDS: readonly ScaffoldTemplate[] = [
     openPath: 'app.rb',
     files: (context) => [
       { relativePath: 'app.rb', contents: ensureNewline(`puts "Hello from ${context.displayName}"\n`) },
-      { relativePath: 'Gemfile', contents: ensureNewline(`source "https://rubygems.org"\ngem "rake"\n`) },
+      { relativePath: 'Gemfile', contents: ensureNewline(`# Local Gemfile created by Veylora (no remote source)\ngem "rake"\n`) },
       { relativePath: '.gitignore', contents: ensureNewline('.bundle/\n') },
       { relativePath: 'README.md', contents: readme(context.displayName, 'Local Ruby app created with Veylora.', 'ruby app.rb', 'Requires Ruby 3.2+.') }
     ]
