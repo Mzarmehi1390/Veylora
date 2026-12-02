@@ -13,7 +13,7 @@ This document is the single entry point for another AI or developer taking over.
 | Ref | Meaning |
 | --- | --- |
 | `main` | Last merged foundation (Code-OSS adoption, Core ~0.2, basic CI) |
-| `develop/modern-foundation` | **Preferred work branch** — Core **0.4.31** (scaffolds restored including Perl + dashboard badge synced). |
+| `develop/modern-foundation` | **Preferred work branch** — Core **0.4.32** (scaffolds complete with marker files + Perl tasks detection; CI should be green). |
 
 ---
 
