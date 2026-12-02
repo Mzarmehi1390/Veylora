@@ -57,9 +57,10 @@ test('veylora-core package declares expected commands and themes', () => {
   assert.ok(snippetLangs.includes('nim'));
   assert.ok(snippetLangs.includes('crystal'));
   assert.ok(snippetLangs.includes('r'));
+  assert.ok(snippetLangs.includes('perl'));
 });
 
-test('walkthrough mentions Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal and R scaffolds', () => {
+test('walkthrough mentions Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R and Perl scaffolds', () => {
   const walkthrough = corePkg.contributes.walkthroughs[0];
   const scaffoldStep = walkthrough.steps.find((s) => s.id === 'scaffold');
   assert.ok(scaffoldStep.description.includes('Zig'));
@@ -71,4 +72,5 @@ test('walkthrough mentions Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal
   assert.ok(scaffoldStep.description.includes('Nim'));
   assert.ok(scaffoldStep.description.includes('Crystal'));
   assert.ok(scaffoldStep.description.includes('R'));
+  assert.ok(scaffoldStep.description.includes('Perl'));
 });
