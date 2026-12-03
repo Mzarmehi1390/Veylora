@@ -1,0 +1,21 @@
+{
+  "Module": {
+    "prefix": "mod",
+    "body": [
+      "-module(${1:name}).",
+      "-export([${2:start}/0]).",
+      "",
+      "${2:start}() ->",
+      "    ${3:ok}."
+    ],
+    "description": "Erlang module skeleton"
+  },
+  "Function": {
+    "prefix": "fun",
+    "body": [
+      "${1:name}(${2:Args}) ->",
+      "    ${3:Body}."
+    ],
+    "description": "Erlang function"
+  }
+}
