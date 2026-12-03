@@ -48,7 +48,7 @@ export function activate(context: vscode.ExtensionContext): void {
     void checkAndHintInit();
   }
 
-  output.appendLine('Veylora Core 0.4.41 activated.');
+  output.appendLine('Veylora Core 0.4.42 activated.');
 }
 
 export function deactivate(): void {
@@ -131,7 +131,7 @@ function getDashboardHtml(nonce: string): string {
   </style>
 </head>
 <body>
-  <h1>Veylora <span class="badge">0.4.41</span></h1>
+  <h1>Veylora <span class="badge">0.4.42</span></h1>
   <div class="card">
     <p><strong>Workspace:</strong> ${escapeHtml(folder)}</p>
     <p><strong>AI:</strong> ${escapeHtml(ai.summary)}</p>
@@ -296,7 +296,8 @@ async function recommendExtensions(): Promise<void> {
     erlang: ['erlang-ls.erlang-ls'],
     groovy: ['ric-v.groovy'],
     powershell: ['ms-vscode.powershell'],
-    docker: ['ms-azuretools.vscode-docker']
+    docker: ['ms-azuretools.vscode-docker'],
+    terraform: ['hashicorp.terraform']
   };
 
   const ids = recommendations[kind] ?? [];
@@ -311,7 +312,7 @@ async function recommendExtensions(): Promise<void> {
 async function showDiagnostics(): Promise<void> {
   output.show();
   output.appendLine(`--- Diagnostics ${new Date().toISOString()} ---`);
-  output.appendLine(`Version: 0.4.41`);
+  output.appendLine(`Version: 0.4.42`);
   output.appendLine(`Folders: ${vscode.workspace.workspaceFolders?.length ?? 0}`);
   output.appendLine(`AI: ${readAiStatus().summary}`);
 }
