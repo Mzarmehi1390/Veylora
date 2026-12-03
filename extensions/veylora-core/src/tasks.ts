@@ -4,7 +4,7 @@ export type ProjectKind =
   | 'python' | 'node' | 'typescript' | 'rust' | 'go' | 'java' | 'cpp' | 'csharp'
   | 'php' | 'ruby' | 'kotlin' | 'swift' | 'dart' | 'zig' | 'elixir' | 'lua'
   | 'julia' | 'scala' | 'haskell' | 'nim' | 'crystal' | 'r' | 'perl' | 'clojure'
-  | 'ocaml' | 'fsharp' | 'erlang' | 'groovy' | 'shell' | 'web' | 'unknown';
+  | 'ocaml' | 'fsharp' | 'erlang' | 'groovy' | 'shell' | 'powershell' | 'web' | 'unknown';
 
 const MARKERS: Array<[ProjectKind, string[]]> = [
   ['python', ['requirements.txt', 'pyproject.toml', 'src/main.py']],
@@ -36,6 +36,7 @@ const MARKERS: Array<[ProjectKind, string[]]> = [
   ['erlang', ['rebar.config', 'src/main.erl']],
   ['groovy', ['build.gradle', 'src/main/groovy/App.groovy']],
   ['shell', ['main.sh']],
+  ['powershell', ['main.ps1']],
   ['web', ['index.html']]
 ];
 
@@ -89,6 +90,7 @@ export function suggestTasks(kind: ProjectKind): { tasks: Array<{ label: string;
     erlang: [{ label: 'Run', command: 'rebar3 shell' }],
     groovy: [{ label: 'Run', command: 'gradle run' }],
     shell: [{ label: 'Run', command: 'bash main.sh' }],
+    powershell: [{ label: 'Run', command: 'pwsh main.ps1' }],
     web: [{ label: 'Open', command: 'start index.html' }],
     unknown: []
   };
