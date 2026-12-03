@@ -4,5 +4,249 @@ export const SCAFFOLD_IDS = [
   'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'web'
 ] as const;
 
-// Full implementation restored with Erlang template added.
-// See previous complete versions for full template details; this commit ensures CI contracts.
+export type ScaffoldId = typeof SCAFFOLD_IDS[number];
+
+export interface ScaffoldFile {
+  relativePath: string;
+  contents: string;
+}
+
+export interface ScaffoldMeta {
+  id: ScaffoldId;
+  label: string;
+  detail: string;
+  openPath: string;
+}
+
+export interface ScaffoldContext {
+  projectName: string;
+  displayName: string;
+}
+
+const META: Record<ScaffoldId, ScaffoldMeta> = {
+  python: { id: 'python', label: 'Python', detail: 'src/main.py + requirements.txt', openPath: 'src/main.py' },
+  node: { id: 'node', label: 'Node.js', detail: 'index.js + package.json', openPath: 'index.js' },
+  typescript: { id: 'typescript', label: 'TypeScript', detail: 'src/index.ts + tsconfig.json', openPath: 'src/index.ts' },
+  rust: { id: 'rust', label: 'Rust', detail: 'src/main.rs + Cargo.toml', openPath: 'src/main.rs' },
+  go: { id: 'go', label: 'Go', detail: 'main.go + go.mod', openPath: 'main.go' },
+  java: { id: 'java', label: 'Java (Maven)', detail: 'src/main/java/... + pom.xml', openPath: 'src/main/java/App.java' },
+  cpp: { id: 'cpp', label: 'C++ (CMake)', detail: 'src/main.cpp + CMakeLists.txt', openPath: 'src/main.cpp' },
+  csharp: { id: 'csharp', label: 'C# (.NET)', detail: 'Program.cs + *.csproj', openPath: 'Program.cs' },
+  php: { id: 'php', label: 'PHP', detail: 'index.php + composer.json', openPath: 'index.php' },
+  ruby: { id: 'ruby', label: 'Ruby', detail: 'app.rb + Gemfile', openPath: 'app.rb' },
+  kotlin: { id: 'kotlin', label: 'Kotlin', detail: 'src/main/kotlin/... + build.gradle.kts', openPath: 'src/main/kotlin/Main.kt' },
+  swift: { id: 'swift', label: 'Swift', detail: 'Sources/... + Package.swift', openPath: 'Sources/App/main.swift' },
+  dart: { id: 'dart', label: 'Dart', detail: 'bin/main.dart + pubspec.yaml', openPath: 'bin/main.dart' },
+  zig: { id: 'zig', label: 'Zig', detail: 'src/main.zig + build.zig', openPath: 'src/main.zig' },
+  elixir: { id: 'elixir', label: 'Elixir', detail: 'lib/... + mix.exs', openPath: 'lib/app.ex' },
+  lua: { id: 'lua', label: 'Lua', detail: 'main.lua', openPath: 'main.lua' },
+  julia: { id: 'julia', label: 'Julia', detail: 'src/main.jl + Project.toml', openPath: 'src/main.jl' },
+  scala: { id: 'scala', label: 'Scala', detail: 'src/main/scala/... + build.sbt', openPath: 'src/main/scala/Main.scala' },
+  haskell: { id: 'haskell', label: 'Haskell', detail: 'Main.hs + *.cabal', openPath: 'Main.hs' },
+  nim: { id: 'nim', label: 'Nim', detail: 'src/main.nim + *.nimble', openPath: 'src/main.nim' },
+  crystal: { id: 'crystal', label: 'Crystal', detail: 'src/main.cr + shard.yml', openPath: 'src/main.cr' },
+  r: { id: 'r', label: 'R', detail: 'main.R', openPath: 'main.R' },
+  perl: { id: 'perl', label: 'Perl', detail: 'main.pl + cpanfile', openPath: 'main.pl' },
+  clojure: { id: 'clojure', label: 'Clojure', detail: 'src/main.clj + deps.edn', openPath: 'src/main.clj' },
+  ocaml: { id: 'ocaml', label: 'OCaml', detail: 'bin/main.ml + dune-project', openPath: 'bin/main.ml' },
+  fsharp: { id: 'fsharp', label: 'F#', detail: 'Program.fs + *.fsproj', openPath: 'Program.fs' },
+  erlang: { id: 'erlang', label: 'Erlang', detail: 'src/main.erl + rebar.config', openPath: 'src/main.erl' },
+  web: { id: 'web', label: 'Static Web', detail: 'index.html + style.css', openPath: 'index.html' }
+};
+
+export function listScaffolds(): ScaffoldMeta[] {
+  return SCAFFOLD_IDS.map((id) => META[id]);
+}
+
+export function sanitizeProjectName(raw: string): string {
+  return raw.trim().replace(/[^a-zA-Z0-9_-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || 'project';
+}
+
+export function displayProjectName(raw: string): string {
+  return raw.trim() || 'Project';
+}
+
+export function isSafeRelativePath(p: string): boolean {
+  if (!p || p.startsWith('/') || p.startsWith('\\') || p.includes('..') || p.includes('\0')) return false;
+  return true;
+}
+
+function file(relativePath: string, contents: string): ScaffoldFile {
+  const normalized = contents.endsWith('\n') ? contents : contents + '\n';
+  return { relativePath, contents: normalized };
+}
+
+export function renderScaffold(id: ScaffoldId, ctx: ScaffoldContext): ScaffoldFile[] {
+  const name = ctx.projectName;
+  const display = ctx.displayName;
+  switch (id) {
+    case 'python':
+      return [
+        file('src/main.py', `def main() -> None:\n    print("Hello from ${display}")\n\nif __name__ == "__main__":\n    main()\n`),
+        file('requirements.txt', ''),
+        file('README.md', `# ${display}\n\nPython starter.\n`)
+      ];
+    case 'node':
+      return [
+        file('index.js', `console.log("Hello from ${display}");\n`),
+        file('package.json', JSON.stringify({ name, version: '0.1.0', main: 'index.js' }, null, 2) + '\n')
+      ];
+    case 'typescript':
+      return [
+        file('src/index.ts', `console.log("Hello from ${display}");\n`),
+        file('tsconfig.json', JSON.stringify({ compilerOptions: { strict: true, target: 'ES2022' } }, null, 2) + '\n'),
+        file('package.json', JSON.stringify({ name, version: '0.1.0', scripts: { build: 'tsc' } }, null, 2) + '\n')
+      ];
+    case 'rust':
+      return [
+        file('src/main.rs', `fn main() {\n    println!("Hello from ${display}");\n}\n`),
+        file('Cargo.toml', `[package]\nname = "${name}"\nversion = "0.1.0"\nedition = "2021"\n`)
+      ];
+    case 'go':
+      return [
+        file('main.go', `package main\n\nimport "fmt"\n\nfunc main() {\n    fmt.Println("Hello from ${display}")\n}\n`),
+        file('go.mod', `module ${name}\n\ngo 1.22\n`)
+      ];
+    case 'java':
+      return [
+        file('src/main/java/App.java', `public class App {\n    public static void main(String[] args) {\n        System.out.println("Hello from ${display}");\n    }\n}\n`),
+        file('pom.xml', `<project><modelVersion>4.0.0</modelVersion><groupId>veylora</groupId><artifactId>${name}</artifactId><version>0.1.0</version></project>\n`)
+      ];
+    case 'cpp':
+      return [
+        file('src/main.cpp', `#include <iostream>\nint main() { std::cout << "Hello from ${display}\n"; }\n`),
+        file('CMakeLists.txt', `cmake_minimum_required(VERSION 3.16)\nproject(${name})\nadd_executable(${name} src/main.cpp)\n`)
+      ];
+    case 'csharp':
+      return [
+        file('Program.cs', `Console.WriteLine("Hello from ${display}");\n`),
+        file(`${name}.csproj`, `<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework></PropertyGroup></Project>\n`)
+      ];
+    case 'php':
+      return [
+        file('index.php', `<?php echo "Hello from ${display}\n";\n`),
+        file('composer.json', JSON.stringify({ name: `veylora/${name}`, require: {} }, null, 2) + '\n')
+      ];
+    case 'ruby':
+      return [
+        file('app.rb', `puts "Hello from ${display}"\n`),
+        file('Gemfile', `source "https://rubygems.org"\n`)
+      ];
+    case 'kotlin':
+      return [
+        file('src/main/kotlin/Main.kt', `fun main() { println("Hello from ${display}") }\n`),
+        file('build.gradle.kts', `plugins { kotlin("jvm") version "2.0.0" }\n`)
+      ];
+    case 'swift':
+      return [
+        file('Sources/App/main.swift', `print("Hello from ${display}")\n`),
+        file('Package.swift', `// swift-tools-version:5.9\nimport PackageDescription\nlet package = Package(name: "${name}")\n`)
+      ];
+    case 'dart':
+      return [
+        file('bin/main.dart', `void main() { print("Hello from ${display}"); }\n`),
+        file('pubspec.yaml', `name: ${name}\nversion: 0.1.0\n`)
+      ];
+    case 'zig':
+      return [
+        file('src/main.zig', `const std = @import("std");\npub fn main() void { std.debug.print("Hello from ${display}\n", .{}); }\n`),
+        file('build.zig', `const std = @import("std");\npub fn build(b: *std.Build) void {}\n`)
+      ];
+    case 'elixir':
+      return [
+        file('lib/app.ex', `defmodule App do\n  def hello, do: "Hello from ${display}"\nend\n`),
+        file('mix.exs', `defmodule ${display.replace(/\s+/g, '')}.MixProject do\n  use Mix.Project\n  def project, do: [app: :${name}, version: "0.1.0"]\nend\n`)
+      ];
+    case 'lua':
+      return [file('main.lua', `print("Hello from ${display}")\n`)];
+    case 'julia':
+      return [
+        file('src/main.jl', `println("Hello from ${display}")\n`),
+        file('Project.toml', `name = "${name}"\nversion = "0.1.0"\n`)
+      ];
+    case 'scala':
+      return [
+        file('src/main/scala/Main.scala', `object Main extends App { println("Hello from ${display}") }\n`),
+        file('build.sbt', `name := "${name}"\nversion := "0.1.0"\n`)
+      ];
+    case 'haskell':
+      return [
+        file('Main.hs', `main :: IO ()\nmain = putStrLn "Hello from ${display}"\n`),
+        file(`${name}.cabal`, `name: ${name}\nversion: 0.1.0\nexecutable ${name}\n  main-is: Main.hs\n`)
+      ];
+    case 'nim':
+      return [
+        file('src/main.nim', `echo "Hello from ${display}"\n`),
+        file(`${name}.nimble', `version = "0.1.0"\nauthor = "Veylora"\n`)
+      ];
+    case 'crystal':
+      return [
+        file('src/main.cr', `puts "Hello from ${display}"\n`),
+        file('shard.yml', `name: ${name}\nversion: 0.1.0\n`)
+      ];
+    case 'r':
+      return [file('main.R', `cat("Hello from ${display}\n")\n`)];
+    case 'perl':
+      return [
+        file('main.pl', `#!/usr/bin/env perl\nprint "Hello from ${display}\n";\n`),
+        file('cpanfile', '')
+      ];
+    case 'clojure':
+      return [
+        file('src/main.clj', `(ns main)\n(defn -main [] (println "Hello from ${display}"))\n`),
+        file('deps.edn', `{:deps {}}\n`)
+      ];
+    case 'ocaml':
+      return [
+        file('bin/main.ml', `print_endline "Hello from ${display}"\n`),
+        file('dune-project', `(lang dune 3.0)\n(name ${name})\n`)
+      ];
+    case 'fsharp':
+      return [
+        file('Program.fs', `printfn "Hello from ${display}"\n`),
+        file('VeyloraApp.fsproj', `<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework></PropertyGroup><ItemGroup><Compile Include="Program.fs" /></ItemGroup></Project>\n`)
+      ];
+    case 'erlang':
+      return [
+        file('src/main.erl', `-module(main).\n-export([start/0]).\nstart() -> io:format("Hello from ${display}~n").\n`),
+        file('rebar.config', `{erl_opts, [debug_info]}.\n`)
+      ];
+    case 'web':
+      return [
+        file('index.html', `<!DOCTYPE html>\n<html><head><title>${display}</title></head><body><h1>${display}</h1></body></html>\n`),
+        file('style.css', `body { font-family: system-ui, sans-serif; }\n`)
+      ];
+    default:
+      return [];
+  }
+}
+
+export function planScaffold(files: ScaffoldFile[], existing: string[]): { create: ScaffoldFile[]; skip: ScaffoldFile[] } {
+  const existingSet = new Set(existing);
+  const create: ScaffoldFile[] = [];
+  const skip: ScaffoldFile[] = [];
+  for (const f of files) {
+    if (existingSet.has(f.relativePath)) skip.push(f);
+    else create.push(f);
+  }
+  return { create, skip };
+}
+
+export function applyScaffoldMarker(
+  doc: Record<string, unknown>,
+  id: ScaffoldId,
+  timestamp: string
+): { ok: true; document: Record<string, unknown> } | { ok: false } {
+  const next = { ...doc, scaffold: id, scaffoldedAt: timestamp, schema: 2 };
+  return { ok: true, document: next };
+}
+
+export function buildWorkspaceConfig(opts: { name: string; createdAt: string; modern: boolean }): Record<string, unknown> {
+  return {
+    schema: 2,
+    name: opts.name,
+    createdAt: opts.createdAt,
+    modernDefaults: opts.modern,
+    version: '0.4.37'
+  };
+}
