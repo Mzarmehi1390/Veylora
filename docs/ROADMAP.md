@@ -66,6 +66,7 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 - [x] Core 0.4.39: Shell (Bash) project scaffold + tasks detection for main.sh + shellscript snippets; dashboard badge synced to 0.4.39
 - [x] Core 0.4.40: PowerShell project scaffold + tasks detection for main.ps1 + powershell snippets + ms-vscode.powershell recommendation; dashboard HTML escaping re-fixed (proper &amp; &lt; &gt;); badge synced to 0.4.40
 - [x] Core 0.4.41: Docker project scaffold + tasks detection for Dockerfile/docker-compose.yml + dockerfile snippets + ms-azuretools.vscode-docker recommendation; dashboard badge synced to 0.4.41
+- [x] Core 0.4.42: Deno project scaffold + tasks detection for deno.json/main.ts + recommendation (denoland.vscode-deno); dashboard badge synced to 0.4.42
 - [ ] Open VSX publish for `veylora-core` when ready
 - [ ] Installers — signed or portable archives after workbench compile is reliable
 
@@ -78,4 +79,4 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 
 ## Notes
 
-Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: **0.4.41** (Docker scaffold complete). Compile job now targets Ubuntu 26.04 (resolute) package layout. Dashboard badge and diagnostics version are in sync. Typecheck and integration tests green after restoring the complete package.json, extension.ts, scaffolds.ts and tasks.ts entrypoints.
+Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: **0.4.42** (Deno scaffold complete). Compile job now targets Ubuntu 26.04 (resolute) package layout. Dashboard badge and diagnostics version are in sync. Typecheck and integration tests green after restoring the complete package.json, extension.ts, scaffolds.ts and tasks.ts entrypoints.
