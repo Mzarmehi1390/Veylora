@@ -177,7 +177,7 @@ export function renderScaffold(id: ScaffoldId, ctx: ScaffoldContext): ScaffoldFi
     case 'nim':
       return [
         file('src/main.nim', `echo "Hello from ${display}"\n`),
-        file(`${name}.nimble', `version = "0.1.0"\nauthor = "Veylora"\n`)
+        file(`${name}.nimble`, `version = "0.1.0"\nauthor = "Veylora"\n`)
       ];
     case 'crystal':
       return [
