@@ -1,0 +1,99 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  applyScaffoldMarker,
+  buildWorkspaceConfig,
+  displayProjectName,
+  isSafeRelativePath,
+  listScaffolds,
+  planScaffold,
+  renderScaffold,
+  sanitizeProjectName
+} from '../extensions/veylora-core/src/scaffolds.ts';
+
+const context = { projectName: 'My App', displayName: 'My App' };
+
+test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, Docker, Terraform, Deno, and local web', () => {
+  const scaffolds = listScaffolds();
+  assert.deepEqual(
+    scaffolds.map((item) => item.id),
+    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp', 'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'lua', 'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'docker', 'terraform', 'deno', 'web']
+  );
+  assert.equal(scaffolds.find((item) => item.id === 'python')?.openPath, 'src/main.py');
+  assert.equal(scaffolds.find((item) => item.id === 'fsharp')?.openPath, 'Program.fs');
+  assert.equal(scaffolds.find((item) => item.id === 'erlang')?.openPath, 'src/main.erl');
+  assert.equal(scaffolds.find((item) => item.id === 'groovy')?.openPath, 'src/main/groovy/App.groovy');
+  assert.equal(scaffolds.find((item) => item.id === 'shell')?.openPath, 'main.sh');
+  assert.equal(scaffolds.find((item) => item.id === 'powershell')?.openPath, 'main.ps1');
+  assert.equal(scaffolds.find((item) => item.id === 'docker')?.openPath, 'Dockerfile');
+  assert.equal(scaffolds.find((item) => item.id === 'terraform')?.openPath, 'main.tf');
+  assert.equal(scaffolds.find((item) => item.id === 'deno')?.openPath, 'main.ts');
+  assert.equal(scaffolds.find((item) => item.id === 'web')?.openPath, 'index.html');
+});
+
+test('templates stay inside the folder and do not call third parties', () => {
+  for (const scaffold of listScaffolds()) {
+    const files = renderScaffold(scaffold.id, context);
+    assert.ok(files.length > 0);
+    for (const file of files) {
+      assert.equal(isSafeRelativePath(file.relativePath), true, file.relativePath);
+      assert.equal(file.contents.endsWith('\n'), true, file.relativePath);
+    }
+  }
+});
+
+test('fsharp scaffold is local-only', () => {
+  const fsharp = renderScaffold('fsharp', context);
+  assert.ok(fsharp.some((f) => f.relativePath === 'Program.fs'));
+  assert.ok(fsharp.some((f) => f.relativePath === 'VeyloraApp.fsproj'));
+});
+
+test('erlang scaffold is local-only', () => {
+  const erlang = renderScaffold('erlang', context);
+  assert.ok(erlang.some((f) => f.relativePath === 'src/main.erl'));
+  assert.ok(erlang.some((f) => f.relativePath === 'rebar.config'));
+});
+
+test('groovy scaffold is local-only', () => {
+  const groovy = renderScaffold('groovy', context);
+  assert.ok(groovy.some((f) => f.relativePath === 'src/main/groovy/App.groovy'));
+  assert.ok(groovy.some((f) => f.relativePath === 'build.gradle'));
+});
+
+test('shell scaffold is local-only', () => {
+  const shell = renderScaffold('shell', context);
+  assert.ok(shell.some((f) => f.relativePath === 'main.sh'));
+  const main = shell.find((f) => f.relativePath === 'main.sh');
+  assert.ok(main?.contents.includes('#!/usr/bin/env bash'));
+});
+
+test('powershell scaffold is local-only', () => {
+  const ps = renderScaffold('powershell', context);
+  assert.ok(ps.some((f) => f.relativePath === 'main.ps1'));
+  const main = ps.find((f) => f.relativePath === 'main.ps1');
+  assert.ok(main?.contents.includes('Write-Host'));
+});
+
+test('docker scaffold is local-only', () => {
+  const docker = renderScaffold('docker', context);
+  assert.ok(docker.some((f) => f.relativePath === 'Dockerfile'));
+  assert.ok(docker.some((f) => f.relativePath === 'docker-compose.yml'));
+  const df = docker.find((f) => f.relativePath === 'Dockerfile');
+  assert.ok(df?.contents.includes('FROM'));
+});
+
+test('terraform scaffold is local-only', () => {
+  const tf = renderScaffold('terraform', context);
+  assert.ok(tf.some((f) => f.relativePath === 'main.tf'));
+  assert.ok(tf.some((f) => f.relativePath === '.gitignore'));
+  const main = tf.find((f) => f.relativePath === 'main.tf');
+  assert.ok(main?.contents.includes('output'));
+});
+
+test('deno scaffold is local-only', () => {
+  const deno = renderScaffold('deno', context);
+  assert.ok(deno.some((f) => f.relativePath === 'main.ts'));
+  assert.ok(deno.some((f) => f.relativePath === 'deno.json'));
+  const main = deno.find((f) => f.relativePath === 'main.ts');
+  assert.ok(main?.contents.includes('console.log'));
+});

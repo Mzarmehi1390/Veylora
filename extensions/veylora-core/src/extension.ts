@@ -1,196 +1,338 @@
 import * as vscode from 'vscode';
+import { readAiStatus } from './ai';
+import { applyModernProfile, applyModernProfileToAll } from './profile';
+import {
+  applyScaffoldMarker,
+  buildWorkspaceConfig,
+  displayProjectName,
+  listScaffolds,
+  planScaffold,
+  renderScaffold,
+  sanitizeProjectName,
+  type ScaffoldId
+} from './scaffolds';
+import { configureTasks, detectProjectKind, suggestTasks } from './tasks';
+import { primaryFolderLabel, selectWorkspaceFolder } from './workspace';
 
-type DashboardCommand = 'createWorkspaceConfig' | 'showDiagnostics' | 'openSettings';
+const OUTPUT_CHANNEL = 'Veylora';
+let output: vscode.OutputChannel;
+let dashboardPanel: vscode.WebviewPanel | undefined;
 
 export function activate(context: vscode.ExtensionContext): void {
-  const output = vscode.window.createOutputChannel('Veylora');
-  const commands = [
-    vscode.commands.registerCommand('veylora.openDashboard', async () => {
-      const panel = vscode.window.createWebviewPanel(
-        'veylora.dashboard',
-        'Veylora Dashboard',
-        vscode.ViewColumn.One,
-        { enableScripts: true, localResourceRoots: [context.extensionUri] }
-      );
-      panel.webview.html = renderDashboard(panel.webview, context.extensionUri);
-      panel.webview.onDidReceiveMessage(
-        (message: unknown) => handleDashboardMessage(message, output)
-      );
-    }),
-    vscode.commands.registerCommand('veylora.createWorkspaceConfig', () => initializeWorkspace(output)),
-    vscode.commands.registerCommand('veylora.showDiagnostics', () => writeDiagnostics(output)),
-    vscode.commands.registerCommand('veylora.openSettings', () =>
-      vscode.commands.executeCommand('workbench.action.openSettings', 'veylora')
-    )
-  ];
+  output = vscode.window.createOutputChannel(OUTPUT_CHANNEL);
+  context.subscriptions.push(output);
 
-  const view = vscode.window.registerWebviewViewProvider(
-    'veylora.workspace',
-    new WorkspaceViewProvider(context.extensionUri, output),
-    { webviewOptions: { retainContextWhenHidden: true } }
+  context.subscriptions.push(
+    vscode.commands.registerCommand('veylora.openDashboard', () => openDashboard(context)),
+    vscode.commands.registerCommand('veylora.createWorkspaceConfig', () => createWorkspaceConfig()),
+    vscode.commands.registerCommand('veylora.showDiagnostics', () => showDiagnostics()),
+    vscode.commands.registerCommand('veylora.openSettings', () => vscode.commands.executeCommand('workbench.action.openSettings', 'veylora')),
+    vscode.commands.registerCommand('veylora.welcome', () => vscode.commands.executeCommand('workbench.action.openWalkthrough', 'veylora.veylora-core#veylora.gettingStarted')),
+    vscode.commands.registerCommand('veylora.workspaceHealth', () => workspaceHealth()),
+    vscode.commands.registerCommand('veylora.newProject', () => newProject()),
+    vscode.commands.registerCommand('veylora.applyModernProfile', () => applyModernProfile(output)),
+    vscode.commands.registerCommand('veylora.applyProfileToAll', () => applyModernProfileToAll(output)),
+    vscode.commands.registerCommand('veylora.configureAI', () => vscode.commands.executeCommand('workbench.action.openSettings', 'veylora.ai')),
+    vscode.commands.registerCommand('veylora.configureTasks', () => configureTasks(output)),
+    vscode.commands.registerCommand('veylora.recommendExtensions', () => recommendExtensions())
   );
-  const statusBar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
-  statusBar.text = '$(code) Veylora';
-  statusBar.tooltip = 'Open Veylora Dashboard';
-  statusBar.command = 'veylora.openDashboard';
-  if (vscode.workspace.getConfiguration('veylora.workspace').get<boolean>('showStatusBarItem', true)) {
-    statusBar.show();
+
+  const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
+  status.command = 'veylora.openDashboard';
+  status.text = '$(sparkle) Veylora';
+  status.tooltip = 'Open Veylora Dashboard';
+  status.show();
+  context.subscriptions.push(status);
+
+  if (vscode.workspace.getConfiguration('veylora.workspace').get('autoInitHint', true)) {
+    void checkAndHintInit();
   }
-  context.subscriptions.push(output, ...commands, view, statusBar);
-  output.appendLine('Veylora Core activated.');
+
+  output.appendLine('Veylora Core 0.4.43 activated.');
 }
 
 export function deactivate(): void {
-  // Extension resources are disposed through ExtensionContext.subscriptions.
+  dashboardPanel?.dispose();
 }
 
-class WorkspaceViewProvider implements vscode.WebviewViewProvider {
-  constructor(
-    private readonly extensionUri: vscode.Uri,
-    private readonly output: vscode.OutputChannel
-  ) {}
-
-  resolveWebviewView(view: vscode.WebviewView): void {
-    view.webview.options = { enableScripts: true, localResourceRoots: [this.extensionUri] };
-    view.webview.html = renderDashboard(view.webview, this.extensionUri);
-    view.webview.onDidReceiveMessage(
-      (message: unknown) => handleDashboardMessage(message, this.output)
-    );
-  }
-}
-
-async function handleDashboardMessage(message: unknown, output: vscode.OutputChannel): Promise<void> {
-  if (!isDashboardMessage(message)) return;
-  switch (message.command) {
-    case 'createWorkspaceConfig': await initializeWorkspace(output); break;
-    case 'showDiagnostics': writeDiagnostics(output); break;
-    case 'openSettings':
-      await vscode.commands.executeCommand('workbench.action.openSettings', 'veylora');
-      break;
-  }
-}
-
-function isDashboardMessage(value: unknown): value is { command: DashboardCommand } {
-  if (typeof value !== 'object' || value === null || !('command' in value)) return false;
-  const command = (value as { command?: unknown }).command;
-  return command === 'createWorkspaceConfig' || command === 'showDiagnostics' || command === 'openSettings';
-}
-
-async function initializeWorkspace(output: vscode.OutputChannel): Promise<void> {
-  const folder = vscode.workspace.workspaceFolders?.[0];
-  if (!folder) {
-    void vscode.window.showWarningMessage('Open a project folder before initializing a Veylora workspace.');
+function openDashboard(context: vscode.ExtensionContext): void {
+  if (dashboardPanel) {
+    dashboardPanel.reveal(vscode.ViewColumn.One);
     return;
   }
 
-  const directory = vscode.Uri.joinPath(folder.uri, '.veylora');
-  const configUri = vscode.Uri.joinPath(directory, 'workspace.json');
-  try {
-    await vscode.workspace.fs.stat(configUri);
-    const choice = await vscode.window.showWarningMessage(
-      'A Veylora workspace configuration already exists. Replace it?',
-      { modal: true },
-      'Replace'
-    );
-    if (choice !== 'Replace') return;
-  } catch {
-    // A missing file is the expected first-run path.
-  }
+  dashboardPanel = vscode.window.createWebviewPanel(
+    'veyloraDashboard',
+    'Veylora Dashboard',
+    vscode.ViewColumn.One,
+    { enableScripts: true, retainContextWhenHidden: true }
+  );
 
-  const config = {
-    schemaVersion: 1,
-    name: folder.name,
-    createdAt: new Date().toISOString(),
-    editor: { formatOnSave: true, tabSize: 2 },
-    tasks: []
-  };
-  try {
-    await vscode.workspace.fs.createDirectory(directory);
-    await vscode.workspace.fs.writeFile(
-      configUri,
-      new TextEncoder().encode(JSON.stringify(config, null, 2) + '\n')
-    );
-    output.appendLine('Initialized workspace: ' + folder.uri.fsPath);
-    void vscode.window.showInformationMessage('Veylora workspace initialized.');
-    const document = await vscode.workspace.openTextDocument(configUri);
-    await vscode.window.showTextDocument(document, vscode.ViewColumn.One);
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error);
-    output.appendLine('Workspace initialization failed: ' + detail);
-    void vscode.window.showErrorMessage('Could not initialize the Veylora workspace: ' + detail);
-  }
+  const nonce = getNonce();
+  dashboardPanel.webview.html = getDashboardHtml(nonce);
+  dashboardPanel.webview.onDidReceiveMessage(
+    async (msg) => {
+      switch (msg.command) {
+        case 'newProject':
+          await newProject();
+          break;
+        case 'applyProfile':
+          await applyModernProfile(output);
+          break;
+        case 'init':
+          await createWorkspaceConfig();
+          break;
+        case 'health':
+          await workspaceHealth();
+          break;
+        case 'tasks':
+          await configureTasks(output);
+          break;
+      }
+    },
+    undefined,
+    context.subscriptions
+  );
+
+  dashboardPanel.onDidDispose(() => {
+    dashboardPanel = undefined;
+  }, null, context.subscriptions);
 }
 
-function writeDiagnostics(output: vscode.OutputChannel): void {
-  const folder = vscode.workspace.workspaceFolders?.[0];
-  const version = vscode.extensions.getExtension('veylora.veylora-core')?.packageJSON.version ?? 'development';
-  output.clear();
-  output.appendLine('Veylora IDE — Runtime Diagnostics');
-  output.appendLine('--------------------------------');
-  output.appendLine('Veylora Core: ' + version);
-  output.appendLine('Code - OSS API: ' + vscode.version);
-  output.appendLine('Platform: ' + process.platform + ' (' + process.arch + ')');
-  output.appendLine('Node runtime: ' + process.versions.node);
-  output.appendLine('Workspace: ' + (folder?.uri.fsPath ?? 'No folder opened'));
-  output.appendLine('Workspace folders: ' + (vscode.workspace.workspaceFolders?.length ?? 0));
-  output.show(true);
+function getNonce(): string {
+  return Array.from({ length: 32 }, () => Math.random().toString(36)[2]).join('');
 }
 
-function renderDashboard(webview: vscode.Webview, extensionUri: vscode.Uri): string {
-  const nonce = createNonce();
-  const icon = webview.asWebviewUri(vscode.Uri.joinPath(extensionUri, 'resources', 'veylora.svg'));
-  const folder = vscode.workspace.workspaceFolders?.[0];
-  const name = escapeHtml(folder?.name ?? 'No folder opened');
-  const path = escapeHtml(folder?.uri.fsPath ?? 'Open a folder to get started');
+function getDashboardHtml(nonce: string): string {
+  const ai = readAiStatus();
+  const folder = primaryFolderLabel();
+  const csp = [
+    "default-src 'none'",
+    `style-src 'nonce-${nonce}'`,
+    `script-src 'nonce-${nonce}'`,
+    "img-src data:",
+    "base-uri 'none'",
+    "form-action 'none'"
+  ].join('; ');
 
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${webview.cspSource}; style-src ${webview.cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}';">
+  <meta http-equiv="Content-Security-Policy" content="${csp}">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Veylora</title>
-  <style>
-    :root { color-scheme: dark; }
-    body { margin: 0; padding: 22px 16px; color: var(--vscode-foreground); font-family: var(--vscode-font-family); }
-    .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; }
-    .brand img { width: 34px; height: 34px; }
-    h1 { margin: 0; font-size: 18px; font-weight: 650; }
-    .muted { color: var(--vscode-descriptionForeground); font-size: 12px; }
-    .card { padding: 14px; margin: 12px 0; border: 1px solid var(--vscode-panel-border); border-radius: 8px; background: var(--vscode-sideBar-background); }
-    .card h2 { margin: 0 0 8px; font-size: 13px; }
-    .path { overflow-wrap: anywhere; font-size: 11px; color: var(--vscode-descriptionForeground); }
-    button { width: 100%; margin-top: 9px; padding: 8px 10px; border: 0; border-radius: 5px; color: var(--vscode-button-foreground); background: var(--vscode-button-background); cursor: pointer; text-align: left; }
-    button:hover { background: var(--vscode-button-hoverBackground); }
-    .footer { margin-top: 22px; font-size: 11px; color: var(--vscode-descriptionForeground); }
+  <title>Veylora Dashboard</title>
+  <style nonce="${nonce}">
+    body { font-family: system-ui, sans-serif; padding: 1.5rem; background: var(--vscode-editor-background); color: var(--vscode-editor-foreground); }
+    h1 { margin-top: 0; }
+    .card { border: 1px solid var(--vscode-widget-border); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+    button { margin: 0.25rem; padding: 0.5rem 1rem; }
+    .badge { display: inline-block; background: var(--vscode-badge-background); color: var(--vscode-badge-foreground); padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.8rem; }
   </style>
 </head>
 <body>
-  <header class="brand"><img src="${icon}" alt="Veylora"><div><h1>Veylora IDE</h1><div class="muted">Code Beyond Limits.</div></div></header>
-  <section class="card"><h2>Current workspace</h2><strong>${name}</strong><p class="path">${path}</p><button data-command="createWorkspaceConfig">Initialize Veylora Workspace</button></section>
-  <section class="card"><h2>Developer tools</h2><button data-command="showDiagnostics">Show Runtime Diagnostics</button><button data-command="openSettings">Veylora Settings</button></section>
-  <p class="footer">Powered by the open-source Code - OSS workbench.</p>
+  <h1>Veylora <span class="badge">0.4.43</span></h1>
+  <div class="card">
+    <p><strong>Workspace:</strong> ${escapeHtml(folder)}</p>
+    <p><strong>AI:</strong> ${escapeHtml(ai.summary)}</p>
+  </div>
+  <div class="card">
+    <button id="newProject">New Project</button>
+    <button id="applyProfile">Apply Modern Profile</button>
+    <button id="init">Initialize Workspace</button>
+    <button id="health">Health Check</button>
+    <button id="tasks">Configure Tasks</button>
+  </div>
   <script nonce="${nonce}">
     const vscode = acquireVsCodeApi();
-    document.querySelectorAll('[data-command]').forEach((button) => {
-      button.addEventListener('click', () => vscode.postMessage({ command: button.dataset.command }));
-    });
+    document.getElementById('newProject').onclick = () => vscode.postMessage({ command: 'newProject' });
+    document.getElementById('applyProfile').onclick = () => vscode.postMessage({ command: 'applyProfile' });
+    document.getElementById('init').onclick = () => vscode.postMessage({ command: 'init' });
+    document.getElementById('health').onclick = () => vscode.postMessage({ command: 'health' });
+    document.getElementById('tasks').onclick = () => vscode.postMessage({ command: 'tasks' });
   </script>
 </body>
 </html>`;
 }
 
-function createNonce(): string {
-  const values = new Uint8Array(24);
-  crypto.getRandomValues(values);
-  return Array.from(values, (value) => value.toString(16).padStart(2, '0')).join('');
+function escapeHtml(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (character) => {
-    const entities: Record<string, string> = {
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    };
-    return entities[character] ?? character;
+async function createWorkspaceConfig(): Promise<void> {
+  const folder = await selectWorkspaceFolder('Initialize workspace for which folder?');
+  if (!folder) {
+    void vscode.window.showWarningMessage('Open a folder first.');
+    return;
+  }
+
+  const uri = vscode.Uri.joinPath(folder.uri, '.veylora', 'workspace.json');
+  const modern = vscode.workspace.getConfiguration('veylora.modernDefaults').get('enabled', true);
+  const config = buildWorkspaceConfig({
+    name: folder.name,
+    createdAt: new Date().toISOString(),
+    modern
   });
+
+  try {
+    await vscode.workspace.fs.createDirectory(vscode.Uri.joinPath(folder.uri, '.veylora'));
+  } catch { /* exists */ }
+
+  await vscode.workspace.fs.writeFile(uri, new TextEncoder().encode(JSON.stringify(config, null, 2) + '\n'));
+  output.appendLine(`Wrote .veylora/workspace.json for ${folder.name}.`);
+  void vscode.window.showInformationMessage('Veylora workspace initialized.');
+}
+
+async function newProject(): Promise<void> {
+  const folder = await selectWorkspaceFolder('Create project in which folder?');
+  if (!folder) {
+    void vscode.window.showWarningMessage('Open a folder first.');
+    return;
+  }
+
+  const scaffolds = listScaffolds();
+  const picked = await vscode.window.showQuickPick(
+    scaffolds.map((s) => ({ label: s.label, description: s.detail, id: s.id })),
+    { placeHolder: 'Choose a project template' }
+  );
+  if (!picked) return;
+
+  const rawName = await vscode.window.showInputBox({
+    prompt: 'Project name',
+    value: folder.name,
+    validateInput: (v) => (v.trim() ? null : 'Name required')
+  });
+  if (!rawName) return;
+
+  const projectName = sanitizeProjectName(rawName);
+  const displayName = displayProjectName(rawName);
+  const files = renderScaffold(picked.id as ScaffoldId, { projectName, displayName });
+
+  const existing: string[] = [];
+  for (const f of files) {
+    try {
+      await vscode.workspace.fs.stat(vscode.Uri.joinPath(folder.uri, f.relativePath));
+      existing.push(f.relativePath);
+    } catch { /* missing */ }
+  }
+
+  const plan = planScaffold(files, existing);
+  for (const file of plan.create) {
+    const uri = vscode.Uri.joinPath(folder.uri, file.relativePath);
+    const dir = vscode.Uri.joinPath(uri, '..');
+    try {
+      await vscode.workspace.fs.createDirectory(dir);
+    } catch { /* exists */ }
+    await vscode.workspace.fs.writeFile(uri, new TextEncoder().encode(file.contents));
+  }
+
+  const wsUri = vscode.Uri.joinPath(folder.uri, '.veylora', 'workspace.json');
+  let doc: Record<string, unknown> = {};
+  try {
+    const data = await vscode.workspace.fs.readFile(wsUri);
+    doc = JSON.parse(new TextDecoder().decode(data));
+  } catch { /* new */ }
+  const stamped = applyScaffoldMarker(doc, picked.id as ScaffoldId, new Date().toISOString());
+  if (stamped.ok) {
+    try {
+      await vscode.workspace.fs.createDirectory(vscode.Uri.joinPath(folder.uri, '.veylora'));
+    } catch { /* */ }
+    await vscode.workspace.fs.writeFile(wsUri, new TextEncoder().encode(JSON.stringify(stamped.document, null, 2) + '\n'));
+  }
+
+  output.appendLine(`Scaffolded ${picked.id} (${plan.create.length} created, ${plan.skip.length} skipped).`);
+  void vscode.window.showInformationMessage(`Created ${picked.label} project (${plan.create.length} files).`);
+}
+
+async function workspaceHealth(): Promise<void> {
+  const folder = await selectWorkspaceFolder('Health check for which folder?');
+  if (!folder) {
+    void vscode.window.showWarningMessage('Open a folder first.');
+    return;
+  }
+
+  const kind = await detectProjectKind(folder);
+  const suggestion = suggestTasks(kind);
+  const wsUri = vscode.Uri.joinPath(folder.uri, '.veylora', 'workspace.json');
+  let hasConfig = false;
+  try {
+    await vscode.workspace.fs.stat(wsUri);
+    hasConfig = true;
+  } catch { /* */ }
+
+  const lines = [
+    `Folder: ${folder.name}`,
+    `Project kind: ${kind}`,
+    `Workspace config: ${hasConfig ? 'present' : 'missing'}`,
+    `Suggested tasks: ${suggestion.tasks.length}`
+  ];
+  output.appendLine(lines.join('\n'));
+  void vscode.window.showInformationMessage(lines.join(' · '));
+}
+
+async function recommendExtensions(): Promise<void> {
+  const folder = await selectWorkspaceFolder('Recommend extensions for which folder?');
+  if (!folder) {
+    void vscode.window.showWarningMessage('Open a folder first.');
+    return;
+  }
+
+  const kind = await detectProjectKind(folder);
+  const recommendations: Record<string, string[]> = {
+    python: ['ms-python.python'],
+    typescript: ['ms-vscode.vscode-typescript-next'],
+    rust: ['rust-lang.rust-analyzer'],
+    go: ['golang.go'],
+    java: ['vscjava.vscode-java-pack'],
+    php: ['bmewburn.vscode-intelephense-client'],
+    ruby: ['rebornix.Ruby'],
+    kotlin: ['fwcd.kotlin'],
+    swift: ['sswg.swift-lang'],
+    dart: ['Dart-Code.dart-code'],
+    elixir: ['JakeBecker.elixir-ls'],
+    clojure: ['betterthantomorrow.calva'],
+    ocaml: ['ocamllabs.ocaml-platform'],
+    fsharp: ['Ionide.Ionide-fsharp'],
+    erlang: ['erlang-ls.erlang-ls'],
+    groovy: ['ric-v.groovy'],
+    powershell: ['ms-vscode.powershell'],
+    docker: ['ms-azuretools.vscode-docker'],
+    terraform: ['hashicorp.terraform'],
+    deno: ['denoland.vscode-deno']
+  };
+
+  const ids = recommendations[kind] ?? [];
+  if (ids.length === 0) {
+    void vscode.window.showInformationMessage('No specific extension recommendations for this project kind.');
+    return;
+  }
+
+  void vscode.window.showInformationMessage(`Recommended for ${kind}: ${ids.join(', ')} (search Open VSX).`);
+}
+
+async function showDiagnostics(): Promise<void> {
+  output.show();
+  output.appendLine(`--- Diagnostics ${new Date().toISOString()} ---`);
+  output.appendLine(`Version: 0.4.43`);
+  output.appendLine(`Folders: ${vscode.workspace.workspaceFolders?.length ?? 0}`);
+  output.appendLine(`AI: ${readAiStatus().summary}`);
+}
+
+async function checkAndHintInit(): Promise<void> {
+  const folders = vscode.workspace.workspaceFolders;
+  if (!folders || folders.length === 0) return;
+  for (const folder of folders) {
+    const uri = vscode.Uri.joinPath(folder.uri, '.veylora', 'workspace.json');
+    try {
+      await vscode.workspace.fs.stat(uri);
+    } catch {
+      void vscode.window.showInformationMessage(
+        'Initialize a Veylora workspace for this folder?',
+        'Initialize'
+      ).then((choice) => {
+        if (choice === 'Initialize') void createWorkspaceConfig();
+      });
+      break;
+    }
+  }
 }
