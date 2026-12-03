@@ -13,17 +13,18 @@ import {
 
 const context = { projectName: 'My App', displayName: 'My App' };
 
-test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, and local web', () => {
+test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, and local web', () => {
   const scaffolds = listScaffolds();
   assert.deepEqual(
     scaffolds.map((item) => item.id),
-    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp', 'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'lua', 'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'web']
+    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp', 'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'lua', 'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'web']
   );
   assert.equal(scaffolds.find((item) => item.id === 'python')?.openPath, 'src/main.py');
   assert.equal(scaffolds.find((item) => item.id === 'fsharp')?.openPath, 'Program.fs');
   assert.equal(scaffolds.find((item) => item.id === 'erlang')?.openPath, 'src/main.erl');
   assert.equal(scaffolds.find((item) => item.id === 'groovy')?.openPath, 'src/main/groovy/App.groovy');
   assert.equal(scaffolds.find((item) => item.id === 'shell')?.openPath, 'main.sh');
+  assert.equal(scaffolds.find((item) => item.id === 'powershell')?.openPath, 'main.ps1');
   assert.equal(scaffolds.find((item) => item.id === 'web')?.openPath, 'index.html');
 });
 
@@ -61,4 +62,11 @@ test('shell scaffold is local-only', () => {
   assert.ok(shell.some((f) => f.relativePath === 'main.sh'));
   const main = shell.find((f) => f.relativePath === 'main.sh');
   assert.ok(main?.contents.includes('#!/usr/bin/env bash'));
+});
+
+test('powershell scaffold is local-only', () => {
+  const ps = renderScaffold('powershell', context);
+  assert.ok(ps.some((f) => f.relativePath === 'main.ps1'));
+  const main = ps.find((f) => f.relativePath === 'main.ps1');
+  assert.ok(main?.contents.includes('Write-Host'));
 });
