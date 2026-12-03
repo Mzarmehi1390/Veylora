@@ -1,0 +1,12 @@
+{
+  "Write-Host message": {
+    "prefix": "wh",
+    "body": ["Write-Host \"${1:Hello}\""],
+    "description": "Print a message"
+  },
+  "Function": {
+    "prefix": "fn",
+    "body": ["function ${1:Name} {", "  ${2:Write-Host \"hello\"}", "}"],
+    "description": "Define a PowerShell function"
+  }
+}
