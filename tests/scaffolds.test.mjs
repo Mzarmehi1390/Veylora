@@ -13,11 +13,11 @@ import {
 
 const context = { projectName: 'My App', displayName: 'My App' };
 
-test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, and local web', () => {
+test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, Docker, and local web', () => {
   const scaffolds = listScaffolds();
   assert.deepEqual(
     scaffolds.map((item) => item.id),
-    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp', 'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'lua', 'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'web']
+    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp', 'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'lua', 'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'docker', 'web']
   );
   assert.equal(scaffolds.find((item) => item.id === 'python')?.openPath, 'src/main.py');
   assert.equal(scaffolds.find((item) => item.id === 'fsharp')?.openPath, 'Program.fs');
@@ -25,6 +25,7 @@ test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, P
   assert.equal(scaffolds.find((item) => item.id === 'groovy')?.openPath, 'src/main/groovy/App.groovy');
   assert.equal(scaffolds.find((item) => item.id === 'shell')?.openPath, 'main.sh');
   assert.equal(scaffolds.find((item) => item.id === 'powershell')?.openPath, 'main.ps1');
+  assert.equal(scaffolds.find((item) => item.id === 'docker')?.openPath, 'Dockerfile');
   assert.equal(scaffolds.find((item) => item.id === 'web')?.openPath, 'index.html');
 });
 
@@ -69,4 +70,12 @@ test('powershell scaffold is local-only', () => {
   assert.ok(ps.some((f) => f.relativePath === 'main.ps1'));
   const main = ps.find((f) => f.relativePath === 'main.ps1');
   assert.ok(main?.contents.includes('Write-Host'));
+});
+
+test('docker scaffold is local-only', () => {
+  const docker = renderScaffold('docker', context);
+  assert.ok(docker.some((f) => f.relativePath === 'Dockerfile'));
+  assert.ok(docker.some((f) => f.relativePath === 'docker-compose.yml'));
+  const df = docker.find((f) => f.relativePath === 'Dockerfile');
+  assert.ok(df?.contents.includes('FROM'));
 });
