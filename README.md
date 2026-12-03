@@ -37,12 +37,12 @@ The upstream workbench provides the mature foundation for editing, tabs, command
 
 - Veylora product identity and build-time branding overlay
 - Vendor-neutral Open VSX extension gallery configuration
-- First-party Veylora activity-bar workspace view and dashboard (Core 0.4.20: refined modern styling + recommended extensions helper)
+- First-party Veylora activity-bar workspace view and dashboard (Core 0.4.38: Groovy scaffold + fixed HTML escaping)
 - Workspace initialization via `.veylora/workspace.json` (schema v2, modern defaults)
-- Project templates for Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, and static web (existing files are never overwritten)
+- Project templates for Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, and static web (existing files are never overwritten)
 - Workspace health check and richer runtime diagnostics
 - Keybindings (`Ctrl/Cmd+Shift+V` dashboard, plus health/tasks/profile/recommend shortcuts)
-- Veylora Dark and Light themes, multi-language snippets (Python, TypeScript, JavaScript, Rust, Go, Java, C++, C#, PHP, HTML, Kotlin, Swift)
+- Veylora Dark and Light themes, multi-language snippets (Python, TypeScript, JavaScript, Rust, Go, Java, C++, C#, PHP, HTML, Kotlin, Swift, Dart, Ruby, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy)
 - Optional AI assistant integration points (provider-agnostic: Ollama, OpenAI-compatible, or custom endpoint; disabled by default)
 - Pinned upstream source for reproducible builds
 - Automated tests, TypeScript strict checks, VSIX packaging via GitHub Actions
