@@ -1,7 +1,7 @@
 export const SCAFFOLD_IDS = [
   'python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp',
   'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'lua',
-  'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'web'
+  'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'docker', 'web'
 ] as const;
 
 export type ScaffoldId = typeof SCAFFOLD_IDS[number];
@@ -54,6 +54,7 @@ const META: Record<ScaffoldId, ScaffoldMeta> = {
   groovy: { id: 'groovy', label: 'Groovy', detail: 'src/main/groovy/App.groovy + build.gradle', openPath: 'src/main/groovy/App.groovy' },
   shell: { id: 'shell', label: 'Shell (Bash)', detail: 'main.sh', openPath: 'main.sh' },
   powershell: { id: 'powershell', label: 'PowerShell', detail: 'main.ps1', openPath: 'main.ps1' },
+  docker: { id: 'docker', label: 'Docker', detail: 'Dockerfile + docker-compose.yml', openPath: 'Dockerfile' },
   web: { id: 'web', label: 'Static Web', detail: 'index.html + style.css', openPath: 'index.html' }
 };
 
@@ -227,6 +228,11 @@ export function renderScaffold(id: ScaffoldId, ctx: ScaffoldContext): ScaffoldFi
       return [
         file('main.ps1', `Write-Host "Hello from ${display}"\n`)
       ];
+    case 'docker':
+      return [
+        file('Dockerfile', `FROM ubuntu:22.04\nWORKDIR /app\nCOPY . .\nCMD ["echo", "Hello from ${display}"]\n`),
+        file('docker-compose.yml', `services:\n  app:\n    build: .\n    command: echo "Hello from ${display}"\n`)
+      ];
     case 'web':
       return [
         file('index.html', `<!DOCTYPE html>\n<html><head><title>${display}</title></head><body><h1>${display}</h1></body></html>\n`),
@@ -263,6 +269,6 @@ export function buildWorkspaceConfig(opts: { name: string; createdAt: string; mo
     name: opts.name,
     createdAt: opts.createdAt,
     modernDefaults: opts.modern,
-    version: '0.4.40'
+    version: '0.4.41'
   };
 }
