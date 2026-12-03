@@ -1,0 +1,12 @@
+{
+  "Echo message": {
+    "prefix": "echo",
+    "body": ["echo \"${1:Hello}\""],
+    "description": "Print a message"
+  },
+  "Function": {
+    "prefix": "fn",
+    "body": ["${1:name}() {", "  ${2:echo \"hello\"}", "}"],
+    "description": "Define a bash function"
+  }
+}
