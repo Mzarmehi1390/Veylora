@@ -1,7 +1,7 @@
 export const SCAFFOLD_IDS = [
   'python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp',
   'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'lua',
-  'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'docker', 'terraform', 'web'
+  'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'docker', 'terraform', 'kubernetes', 'web'
 ] as const;
 
 export type ScaffoldId = typeof SCAFFOLD_IDS[number];
@@ -56,6 +56,7 @@ const META: Record<ScaffoldId, ScaffoldMeta> = {
   powershell: { id: 'powershell', label: 'PowerShell', detail: 'main.ps1', openPath: 'main.ps1' },
   docker: { id: 'docker', label: 'Docker', detail: 'Dockerfile + docker-compose.yml', openPath: 'Dockerfile' },
   terraform: { id: 'terraform', label: 'Terraform', detail: 'main.tf + .gitignore', openPath: 'main.tf' },
+  kubernetes: { id: 'kubernetes', label: 'Kubernetes', detail: 'deployment.yaml + service.yaml', openPath: 'deployment.yaml' },
   web: { id: 'web', label: 'Static Web', detail: 'index.html + style.css', openPath: 'index.html' }
 };
 
@@ -239,6 +240,11 @@ export function renderScaffold(id: ScaffoldId, ctx: ScaffoldContext): ScaffoldFi
         file('main.tf', `output "greeting" {\n  value = "Hello from ${display}"\n}\n`),
         file('.gitignore', `.terraform/\n*.tfstate\n*.tfstate.backup\n`)
       ];
+    case 'kubernetes':
+      return [
+        file('deployment.yaml', `apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: ${name}\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: ${name}\n  template:\n    metadata:\n      labels:\n        app: ${name}\n    spec:\n      containers:\n      - name: app\n        image: nginx:alpine\n        ports:\n        - containerPort: 80\n`),
+        file('service.yaml', `apiVersion: v1\nkind: Service\nmetadata:\n  name: ${name}\nspec:\n  selector:\n    app: ${name}\n  ports:\n  - port: 80\n    targetPort: 80\n`)
+      ];
     case 'web':
       return [
         file('index.html', `<!DOCTYPE html>\n<html><head><title>${display}</title></head><body><h1>${display}</h1></body></html>\n`),
@@ -275,6 +281,6 @@ export function buildWorkspaceConfig(opts: { name: string; createdAt: string; mo
     name: opts.name,
     createdAt: opts.createdAt,
     modernDefaults: opts.modern,
-    version: '0.4.42'
+    version: '0.4.43'
   };
 }
