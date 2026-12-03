@@ -1,0 +1,20 @@
+{
+  "Class": {
+    "prefix": "class",
+    "body": [
+      "class ${1:Name} {",
+      "    ${2}",
+      "}"
+    ],
+    "description": "Groovy class"
+  },
+  "Main": {
+    "prefix": "main",
+    "body": [
+      "static void main(String[] args) {",
+      "    ${1:println 'Hello'}",
+      "}"
+    ],
+    "description": "Groovy main method"
+  }
+}
