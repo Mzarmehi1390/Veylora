@@ -1,0 +1,9 @@
+{
+  "Hello Deno": {
+    "prefix": "hello",
+    "body": [
+      "console.log(\"Hello from ${1:Veylora}\");"
+    ],
+    "description": "Simple Deno greeting"
+  }
+}
