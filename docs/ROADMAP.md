@@ -64,6 +64,7 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 - [x] Core 0.4.37: Erlang project scaffold + tasks detection for src/main.erl/rebar.config + Erlang snippets + erlang-ls recommendation; dashboard badge synced to 0.4.37; full scaffolds.ts and tasks.ts restored
 - [x] Core 0.4.38: Groovy project scaffold + tasks detection for build.gradle/src/main/groovy/App.groovy + Groovy snippets + ric-v.groovy recommendation; dashboard HTML escaping fixed (proper & < >); badge synced to 0.4.38
 - [x] Core 0.4.39: Shell (Bash) project scaffold + tasks detection for main.sh + shellscript snippets; dashboard badge synced to 0.4.39
+- [x] Core 0.4.40: PowerShell project scaffold + tasks detection for main.ps1 + powershell snippets + ms-vscode.powershell recommendation; dashboard HTML escaping re-fixed (proper &amp; &lt; &gt;); badge synced to 0.4.40
 - [ ] Open VSX publish for `veylora-core` when ready
 - [ ] Installers — signed or portable archives after workbench compile is reliable
 
@@ -76,4 +77,4 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 
 ## Notes
 
-Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: **0.4.39** (Shell/Bash scaffold complete). Compile job now targets Ubuntu 26.04 (resolute) package layout. Dashboard badge and diagnostics version are in sync. Typecheck and integration tests green after restoring the complete package.json, extension.ts, scaffolds.ts and tasks.ts entrypoints.
+Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: **0.4.40** (PowerShell scaffold complete). Compile job now targets Ubuntu 26.04 (resolute) package layout. Dashboard badge and diagnostics version are in sync. Typecheck and integration tests green after restoring the complete package.json, extension.ts, scaffolds.ts and tasks.ts entrypoints.
