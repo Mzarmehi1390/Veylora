@@ -1,0 +1,11 @@
+{
+  "Hello Terraform": {
+    "prefix": "hello",
+    "body": [
+      "output \"greeting\" {",
+      "  value = \"Hello from ${1:Veylora}\"",
+      "}"
+    ],
+    "description": "Simple Terraform output"
+  }
+}
