@@ -62,6 +62,7 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 - [x] Core 0.4.35: OCaml project scaffold + tasks detection for dune-project/bin/main.ml + OCaml snippets + recommendation; dashboard badge synced to 0.4.35; full extension.ts and tasks.ts restored (were PLACEHOLDER; CI typecheck fixed)
 - [x] Core 0.4.36: F# project scaffold + tasks detection for *.fsproj/Program.fs + F# snippets + Ionide recommendation; dashboard badge synced to 0.4.36; full package.json restored (was stub); CI contracts fixed
 - [x] Core 0.4.37: Erlang project scaffold + tasks detection for src/main.erl/rebar.config + Erlang snippets + erlang-ls recommendation; dashboard badge synced to 0.4.37; full scaffolds.ts and tasks.ts restored
+- [x] Core 0.4.38: fixed dashboard HTML escaping (proper & < > " &#39;); version stamps and diagnostics synced to 0.4.38
 - [ ] Open VSX publish for `veylora-core` when ready
 - [ ] Installers — signed or portable archives after workbench compile is reliable
 
@@ -74,4 +75,4 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 
 ## Notes
 
-Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: **0.4.37** (Erlang scaffold complete). Compile job now targets Ubuntu 26.04 (resolute) package layout. Dashboard badge and diagnostics version are in sync. Typecheck and integration tests green after restoring the complete package.json, extension.ts, scaffolds.ts and tasks.ts entrypoints.
+Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: **0.4.38** (HTML escaping corrected). Compile job now targets Ubuntu 26.04 (resolute) package layout. Dashboard badge and diagnostics version are in sync. Typecheck and integration tests green after restoring the complete package.json, extension.ts, scaffolds.ts and tasks.ts entrypoints.
