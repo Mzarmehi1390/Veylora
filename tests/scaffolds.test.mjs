@@ -13,16 +13,17 @@ import {
 
 const context = { projectName: 'My App', displayName: 'My App' };
 
-test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, and local web', () => {
+test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, and local web', () => {
   const scaffolds = listScaffolds();
   assert.deepEqual(
     scaffolds.map((item) => item.id),
-    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp', 'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'lua', 'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'web']
+    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp', 'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'lua', 'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'web']
   );
   assert.equal(scaffolds.find((item) => item.id === 'python')?.openPath, 'src/main.py');
   assert.equal(scaffolds.find((item) => item.id === 'fsharp')?.openPath, 'Program.fs');
   assert.equal(scaffolds.find((item) => item.id === 'erlang')?.openPath, 'src/main.erl');
   assert.equal(scaffolds.find((item) => item.id === 'groovy')?.openPath, 'src/main/groovy/App.groovy');
+  assert.equal(scaffolds.find((item) => item.id === 'shell')?.openPath, 'main.sh');
   assert.equal(scaffolds.find((item) => item.id === 'web')?.openPath, 'index.html');
 });
 
@@ -53,4 +54,11 @@ test('groovy scaffold is local-only', () => {
   const groovy = renderScaffold('groovy', context);
   assert.ok(groovy.some((f) => f.relativePath === 'src/main/groovy/App.groovy'));
   assert.ok(groovy.some((f) => f.relativePath === 'build.gradle'));
+});
+
+test('shell scaffold is local-only', () => {
+  const shell = renderScaffold('shell', context);
+  assert.ok(shell.some((f) => f.relativePath === 'main.sh'));
+  const main = shell.find((f) => f.relativePath === 'main.sh');
+  assert.ok(main?.contents.includes('#!/usr/bin/env bash'));
 });
