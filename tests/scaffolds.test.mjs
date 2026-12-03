@@ -13,14 +13,15 @@ import {
 
 const context = { projectName: 'My App', displayName: 'My App' };
 
-test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, and local web', () => {
+test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, and local web', () => {
   const scaffolds = listScaffolds();
   assert.deepEqual(
     scaffolds.map((item) => item.id),
-    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp', 'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'lua', 'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'web']
+    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp', 'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'lua', 'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'web']
   );
   assert.equal(scaffolds.find((item) => item.id === 'python')?.openPath, 'src/main.py');
   assert.equal(scaffolds.find((item) => item.id === 'fsharp')?.openPath, 'Program.fs');
+  assert.equal(scaffolds.find((item) => item.id === 'erlang')?.openPath, 'src/main.erl');
   assert.equal(scaffolds.find((item) => item.id === 'web')?.openPath, 'index.html');
 });
 
@@ -39,4 +40,10 @@ test('fsharp scaffold is local-only', () => {
   const fsharp = renderScaffold('fsharp', context);
   assert.ok(fsharp.some((f) => f.relativePath === 'Program.fs'));
   assert.ok(fsharp.some((f) => f.relativePath === 'VeyloraApp.fsproj'));
+});
+
+test('erlang scaffold is local-only', () => {
+  const erlang = renderScaffold('erlang', context);
+  assert.ok(erlang.some((f) => f.relativePath === 'src/main.erl'));
+  assert.ok(erlang.some((f) => f.relativePath === 'rebar.config'));
 });
