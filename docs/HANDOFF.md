@@ -13,13 +13,13 @@ This document is the single entry point for another AI or developer taking over.
 | Ref | Meaning |
 | --- | --- |
 | `main` | Last merged foundation (Code-OSS adoption, Core ~0.2, basic CI) |
-| `develop/modern-foundation` | **Preferred work branch** — Core **0.4.40** (PowerShell scaffold complete; CI contracts green). |
+| `develop/modern-foundation` | **Preferred work branch** — Core **0.4.41** (Docker scaffold complete; CI contracts green). |
 
 ---
 
 ## 7. Suggested next work (priority order)
 
-1. **Confirm CI green for 0.4.40** (PowerShell scaffold + escapeHtml fix) and prepare owner merge of `develop/modern-foundation` → `main`.
+1. **Confirm CI green for 0.4.41** (Docker scaffold) and prepare owner merge of `develop/modern-foundation` → `main`.
 2. **Owner merges** a PR from `develop/modern-foundation` → `main` once CI + VSIX green (older open PRs #4–#6 are largely superseded).
 3. **Full Linux workbench compile** — monitor the `compile-workbench-linux` run (Ubuntu 26.04 deps fix).
 4. **Open VSX publish** for `veylora-core` when ready.
