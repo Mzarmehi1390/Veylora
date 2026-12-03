@@ -1,0 +1,27 @@
+{
+  "FROM instruction": {
+    "prefix": "from",
+    "body": ["FROM ${1:ubuntu:22.04}"],
+    "description": "Base image"
+  },
+  "WORKDIR": {
+    "prefix": "workdir",
+    "body": ["WORKDIR ${1:/app}"],
+    "description": "Set working directory"
+  },
+  "COPY": {
+    "prefix": "copy",
+    "body": ["COPY ${1:.} ${2:.}"],
+    "description": "Copy files"
+  },
+  "RUN": {
+    "prefix": "run",
+    "body": ["RUN ${1:apt-get update}"],
+    "description": "Run command"
+  },
+  "CMD": {
+    "prefix": "cmd",
+    "body": ["CMD [\"${1:echo}\", \"${2:hello}\"]"],
+    "description": "Default command"
+  }
+}
