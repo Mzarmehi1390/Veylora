@@ -61,7 +61,7 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 - [x] Core 0.4.34: Clojure project scaffold + tasks detection for deps.edn/src/main.clj + Clojure snippets + recommendation (Calva); dashboard badge synced to 0.4.34
 - [x] Core 0.4.35: OCaml project scaffold + tasks detection for dune-project/bin/main.ml + OCaml snippets + recommendation; dashboard badge synced to 0.4.35; full extension.ts and tasks.ts restored (were PLACEHOLDER; CI typecheck fixed)
 - [x] Core 0.4.36: F# project scaffold + tasks detection for *.fsproj/Program.fs + F# snippets + Ionide recommendation; dashboard badge synced to 0.4.36; full package.json restored (was stub); CI contracts fixed
-- [x] Core 0.4.37: Erlang project scaffold + tasks detection for src/main.erl/rebar.config + Erlang snippets + erlang-ls recommendation; dashboard badge synced to 0.4.37
+- [x] Core 0.4.37: Erlang project scaffold + tasks detection for src/main.erl/rebar.config + Erlang snippets + erlang-ls recommendation; dashboard badge synced to 0.4.37; full scaffolds.ts and tasks.ts restored
 - [ ] Open VSX publish for `veylora-core` when ready
 - [ ] Installers — signed or portable archives after workbench compile is reliable
 
