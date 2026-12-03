@@ -4,7 +4,7 @@ export type ProjectKind =
   | 'python' | 'node' | 'typescript' | 'rust' | 'go' | 'java' | 'cpp' | 'csharp'
   | 'php' | 'ruby' | 'kotlin' | 'swift' | 'dart' | 'zig' | 'elixir' | 'lua'
   | 'julia' | 'scala' | 'haskell' | 'nim' | 'crystal' | 'r' | 'perl' | 'clojure'
-  | 'ocaml' | 'fsharp' | 'erlang' | 'groovy' | 'shell' | 'powershell' | 'docker' | 'web' | 'unknown';
+  | 'ocaml' | 'fsharp' | 'erlang' | 'groovy' | 'shell' | 'powershell' | 'docker' | 'terraform' | 'web' | 'unknown';
 
 const MARKERS: Array<[ProjectKind, string[]]> = [
   ['python', ['requirements.txt', 'pyproject.toml', 'src/main.py']],
@@ -38,6 +38,7 @@ const MARKERS: Array<[ProjectKind, string[]]> = [
   ['shell', ['main.sh']],
   ['powershell', ['main.ps1']],
   ['docker', ['Dockerfile', 'docker-compose.yml']],
+  ['terraform', ['main.tf', '*.tf']],
   ['web', ['index.html']]
 ];
 
@@ -93,6 +94,7 @@ export function suggestTasks(kind: ProjectKind): { tasks: Array<{ label: string;
     shell: [{ label: 'Run', command: 'bash main.sh' }],
     powershell: [{ label: 'Run', command: 'pwsh main.ps1' }],
     docker: [{ label: 'Build', command: 'docker build -t app .' }, { label: 'Up', command: 'docker compose up' }],
+    terraform: [{ label: 'Init', command: 'terraform init' }, { label: 'Plan', command: 'terraform plan' }],
     web: [{ label: 'Open', command: 'start index.html' }],
     unknown: []
   };
