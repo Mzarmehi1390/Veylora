@@ -1,0 +1,14 @@
+{
+  "Hello Helm": {
+    "prefix": "hello",
+    "body": [
+      "apiVersion: v2",
+      "name: ${1:chart}",
+      "description: A Helm chart for ${2:app}",
+      "type: application",
+      "version: 0.1.0",
+      "appVersion: \"1.0\""
+    ],
+    "description": "Simple Helm Chart.yaml"
+  }
+}
