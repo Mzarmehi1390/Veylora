@@ -13,11 +13,11 @@ import {
 
 const context = { projectName: 'My App', displayName: 'My App' };
 
-test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, Docker, Terraform, Kubernetes, Ansible, Helm, and local web', () => {
+test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, Docker, Terraform, Kubernetes, Ansible, Helm, Deno, and local web', () => {
   const scaffolds = listScaffolds();
   assert.deepEqual(
     scaffolds.map((item) => item.id),
-    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp', 'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'lua', 'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'docker', 'terraform', 'kubernetes', 'ansible', 'helm', 'web']
+    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp', 'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'lua', 'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'docker', 'terraform', 'kubernetes', 'ansible', 'helm', 'deno', 'web']
   );
   assert.equal(scaffolds.find((item) => item.id === 'python')?.openPath, 'src/main.py');
   assert.equal(scaffolds.find((item) => item.id === 'fsharp')?.openPath, 'Program.fs');
@@ -30,6 +30,7 @@ test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, P
   assert.equal(scaffolds.find((item) => item.id === 'kubernetes')?.openPath, 'deployment.yaml');
   assert.equal(scaffolds.find((item) => item.id === 'ansible')?.openPath, 'playbook.yml');
   assert.equal(scaffolds.find((item) => item.id === 'helm')?.openPath, 'Chart.yaml');
+  assert.equal(scaffolds.find((item) => item.id === 'deno')?.openPath, 'main.ts');
   assert.equal(scaffolds.find((item) => item.id === 'web')?.openPath, 'index.html');
 });
 
@@ -115,4 +116,12 @@ test('helm scaffold is local-only', () => {
   assert.ok(helm.some((f) => f.relativePath === 'templates/deployment.yaml'));
   const chart = helm.find((f) => f.relativePath === 'Chart.yaml');
   assert.ok(chart?.contents.includes('apiVersion: v2'));
+});
+
+test('deno scaffold is local-only', () => {
+  const deno = renderScaffold('deno', context);
+  assert.ok(deno.some((f) => f.relativePath === 'main.ts'));
+  assert.ok(deno.some((f) => f.relativePath === 'deno.json'));
+  const main = deno.find((f) => f.relativePath === 'main.ts');
+  assert.ok(main?.contents.includes('console.log'));
 });
