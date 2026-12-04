@@ -4,7 +4,7 @@ export type ProjectKind =
   | 'python' | 'node' | 'typescript' | 'rust' | 'go' | 'java' | 'cpp' | 'csharp'
   | 'php' | 'ruby' | 'kotlin' | 'swift' | 'dart' | 'zig' | 'elixir' | 'lua'
   | 'julia' | 'scala' | 'haskell' | 'nim' | 'crystal' | 'r' | 'perl' | 'clojure'
-  | 'ocaml' | 'fsharp' | 'erlang' | 'groovy' | 'shell' | 'powershell' | 'docker' | 'terraform' | 'kubernetes' | 'ansible' | 'helm' | 'web' | 'unknown';
+  | 'ocaml' | 'fsharp' | 'erlang' | 'groovy' | 'shell' | 'powershell' | 'docker' | 'terraform' | 'kubernetes' | 'ansible' | 'helm' | 'deno' | 'web' | 'unknown';
 
 const MARKERS: Array<[ProjectKind, string[]]> = [
   ['python', ['requirements.txt', 'pyproject.toml', 'src/main.py']],
@@ -42,6 +42,7 @@ const MARKERS: Array<[ProjectKind, string[]]> = [
   ['kubernetes', ['deployment.yaml', 'kustomization.yaml']],
   ['ansible', ['playbook.yml', 'ansible.cfg']],
   ['helm', ['Chart.yaml', 'values.yaml']],
+  ['deno', ['deno.json', 'main.ts']],
   ['web', ['index.html']]
 ];
 
@@ -101,6 +102,7 @@ export function suggestTasks(kind: ProjectKind): { tasks: Array<{ label: string;
     kubernetes: [{ label: 'Apply', command: 'kubectl apply -f .' }, { label: 'Delete', command: 'kubectl delete -f .' }],
     ansible: [{ label: 'Run', command: 'ansible-playbook -i inventory.ini playbook.yml' }, { label: 'Check', command: 'ansible-playbook -i inventory.ini --check playbook.yml' }],
     helm: [{ label: 'Lint', command: 'helm lint .' }, { label: 'Template', command: 'helm template .' }],
+    deno: [{ label: 'Run', command: 'deno run main.ts' }, { label: 'Check', command: 'deno check main.ts' }],
     web: [{ label: 'Open', command: 'start index.html' }],
     unknown: []
   };
