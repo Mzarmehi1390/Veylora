@@ -4,11 +4,12 @@ export type ProjectKind =
   | 'python' | 'node' | 'typescript' | 'rust' | 'go' | 'java' | 'cpp' | 'csharp'
   | 'php' | 'ruby' | 'kotlin' | 'swift' | 'dart' | 'zig' | 'elixir' | 'lua'
   | 'julia' | 'scala' | 'haskell' | 'nim' | 'crystal' | 'r' | 'perl' | 'clojure'
-  | 'ocaml' | 'fsharp' | 'erlang' | 'groovy' | 'shell' | 'powershell' | 'docker' | 'terraform' | 'kubernetes' | 'ansible' | 'helm' | 'deno' | 'web' | 'unknown';
+  | 'ocaml' | 'fsharp' | 'erlang' | 'groovy' | 'shell' | 'powershell' | 'docker' | 'terraform' | 'kubernetes' | 'ansible' | 'helm' | 'deno' | 'bun' | 'web' | 'unknown';
 
 const MARKERS: Array<[ProjectKind, string[]]> = [
   ['python', ['requirements.txt', 'pyproject.toml', 'src/main.py']],
   ['typescript', ['tsconfig.json', 'src/index.ts']],
+  ['bun', ['bunfig.toml', 'package.json']],
   ['node', ['package.json']],
   ['rust', ['Cargo.toml']],
   ['go', ['go.mod']],
@@ -103,6 +104,7 @@ export function suggestTasks(kind: ProjectKind): { tasks: Array<{ label: string;
     ansible: [{ label: 'Run', command: 'ansible-playbook -i inventory.ini playbook.yml' }, { label: 'Check', command: 'ansible-playbook -i inventory.ini --check playbook.yml' }],
     helm: [{ label: 'Lint', command: 'helm lint .' }, { label: 'Template', command: 'helm template .' }],
     deno: [{ label: 'Run', command: 'deno run main.ts' }, { label: 'Check', command: 'deno check main.ts' }],
+    bun: [{ label: 'Run', command: 'bun run index.ts' }, { label: 'Install', command: 'bun install' }],
     web: [{ label: 'Open', command: 'start index.html' }],
     unknown: []
   };

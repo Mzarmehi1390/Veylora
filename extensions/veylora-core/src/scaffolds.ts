@@ -1,7 +1,7 @@
 export const SCAFFOLD_IDS = [
   'python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp',
   'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'lua',
-  'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'docker', 'terraform', 'kubernetes', 'ansible', 'helm', 'deno', 'web'
+  'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'docker', 'terraform', 'kubernetes', 'ansible', 'helm', 'deno', 'bun', 'web'
 ] as const;
 
 export type ScaffoldId = typeof SCAFFOLD_IDS[number];
@@ -60,6 +60,7 @@ const META: Record<ScaffoldId, ScaffoldMeta> = {
   ansible: { id: 'ansible', label: 'Ansible', detail: 'playbook.yml + inventory.ini', openPath: 'playbook.yml' },
   helm: { id: 'helm', label: 'Helm', detail: 'Chart.yaml + values.yaml + templates/', openPath: 'Chart.yaml' },
   deno: { id: 'deno', label: 'Deno', detail: 'main.ts + deno.json', openPath: 'main.ts' },
+  bun: { id: 'bun', label: 'Bun', detail: 'index.ts + package.json + bunfig.toml', openPath: 'index.ts' },
   web: { id: 'web', label: 'Static Web', detail: 'index.html + style.css', openPath: 'index.html' }
 };
 
@@ -264,6 +265,12 @@ export function renderScaffold(id: ScaffoldId, ctx: ScaffoldContext): ScaffoldFi
         file('main.ts', `console.log("Hello from ${display}");\n`),
         file('deno.json', JSON.stringify({ name, version: '0.1.0', tasks: { start: 'deno run --allow-net main.ts' } }, null, 2) + '\n')
       ];
+    case 'bun':
+      return [
+        file('index.ts', `console.log("Hello from ${display}");\n`),
+        file('package.json', JSON.stringify({ name, version: '0.1.0', scripts: { start: 'bun run index.ts' } }, null, 2) + '\n'),
+        file('bunfig.toml', `# Bun configuration\n`)
+      ];
     case 'web':
       return [
         file('index.html', `<!DOCTYPE html>\n<html><head><title>${display}</title></head><body><h1>${display}</h1></body></html>\n`),
@@ -300,6 +307,6 @@ export function buildWorkspaceConfig(opts: { name: string; createdAt: string; mo
     name: opts.name,
     createdAt: opts.createdAt,
     modernDefaults: opts.modern,
-    version: '0.4.46'
+    version: '0.4.47'
   };
 }

@@ -1,0 +1,9 @@
+{
+  "Hello Bun": {
+    "prefix": "hello",
+    "body": [
+      "console.log(\"Hello from ${1:Bun}\");"
+    ],
+    "description": "Simple Bun greeting"
+  }
+}
