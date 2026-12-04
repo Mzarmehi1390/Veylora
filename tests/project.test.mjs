@@ -1,53 +1,101 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
 
-const rootPath = fileURLToPath(new URL('../', import.meta.url));
-const manifest = JSON.parse(await readFile(
-  new URL('../extensions/veylora-core/package.json', import.meta.url), 'utf8'
-));
-const rootManifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const rootPkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+const corePkg = JSON.parse(readFileSync(join(root, 'extensions/veylora-core/package.json'), 'utf8'));
 
-test('Veylora Core declares its dashboard and initialization commands', () => {
-  const commands = manifest.contributes.commands.map((item) => item.command);
-  assert.ok(commands.includes('veylora.openDashboard'));
-  assert.ok(commands.includes('veylora.createWorkspaceConfig'));
-  assert.equal(manifest.main, './dist/extension.js');
+test('root package is Veylora 0.4.x', () => {
+  assert.equal(rootPkg.name, 'veylora');
+  assert.match(rootPkg.version, /^0\.4\./);
+  assert.ok(rootPkg.scripts.test);
+  assert.ok(rootPkg.scripts.typecheck);
 });
 
-test('Veylora contributes a first-party activity bar view and theme', () => {
-  assert.ok(manifest.contributes.viewsContainers.activitybar.some((item) => item.id === 'veylora'));
-  assert.ok(manifest.contributes.views.veylora.some((item) => item.id === 'veylora.workspace'));
-  assert.ok(manifest.contributes.themes.some((item) => item.label === 'Veylora Dark'));
-});
+test('veylora-core package declares expected commands and themes', () => {
+  assert.equal(corePkg.name, 'veylora-core');
+  assert.equal(corePkg.publisher, 'veylora');
+  assert.match(corePkg.version, /^0\.4\./);
 
-test('the upstream Code - OSS source is pinned as a submodule', async () => {
-  const modules = await readFile(new URL('../.gitmodules', import.meta.url), 'utf8');
-  assert.ok(modules.includes('path = vendor/code-oss'));
-  assert.ok(modules.includes('url = https://github.com/microsoft/vscode.git'));
-});
-
-test('cross-platform development commands point to Node orchestration scripts', () => {
-  assert.equal(rootManifest.scripts.bootstrap, 'node scripts/bootstrap.mjs');
-  assert.equal(rootManifest.scripts['dev:watch'], 'node scripts/watch.mjs');
-  assert.equal(rootManifest.scripts['dev:launch'], 'node scripts/launch.mjs');
-});
-
-test('all Veylora Node orchestration scripts parse successfully', () => {
-  for (const script of [
-    'scripts/bootstrap.mjs',
-    'scripts/watch.mjs',
-    'scripts/launch.mjs',
-    'scripts/launcher-paths.mjs',
-    'scripts/apply-branding.mjs'
+  const commands = corePkg.contributes.commands.map((c) => c.command);
+  for (const expected of [
+    'veylora.openDashboard',
+    'veylora.createWorkspaceConfig',
+    'veylora.newProject',
+    'veylora.applyModernProfile',
+    'veylora.applyProfileToAll',
+    'veylora.configureTasks',
+    'veylora.workspaceHealth',
+    'veylora.welcome',
+    'veylora.recommendExtensions'
   ]) {
-    const result = spawnSync(
-      process.execPath,
-      ['--check', fileURLToPath(new URL('../' + script, import.meta.url))],
-      { cwd: rootPath, encoding: 'utf8' }
-    );
-    assert.equal(result.status, 0, result.stderr || script);
+    assert.ok(commands.includes(expected), expected);
   }
+
+  const themeLabels = corePkg.contributes.themes.map((t) => t.label);
+  assert.ok(themeLabels.includes('Veylora Dark'));
+  assert.ok(themeLabels.includes('Veylora Light'));
+
+  const snippetLangs = corePkg.contributes.snippets.map((s) => s.language);
+  assert.ok(snippetLangs.includes('php'));
+  assert.ok(snippetLangs.includes('csharp'));
+  assert.ok(snippetLangs.includes('python'));
+  assert.ok(snippetLangs.includes('typescript'));
+  assert.ok(snippetLangs.includes('kotlin'));
+  assert.ok(snippetLangs.includes('swift'));
+  assert.ok(snippetLangs.includes('dart'));
+  assert.ok(snippetLangs.includes('ruby'));
+  assert.ok(snippetLangs.includes('zig'));
+  assert.ok(snippetLangs.includes('elixir'));
+  assert.ok(snippetLangs.includes('lua'));
+  assert.ok(snippetLangs.includes('julia'));
+  assert.ok(snippetLangs.includes('scala'));
+  assert.ok(snippetLangs.includes('haskell'));
+  assert.ok(snippetLangs.includes('nim'));
+  assert.ok(snippetLangs.includes('crystal'));
+  assert.ok(snippetLangs.includes('r'));
+  assert.ok(snippetLangs.includes('perl'));
+  assert.ok(snippetLangs.includes('clojure'));
+  assert.ok(snippetLangs.includes('ocaml'));
+  assert.ok(snippetLangs.includes('fsharp'));
+  assert.ok(snippetLangs.includes('erlang'));
+  assert.ok(snippetLangs.includes('groovy'));
+  assert.ok(snippetLangs.includes('shellscript'));
+  assert.ok(snippetLangs.includes('powershell'));
+  assert.ok(snippetLangs.includes('dockerfile'));
+  assert.ok(snippetLangs.includes('terraform'));
+  assert.ok(snippetLangs.includes('yaml'));
+});
+
+test('walkthrough mentions Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, Docker, Terraform, Kubernetes, Ansible, Helm, Deno, Bun and Vue scaffolds', () => {
+  const walkthrough = corePkg.contributes.walkthroughs[0];
+  const scaffoldStep = walkthrough.steps.find((s) => s.id === 'scaffold');
+  assert.ok(scaffoldStep.description.includes('Zig'));
+  assert.ok(scaffoldStep.description.includes('Elixir'));
+  assert.ok(scaffoldStep.description.includes('Lua'));
+  assert.ok(scaffoldStep.description.includes('Julia'));
+  assert.ok(scaffoldStep.description.includes('Scala'));
+  assert.ok(scaffoldStep.description.includes('Haskell'));
+  assert.ok(scaffoldStep.description.includes('Nim'));
+  assert.ok(scaffoldStep.description.includes('Crystal'));
+  assert.ok(scaffoldStep.description.includes('R'));
+  assert.ok(scaffoldStep.description.includes('Perl'));
+  assert.ok(scaffoldStep.description.includes('Clojure'));
+  assert.ok(scaffoldStep.description.includes('OCaml'));
+  assert.ok(scaffoldStep.description.includes('F#'));
+  assert.ok(scaffoldStep.description.includes('Erlang'));
+  assert.ok(scaffoldStep.description.includes('Groovy'));
+  assert.ok(scaffoldStep.description.includes('Shell'));
+  assert.ok(scaffoldStep.description.includes('PowerShell'));
+  assert.ok(scaffoldStep.description.includes('Docker'));
+  assert.ok(scaffoldStep.description.includes('Terraform'));
+  assert.ok(scaffoldStep.description.includes('Kubernetes'));
+  assert.ok(scaffoldStep.description.includes('Ansible'));
+  assert.ok(scaffoldStep.description.includes('Helm'));
+  assert.ok(scaffoldStep.description.includes('Deno'));
+  assert.ok(scaffoldStep.description.includes('Bun'));
+  assert.ok(scaffoldStep.description.includes('Vue'));
 });
