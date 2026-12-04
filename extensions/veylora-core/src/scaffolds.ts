@@ -1,7 +1,7 @@
 export const SCAFFOLD_IDS = [
   'python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp',
   'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'lua',
-  'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'docker', 'terraform', 'kubernetes', 'ansible', 'web'
+  'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'docker', 'terraform', 'kubernetes', 'ansible', 'helm', 'web'
 ] as const;
 
 export type ScaffoldId = typeof SCAFFOLD_IDS[number];
@@ -58,6 +58,7 @@ const META: Record<ScaffoldId, ScaffoldMeta> = {
   terraform: { id: 'terraform', label: 'Terraform', detail: 'main.tf + .gitignore', openPath: 'main.tf' },
   kubernetes: { id: 'kubernetes', label: 'Kubernetes', detail: 'deployment.yaml + service.yaml', openPath: 'deployment.yaml' },
   ansible: { id: 'ansible', label: 'Ansible', detail: 'playbook.yml + inventory.ini', openPath: 'playbook.yml' },
+  helm: { id: 'helm', label: 'Helm', detail: 'Chart.yaml + templates/deployment.yaml', openPath: 'Chart.yaml' },
   web: { id: 'web', label: 'Static Web', detail: 'index.html + style.css', openPath: 'index.html' }
 };
 
@@ -251,6 +252,12 @@ export function renderScaffold(id: ScaffoldId, ctx: ScaffoldContext): ScaffoldFi
         file('playbook.yml', `- name: Hello from ${display}\n  hosts: all\n  tasks:\n    - name: Print greeting\n      debug:\n        msg: "Hello from ${display}"\n`),
         file('inventory.ini', `[all]\nlocalhost ansible_connection=local\n`)
       ];
+    case 'helm':
+      return [
+        file('Chart.yaml', `apiVersion: v2\nname: ${name}\ndescription: A Helm chart for ${display}\ntype: application\nversion: 0.1.0\nappVersion: "1.0.0"\n`),
+        file('values.yaml', `replicaCount: 1\nimage:\n  repository: nginx\n  tag: alpine\n`),
+        file('templates/deployment.yaml', `apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: {{ include "${name}.fullname" . }}\nspec:\n  replicas: {{ .Values.replicaCount }}\n  selector:\n    matchLabels:\n      app: {{ include "${name}.name" . }}\n  template:\n    metadata:\n      labels:\n        app: {{ include "${name}.name" . }}\n    spec:\n      containers:\n      - name: {{ .Chart.Name }}\n        image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"\n`)
+      ];
     case 'web':
       return [
         file('index.html', `<!DOCTYPE html>\n<html><head><title>${display}</title></head><body><h1>${display}</h1></body></html>\n`),
@@ -287,6 +294,6 @@ export function buildWorkspaceConfig(opts: { name: string; createdAt: string; mo
     name: opts.name,
     createdAt: opts.createdAt,
     modernDefaults: opts.modern,
-    version: '0.4.44'
+    version: '0.4.45'
   };
 }
