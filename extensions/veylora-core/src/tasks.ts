@@ -4,11 +4,12 @@ export type ProjectKind =
   | 'python' | 'node' | 'typescript' | 'rust' | 'go' | 'java' | 'cpp' | 'csharp'
   | 'php' | 'ruby' | 'kotlin' | 'swift' | 'dart' | 'zig' | 'elixir' | 'lua'
   | 'julia' | 'scala' | 'haskell' | 'nim' | 'crystal' | 'r' | 'perl' | 'clojure'
-  | 'ocaml' | 'fsharp' | 'erlang' | 'groovy' | 'shell' | 'powershell' | 'docker' | 'terraform' | 'kubernetes' | 'ansible' | 'helm' | 'deno' | 'bun' | 'web' | 'unknown';
+  | 'ocaml' | 'fsharp' | 'erlang' | 'groovy' | 'shell' | 'powershell' | 'docker' | 'terraform' | 'kubernetes' | 'ansible' | 'helm' | 'deno' | 'bun' | 'vue' | 'web' | 'unknown';
 
 const MARKERS: Array<[ProjectKind, string[]]> = [
   ['python', ['requirements.txt', 'pyproject.toml', 'src/main.py']],
   ['typescript', ['tsconfig.json', 'src/index.ts']],
+  ['vue', ['src/App.vue', 'vite.config.ts']],
   ['bun', ['bunfig.toml', 'package.json']],
   ['node', ['package.json']],
   ['rust', ['Cargo.toml']],
@@ -105,6 +106,7 @@ export function suggestTasks(kind: ProjectKind): { tasks: Array<{ label: string;
     helm: [{ label: 'Lint', command: 'helm lint .' }, { label: 'Template', command: 'helm template .' }],
     deno: [{ label: 'Run', command: 'deno run main.ts' }, { label: 'Check', command: 'deno check main.ts' }],
     bun: [{ label: 'Run', command: 'bun run index.ts' }, { label: 'Install', command: 'bun install' }],
+    vue: [{ label: 'Dev', command: 'npm run dev' }, { label: 'Build', command: 'npm run build' }],
     web: [{ label: 'Open', command: 'start index.html' }],
     unknown: []
   };
