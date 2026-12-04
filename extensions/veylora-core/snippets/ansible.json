@@ -1,0 +1,14 @@
+{
+  "Hello Ansible": {
+    "prefix": "hello",
+    "body": [
+      "- name: Hello from ${1:play}",
+      "  hosts: all",
+      "  tasks:",
+      "    - name: Print greeting",
+      "      debug:",
+      "        msg: \"Hello from ${2:Veylora}\""
+    ],
+    "description": "Simple Ansible play"
+  }
+}
