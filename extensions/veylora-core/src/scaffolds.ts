@@ -1,7 +1,7 @@
 export const SCAFFOLD_IDS = [
   'python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp',
   'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'lua',
-  'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'docker', 'terraform', 'kubernetes', 'web'
+  'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'docker', 'terraform', 'kubernetes', 'ansible', 'web'
 ] as const;
 
 export type ScaffoldId = typeof SCAFFOLD_IDS[number];
@@ -57,6 +57,7 @@ const META: Record<ScaffoldId, ScaffoldMeta> = {
   docker: { id: 'docker', label: 'Docker', detail: 'Dockerfile + docker-compose.yml', openPath: 'Dockerfile' },
   terraform: { id: 'terraform', label: 'Terraform', detail: 'main.tf + .gitignore', openPath: 'main.tf' },
   kubernetes: { id: 'kubernetes', label: 'Kubernetes', detail: 'deployment.yaml + service.yaml', openPath: 'deployment.yaml' },
+  ansible: { id: 'ansible', label: 'Ansible', detail: 'playbook.yml + inventory.ini', openPath: 'playbook.yml' },
   web: { id: 'web', label: 'Static Web', detail: 'index.html + style.css', openPath: 'index.html' }
 };
 
@@ -245,6 +246,11 @@ export function renderScaffold(id: ScaffoldId, ctx: ScaffoldContext): ScaffoldFi
         file('deployment.yaml', `apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: ${name}\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: ${name}\n  template:\n    metadata:\n      labels:\n        app: ${name}\n    spec:\n      containers:\n      - name: app\n        image: nginx:alpine\n        ports:\n        - containerPort: 80\n`),
         file('service.yaml', `apiVersion: v1\nkind: Service\nmetadata:\n  name: ${name}\nspec:\n  selector:\n    app: ${name}\n  ports:\n  - port: 80\n    targetPort: 80\n`)
       ];
+    case 'ansible':
+      return [
+        file('playbook.yml', `---\n- name: Hello from ${display}\n  hosts: all\n  tasks:\n    - name: Print message\n      debug:\n        msg: "Hello from ${display}"\n`),
+        file('inventory.ini', `[all]\nlocalhost ansible_connection=local\n`)
+      ];
     case 'web':
       return [
         file('index.html', `<!DOCTYPE html>\n<html><head><title>${display}</title></head><body><h1>${display}</h1></body></html>\n`),
@@ -281,6 +287,6 @@ export function buildWorkspaceConfig(opts: { name: string; createdAt: string; mo
     name: opts.name,
     createdAt: opts.createdAt,
     modernDefaults: opts.modern,
-    version: '0.4.43'
+    version: '0.4.44'
   };
 }

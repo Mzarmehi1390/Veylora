@@ -4,7 +4,7 @@ export type ProjectKind =
   | 'python' | 'node' | 'typescript' | 'rust' | 'go' | 'java' | 'cpp' | 'csharp'
   | 'php' | 'ruby' | 'kotlin' | 'swift' | 'dart' | 'zig' | 'elixir' | 'lua'
   | 'julia' | 'scala' | 'haskell' | 'nim' | 'crystal' | 'r' | 'perl' | 'clojure'
-  | 'ocaml' | 'fsharp' | 'erlang' | 'groovy' | 'shell' | 'powershell' | 'docker' | 'terraform' | 'kubernetes' | 'web' | 'unknown';
+  | 'ocaml' | 'fsharp' | 'erlang' | 'groovy' | 'shell' | 'powershell' | 'docker' | 'terraform' | 'kubernetes' | 'ansible' | 'web' | 'unknown';
 
 const MARKERS: Array<[ProjectKind, string[]]> = [
   ['python', ['requirements.txt', 'pyproject.toml', 'src/main.py']],
@@ -40,6 +40,7 @@ const MARKERS: Array<[ProjectKind, string[]]> = [
   ['docker', ['Dockerfile', 'docker-compose.yml']],
   ['terraform', ['main.tf', '*.tf']],
   ['kubernetes', ['deployment.yaml', 'kustomization.yaml']],
+  ['ansible', ['playbook.yml', 'site.yml', 'inventory.ini']],
   ['web', ['index.html']]
 ];
 
@@ -97,6 +98,7 @@ export function suggestTasks(kind: ProjectKind): { tasks: Array<{ label: string;
     docker: [{ label: 'Build', command: 'docker build -t app .' }, { label: 'Up', command: 'docker compose up' }],
     terraform: [{ label: 'Init', command: 'terraform init' }, { label: 'Plan', command: 'terraform plan' }],
     kubernetes: [{ label: 'Apply', command: 'kubectl apply -f .' }, { label: 'Delete', command: 'kubectl delete -f .' }],
+    ansible: [{ label: 'Run', command: 'ansible-playbook playbook.yml' }],
     web: [{ label: 'Open', command: 'start index.html' }],
     unknown: []
   };
