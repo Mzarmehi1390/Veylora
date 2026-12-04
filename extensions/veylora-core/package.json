@@ -2,7 +2,7 @@
   "name": "veylora-core",
   "displayName": "Veylora Core",
   "description": "First-party workspace, onboarding, diagnostics and modern defaults for Veylora IDE.",
-  "version": "0.4.46",
+  "version": "0.4.47",
   "publisher": "veylora",
   "license": "MIT",
   "engines": {
@@ -74,7 +74,8 @@
       {"language": "yaml", "path": "./snippets/kubernetes.json"},
       {"language": "yaml", "path": "./snippets/ansible.json"},
       {"language": "yaml", "path": "./snippets/helm.json"},
-      {"language": "typescript", "path": "./snippets/deno.json"}
+      {"language": "typescript", "path": "./snippets/deno.json"},
+      {"language": "typescript", "path": "./snippets/bun.json"}
     ],
     "themes": [
       {"label": "Veylora Dark", "uiTheme": "vs-dark", "path": "./themes/veylora-dark-color-theme.json"},
@@ -87,7 +88,7 @@
       "steps": [{
         "id": "scaffold",
         "title": "Scaffold a project",
-        "description": "Add a Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, Docker, Terraform, Kubernetes, Ansible, Helm, Deno, or web starter."
+        "description": "Add a Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, Docker, Terraform, Kubernetes, Ansible, Helm, Deno, Bun, or web starter."
       }]
     }]
   },
