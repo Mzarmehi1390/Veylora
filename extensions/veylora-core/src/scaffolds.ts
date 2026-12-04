@@ -1,7 +1,7 @@
 export const SCAFFOLD_IDS = [
   'python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp',
   'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'lua',
-  'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'docker', 'terraform', 'kubernetes', 'ansible', 'helm', 'deno', 'bun', 'web'
+  'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'docker', 'terraform', 'kubernetes', 'ansible', 'helm', 'deno', 'bun', 'vue', 'web'
 ] as const;
 
 export type ScaffoldId = typeof SCAFFOLD_IDS[number];
@@ -61,6 +61,7 @@ const META: Record<ScaffoldId, ScaffoldMeta> = {
   helm: { id: 'helm', label: 'Helm', detail: 'Chart.yaml + values.yaml + templates/', openPath: 'Chart.yaml' },
   deno: { id: 'deno', label: 'Deno', detail: 'main.ts + deno.json', openPath: 'main.ts' },
   bun: { id: 'bun', label: 'Bun', detail: 'index.ts + package.json + bunfig.toml', openPath: 'index.ts' },
+  vue: { id: 'vue', label: 'Vue', detail: 'src/App.vue + package.json + vite.config.ts', openPath: 'src/App.vue' },
   web: { id: 'web', label: 'Static Web', detail: 'index.html + style.css', openPath: 'index.html' }
 };
 
@@ -271,6 +272,14 @@ export function renderScaffold(id: ScaffoldId, ctx: ScaffoldContext): ScaffoldFi
         file('package.json', JSON.stringify({ name, version: '0.1.0', scripts: { start: 'bun run index.ts' } }, null, 2) + '\n'),
         file('bunfig.toml', `# Bun configuration\n`)
       ];
+    case 'vue':
+      return [
+        file('package.json', JSON.stringify({ name, version: '0.1.0', scripts: { dev: 'vite', build: 'vite build' }, dependencies: { vue: '^3.5.0' }, devDependencies: { '@vitejs/plugin-vue': '^5.0.0', vite: '^5.0.0', typescript: '^5.0.0' } }, null, 2) + '\n'),
+        file('vite.config.ts', `import { defineConfig } from 'vite'\nimport vue from '@vitejs/plugin-vue'\n\nexport default defineConfig({\n  plugins: [vue()],\n})\n`),
+        file('index.html', `<!DOCTYPE html>\n<html lang="en">\n  <head>\n    <meta charset="UTF-8" />\n    <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n    <title>${display}</title>\n  </head>\n  <body>\n    <div id="app"></div>\n    <script type="module" src="/src/main.ts"></script>\n  </body>\n</html>\n`),
+        file('src/main.ts', `import { createApp } from 'vue'\nimport App from './App.vue'\n\ncreateApp(App).mount('#app')\n`),
+        file('src/App.vue', `<script setup lang="ts">\nconst greeting = 'Hello from ${display}'\n</script>\n\n<template>\n  <div>\n    <h1>{{ greeting }}</h1>\n  </div>\n</template>\n\n<style scoped>\nh1 { font-family: system-ui, sans-serif; }\n</style>\n`)
+      ];
     case 'web':
       return [
         file('index.html', `<!DOCTYPE html>\n<html><head><title>${display}</title></head><body><h1>${display}</h1></body></html>\n`),
@@ -307,6 +316,6 @@ export function buildWorkspaceConfig(opts: { name: string; createdAt: string; mo
     name: opts.name,
     createdAt: opts.createdAt,
     modernDefaults: opts.modern,
-    version: '0.4.47'
+    version: '0.4.48'
   };
 }
