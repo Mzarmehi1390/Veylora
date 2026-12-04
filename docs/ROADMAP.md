@@ -69,6 +69,7 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 - [x] Core 0.4.42: Terraform project scaffold + tasks detection for main.tf/*.tf + terraform snippets + hashicorp.terraform recommendation; dashboard badge synced to 0.4.42
 - [x] Core 0.4.43: Kubernetes project scaffold + tasks detection for deployment.yaml/kustomization.yaml + yaml snippets + ms-kubernetes-tools.vscode-kubernetes-tools recommendation; dashboard badge synced to 0.4.43
 - [x] Core 0.4.44: Ansible project scaffold + tasks detection for playbook.yml/ansible.cfg + yaml snippets + redhat.ansible recommendation; dashboard badge synced to 0.4.44
+- [x] Core 0.4.45: Helm project scaffold + tasks detection for Chart.yaml/values.yaml + yaml snippets + Kubernetes tools recommendation; dashboard badge synced to 0.4.45
 - [ ] Open VSX publish for `veylora-core` when ready
 - [ ] Installers — signed or portable archives after workbench compile is reliable
 
@@ -81,4 +82,4 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 
 ## Notes
 
-Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: **0.4.44** (Ansible scaffold complete). Compile job now targets Ubuntu 26.04 (resolute) package layout. Dashboard badge and diagnostics version are in sync. Typecheck and integration tests green after restoring the complete package.json, extension.ts, scaffolds.ts and tasks.ts entrypoints.
+Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: **0.4.45** (Helm scaffold complete). Compile job now targets Ubuntu 26.04 (resolute) package layout. Dashboard badge and diagnostics version are in sync. Typecheck and integration tests green after restoring the complete package.json, extension.ts, scaffolds.ts and tasks.ts entrypoints.
