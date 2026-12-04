@@ -13,11 +13,11 @@ import {
 
 const context = { projectName: 'My App', displayName: 'My App' };
 
-test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, Docker, Terraform, Kubernetes, and local web', () => {
+test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, Docker, Terraform, Kubernetes, Ansible, and local web', () => {
   const scaffolds = listScaffolds();
   assert.deepEqual(
     scaffolds.map((item) => item.id),
-    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp', 'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'lua', 'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'docker', 'terraform', 'kubernetes', 'web']
+    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp', 'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'lua', 'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'docker', 'terraform', 'kubernetes', 'ansible', 'web']
   );
   assert.equal(scaffolds.find((item) => item.id === 'python')?.openPath, 'src/main.py');
   assert.equal(scaffolds.find((item) => item.id === 'fsharp')?.openPath, 'Program.fs');
@@ -28,6 +28,7 @@ test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, P
   assert.equal(scaffolds.find((item) => item.id === 'docker')?.openPath, 'Dockerfile');
   assert.equal(scaffolds.find((item) => item.id === 'terraform')?.openPath, 'main.tf');
   assert.equal(scaffolds.find((item) => item.id === 'kubernetes')?.openPath, 'deployment.yaml');
+  assert.equal(scaffolds.find((item) => item.id === 'ansible')?.openPath, 'playbook.yml');
   assert.equal(scaffolds.find((item) => item.id === 'web')?.openPath, 'index.html');
 });
 
@@ -96,4 +97,13 @@ test('kubernetes scaffold is local-only', () => {
   assert.ok(k8s.some((f) => f.relativePath === 'service.yaml'));
   const dep = k8s.find((f) => f.relativePath === 'deployment.yaml');
   assert.ok(dep?.contents.includes('kind: Deployment'));
+});
+
+test('ansible scaffold is local-only', () => {
+  const ansible = renderScaffold('ansible', context);
+  assert.ok(ansible.some((f) => f.relativePath === 'playbook.yml'));
+  assert.ok(ansible.some((f) => f.relativePath === 'inventory.ini'));
+  const playbook = ansible.find((f) => f.relativePath === 'playbook.yml');
+  assert.ok(playbook?.contents.includes('hosts: all'));
+  assert.ok(playbook?.contents.includes('debug:'));
 });
