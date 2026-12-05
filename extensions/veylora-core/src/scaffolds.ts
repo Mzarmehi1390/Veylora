@@ -1,7 +1,7 @@
 export const SCAFFOLD_IDS = [
   'python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp',
   'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'lua',
-  'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'docker', 'terraform', 'kubernetes', 'ansible', 'helm', 'deno', 'bun', 'web'
+  'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'docker', 'terraform', 'kubernetes', 'ansible', 'helm', 'deno', 'bun', 'vue', 'web'
 ] as const;
 
 export type ScaffoldId = typeof SCAFFOLD_IDS[number];
@@ -61,6 +61,7 @@ const META: Record<ScaffoldId, ScaffoldMeta> = {
   helm: { id: 'helm', label: 'Helm', detail: 'Chart.yaml + values.yaml + templates/', openPath: 'Chart.yaml' },
   deno: { id: 'deno', label: 'Deno', detail: 'main.ts + deno.json', openPath: 'main.ts' },
   bun: { id: 'bun', label: 'Bun', detail: 'index.ts + package.json + bunfig.toml', openPath: 'index.ts' },
+  vue: { id: 'vue', label: 'Vue', detail: 'index.html + src/App.vue + package.json', openPath: 'src/App.vue' },
   web: { id: 'web', label: 'Static Web', detail: 'index.html + style.css', openPath: 'index.html' }
 };
 
@@ -271,6 +272,13 @@ export function renderScaffold(id: ScaffoldId, ctx: ScaffoldContext): ScaffoldFi
         file('package.json', JSON.stringify({ name, version: '0.1.0', scripts: { start: 'bun run index.ts' } }, null, 2) + '\n'),
         file('bunfig.toml', `# Bun configuration\n`)
       ];
+    case 'vue':
+      return [
+        file('index.html', `<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>${display}</title>\n</head>\n<body>\n  <div id="app"></div>\n  <script type="module" src="/src/main.js"></script>\n</body>\n</html>\n`),
+        file('src/App.vue', `<template>\n  <div>\n    <h1>{{ message }}</h1>\n  </div>\n</template>\n\n<script setup>\nimport { ref } from 'vue';\nconst message = ref('Hello from ${display}');\n</script>\n`),
+        file('src/main.js', `import { createApp } from 'vue';\nimport App from './App.vue';\n\ncreateApp(App).mount('#app');\n`),
+        file('package.json', JSON.stringify({ name, version: '0.1.0', type: 'module', scripts: { dev: 'vite', build: 'vite build' }, dependencies: { vue: '^3.5.0' }, devDependencies: { '@vitejs/plugin-vue': '^5.0.0', vite: '^5.0.0' } }, null, 2) + '\n')
+      ];
     case 'web':
       return [
         file('index.html', `<!DOCTYPE html>\n<html><head><title>${display}</title></head><body><h1>${display}</h1></body></html>\n`),
@@ -307,6 +315,6 @@ export function buildWorkspaceConfig(opts: { name: string; createdAt: string; mo
     name: opts.name,
     createdAt: opts.createdAt,
     modernDefaults: opts.modern,
-    version: '0.4.47'
+    version: '0.4.48'
   };
 }

@@ -1,0 +1,17 @@
+{
+  "Hello Vue": {
+    "prefix": "hello",
+    "body": [
+      "<template>",
+      "  <div>{{ message }}</div>",
+      "</template>",
+      "",
+      "<script setup>",
+      "import { ref } from 'vue';",
+      "const message = ref('Hello from ${1:Vue}');",
+      "</script>",
+      ""
+    ],
+    "description": "Simple Vue 3 SFC greeting"
+  }
+}
