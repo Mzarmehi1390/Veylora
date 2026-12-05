@@ -1,7 +1,7 @@
 export const SCAFFOLD_IDS = [
   'python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp',
   'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'lua',
-  'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'docker', 'terraform', 'kubernetes', 'ansible', 'helm', 'deno', 'bun', 'vue', 'svelte', 'react', 'angular', 'web'
+  'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'docker', 'terraform', 'kubernetes', 'ansible', 'helm', 'deno', 'bun', 'vue', 'svelte', 'react', 'angular', 'solid', 'web'
 ] as const;
 
 export type ScaffoldId = typeof SCAFFOLD_IDS[number];
@@ -65,6 +65,7 @@ const META: Record<ScaffoldId, ScaffoldMeta> = {
   svelte: { id: 'svelte', label: 'Svelte', detail: 'index.html + src/App.svelte + package.json', openPath: 'src/App.svelte' },
   react: { id: 'react', label: 'React', detail: 'index.html + src/App.jsx + package.json', openPath: 'src/App.jsx' },
   angular: { id: 'angular', label: 'Angular', detail: 'src/app/app.component.ts + package.json', openPath: 'src/app/app.component.ts' },
+  solid: { id: 'solid', label: 'SolidJS', detail: 'src/App.tsx + package.json', openPath: 'src/App.tsx' },
   web: { id: 'web', label: 'Static Web', detail: 'index.html + style.css', openPath: 'index.html' }
 };
 
@@ -303,6 +304,14 @@ export function renderScaffold(id: ScaffoldId, ctx: ScaffoldContext): ScaffoldFi
         file('src/main.ts', `import { bootstrapApplication } from '@angular/platform-browser';\nimport { AppComponent } from './app/app.component';\n\nbootstrapApplication(AppComponent)\n  .catch(err => console.error(err));\n`),
         file('package.json', JSON.stringify({ name, version: '0.1.0', scripts: { start: 'ng serve', build: 'ng build' }, dependencies: { '@angular/core': '^18.0.0', '@angular/platform-browser': '^18.0.0' }, devDependencies: { '@angular/cli': '^18.0.0', typescript: '^5.4.0' } }, null, 2) + '\n')
       ];
+    case 'solid':
+      return [
+        file('index.html', `<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>${display}</title>\n</head>\n<body>\n  <div id="root"></div>\n  <script type="module" src="/src/index.tsx"></script>\n</body>\n</html>\n`),
+        file('src/App.tsx', `import { createSignal } from 'solid-js';\n\nexport default function App() {\n  const [message] = createSignal('Hello from ${display}');\n  return <h1>{message()}</h1>;\n}\n`),
+        file('src/index.tsx', `import { render } from 'solid-js/web';\nimport App from './App';\n\nconst root = document.getElementById('root');\nif (root) {\n  render(() => <App />, root);\n}\n`),
+        file('package.json', JSON.stringify({ name, version: '0.1.0', type: 'module', scripts: { dev: 'vite', build: 'vite build' }, dependencies: { 'solid-js': '^1.9.0' }, devDependencies: { 'vite-plugin-solid': '^2.10.0', vite: '^5.0.0', typescript: '^5.4.0' } }, null, 2) + '\n'),
+        file('tsconfig.json', JSON.stringify({ compilerOptions: { strict: true, target: 'ES2022', jsx: 'preserve', jsxImportSource: 'solid-js', moduleResolution: 'bundler', module: 'ESNext' } }, null, 2) + '\n')
+      ];
     case 'web':
       return [
         file('index.html', `<!DOCTYPE html>\n<html><head><title>${display}</title></head><body><h1>${display}</h1></body></html>\n`),
@@ -342,6 +351,6 @@ export function buildWorkspaceConfig(opts: { name: string; createdAt: string; mo
     name: opts.name,
     createdAt: opts.createdAt,
     modernDefaults: opts.modern,
-    version: '0.4.51'
+    version: '0.4.52'
   };
 }
