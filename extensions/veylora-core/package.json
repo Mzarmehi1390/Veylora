@@ -2,7 +2,7 @@
   "name": "veylora-core",
   "displayName": "Veylora Core",
   "description": "First-party workspace, onboarding, diagnostics and modern defaults for Veylora IDE.",
-  "version": "0.4.54",
+  "version": "0.4.56",
   "publisher": "veylora",
   "license": "MIT",
   "engines": {
@@ -82,7 +82,8 @@
       {"language": "typescript", "path": "./snippets/angular.json"},
       {"language": "javascriptreact", "path": "./snippets/solid.json"},
       {"language": "javascriptreact", "path": "./snippets/preact.json"},
-      {"language": "astro", "path": "./snippets/astro.json"}
+      {"language": "astro", "path": "./snippets/astro.json"},
+      {"language": "typescript", "path": "./snippets/qwik.json"}
     ],
     "themes": [
       {"label": "Veylora Dark", "uiTheme": "vs-dark", "path": "./themes/veylora-dark-color-theme.json"},
@@ -95,7 +96,7 @@
       "steps": [{
         "id": "scaffold",
         "title": "Scaffold a project",
-        "description": "Add a Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, Docker, Terraform, Kubernetes, Ansible, Helm, Deno, Bun, Vue, Svelte, React, Angular, Solid, Preact, Astro, or web starter."
+        "description": "Add a Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, Docker, Terraform, Kubernetes, Ansible, Helm, Deno, Bun, Vue, Svelte, React, Angular, Solid, Preact, Astro, Qwik, or web starter."
       }]
     }]
   },

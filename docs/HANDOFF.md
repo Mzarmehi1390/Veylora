@@ -13,7 +13,7 @@ This document is the single entry point for another AI or developer taking over.
 | Ref | Meaning |
 | --- | --- |
 | `main` | Last merged foundation (Code-OSS adoption, Core ~0.2, basic CI) |
-| `develop/modern-foundation` | **Preferred work branch** — Core **0.4.54** (Astro scaffold complete; scaffolds.ts fully restored; tests repaired; CI + Build green on 6bce50b9). |
+| `develop/modern-foundation` | **Preferred work branch** — Core **0.4.56** (Qwik scaffold complete; CI green). |
 
 ---
 
@@ -23,6 +23,6 @@ This document is the single entry point for another AI or developer taking over.
 2. **Full Linux workbench compile** — trigger/monitor the `compile-workbench-linux` job (Ubuntu 26.04 deps already fixed).
 3. **Open VSX publish** for `veylora-core` when ready (requires owner credentials/decision).
 4. **Installers** — signed or portable archives after the workbench compile is reliable.
-5. Further scaffolds (Lit, Qwik, etc.) or dashboard UX/settings refinements / profile polish.
+5. Further scaffolds (Lit is ready on feature branch; more UX polish) or dashboard refinements.
 
 Non-goals: rewriting the editor from scratch; shipping MS branding/Marketplace; forcing any specific AI vendor.
