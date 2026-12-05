@@ -4,7 +4,7 @@ export type ProjectKind =
   | 'python' | 'node' | 'typescript' | 'rust' | 'go' | 'java' | 'cpp' | 'csharp'
   | 'php' | 'ruby' | 'kotlin' | 'swift' | 'dart' | 'zig' | 'elixir' | 'lua'
   | 'julia' | 'scala' | 'haskell' | 'nim' | 'crystal' | 'r' | 'perl' | 'clojure'
-  | 'ocaml' | 'fsharp' | 'erlang' | 'groovy' | 'shell' | 'powershell' | 'docker' | 'terraform' | 'kubernetes' | 'ansible' | 'helm' | 'deno' | 'bun' | 'vue' | 'svelte' | 'react' | 'angular' | 'web' | 'unknown';
+  | 'ocaml' | 'fsharp' | 'erlang' | 'groovy' | 'shell' | 'powershell' | 'docker' | 'terraform' | 'kubernetes' | 'ansible' | 'helm' | 'deno' | 'bun' | 'vue' | 'svelte' | 'react' | 'angular' | 'solid' | 'web' | 'unknown';
 
 const MARKERS: Array<[ProjectKind, string[]]> = [
   ['python', ['requirements.txt', 'pyproject.toml', 'src/main.py']],
@@ -14,6 +14,7 @@ const MARKERS: Array<[ProjectKind, string[]]> = [
   ['svelte', ['src/App.svelte', 'package.json']],
   ['react', ['src/App.jsx', 'package.json']],
   ['angular', ['src/app/app.component.ts', 'package.json']],
+  ['solid', ['src/App.tsx', 'package.json']],
   ['node', ['package.json']],
   ['rust', ['Cargo.toml']],
   ['go', ['go.mod']],
@@ -113,6 +114,7 @@ export function suggestTasks(kind: ProjectKind): { tasks: Array<{ label: string;
     svelte: [{ label: 'Dev', command: 'npm run dev' }, { label: 'Build', command: 'npm run build' }],
     react: [{ label: 'Dev', command: 'npm run dev' }, { label: 'Build', command: 'npm run build' }],
     angular: [{ label: 'Start', command: 'ng serve' }, { label: 'Build', command: 'ng build' }],
+    solid: [{ label: 'Dev', command: 'npm run dev' }, { label: 'Build', command: 'npm run build' }],
     web: [{ label: 'Open', command: 'start index.html' }],
     unknown: []
   };
