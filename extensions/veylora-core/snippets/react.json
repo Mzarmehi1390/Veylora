@@ -1,0 +1,15 @@
+{
+  "Hello React": {
+    "prefix": "hello",
+    "body": [
+      "import { useState } from 'react';",
+      "",
+      "export default function App() {",
+      "  const [message] = useState('Hello from ${1:React}');",
+      "  return <h1>{message}</h1>;",
+      "}",
+      ""
+    ],
+    "description": "Simple React functional component greeting"
+  }
+}
