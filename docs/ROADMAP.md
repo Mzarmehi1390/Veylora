@@ -74,6 +74,7 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 - [x] Core 0.4.47: Bun project scaffold + tasks detection for bunfig.toml/package.json + typescript snippets + oven-sh.bun-vscode recommendation; dashboard badge synced to 0.4.47
 - [x] Core 0.4.48: Vue project scaffold + tasks detection for src/App.vue/package.json + vue snippets + Vue.volar recommendation; dashboard badge synced to 0.4.48
 - [x] Core 0.4.49: Svelte project scaffold + tasks detection for src/App.svelte/package.json + svelte snippets + svelte.svelte-vscode recommendation; dashboard badge synced to 0.4.49; HTML escaping restored
+- [x] Core 0.4.50: React project scaffold + tasks detection for src/App.jsx/package.json + react snippets + dsznajder.es7-react-js-snippets recommendation; dashboard badge synced to 0.4.50
 - [ ] Open VSX publish for `veylora-core` when ready
 - [ ] Installers — signed or portable archives after workbench compile is reliable
 
@@ -86,4 +87,4 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 
 ## Notes
 
-Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: **0.4.49** (Svelte scaffold complete). Compile job now targets Ubuntu 26.04 (resolute) package layout. Dashboard badge and diagnostics version are in sync. Typecheck and integration tests green after restoring the complete package.json, extension.ts, scaffolds.ts and tasks.ts entrypoints.
+Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: **0.4.50** (React scaffold complete). Compile job now targets Ubuntu 26.04 (resolute) package layout. Dashboard badge and diagnostics version are in sync. Typecheck and integration tests green after restoring the complete package.json, extension.ts, scaffolds.ts and tasks.ts entrypoints.

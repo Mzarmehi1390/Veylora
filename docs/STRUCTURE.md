@@ -19,13 +19,13 @@ Veylora/
 ├── extensions/
 │   └── veylora-core/       # First-party VS Code-compatible extension
 │       ├── src/extension.ts
-│       ├── src/scaffolds.ts  # Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, Docker, Terraform, Kubernetes, Ansible, Helm, Deno, Bun, Vue, Svelte, and static web starters
+│       ├── src/scaffolds.ts  # Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, Docker, Terraform, Kubernetes, Ansible, Helm, Deno, Bun, Vue, Svelte, React, and static web starters
 │       ├── src/profile.ts    # Folder-scoped modern settings profile
-│       ├── src/tasks.ts      # Project-kind detection + tasks.json helpers (incl. Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, Docker, Terraform, Kubernetes, Ansible, Helm, Deno, Bun, Vue, Svelte)
+│       ├── src/tasks.ts      # Project-kind detection + tasks.json helpers (incl. Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, Docker, Terraform, Kubernetes, Ansible, Helm, Deno, Bun, Vue, Svelte, React)
 │       ├── src/workspace.ts  # Multi-root folder selection helpers
 │       ├── src/ai.ts         # Provider-agnostic AI configuration status
 │       ├── themes/           # Veylora Dark + Veylora Light
-│       ├── snippets/         # Python, TypeScript, JavaScript, Rust, Go, Java, C++, C#, PHP, HTML, Kotlin, Swift, Dart, Ruby, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, Dockerfile, Terraform, YAML (Kubernetes, Ansible, Helm), Deno (TypeScript), Bun (TypeScript), Vue, Svelte
+│       ├── snippets/         # Python, TypeScript, JavaScript, Rust, Go, Java, C++, C#, PHP, HTML, Kotlin, Swift, Dart, Ruby, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, Dockerfile, Terraform, YAML (Kubernetes, Ansible, Helm), Deno (TypeScript), Bun (TypeScript), Vue, Svelte, React
 │       ├── resources/        # Improved product icon (veylora.svg)
 │       ├── package.json
 │       └── tsconfig.json
@@ -41,7 +41,7 @@ Veylora/
 ├── veylora/                # LEGACY PyQt package — not the shipped runtime
 ├── legacy/                 # LEGACY prototype scripts
 ├── main.py                 # Compat entry → Code-OSS launcher
-├── package.json            # Root orchestration (v0.4.49 on develop branch)
+├── package.json            # Root orchestration (v0.4.50 on develop branch)
 ├── pyproject.toml
 ├── requirements.txt
 ├── README.md
