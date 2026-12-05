@@ -13,11 +13,11 @@ import {
 
 const context = { projectName: 'My App', displayName: 'My App' };
 
-test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, Docker, Terraform, Kubernetes, Ansible, Helm, Deno, Bun, Vue, and local web', () => {
+test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, Docker, Terraform, Kubernetes, Ansible, Helm, Deno, Bun, Vue, Svelte, and local web', () => {
   const scaffolds = listScaffolds();
   assert.deepEqual(
     scaffolds.map((item) => item.id),
-    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp', 'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'lua', 'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'docker', 'terraform', 'kubernetes', 'ansible', 'helm', 'deno', 'bun', 'vue', 'web']
+    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp', 'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'lua', 'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'docker', 'terraform', 'kubernetes', 'ansible', 'helm', 'deno', 'bun', 'vue', 'svelte', 'web']
   );
   assert.equal(scaffolds.find((item) => item.id === 'python')?.openPath, 'src/main.py');
   assert.equal(scaffolds.find((item) => item.id === 'fsharp')?.openPath, 'Program.fs');
@@ -33,6 +33,7 @@ test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, P
   assert.equal(scaffolds.find((item) => item.id === 'deno')?.openPath, 'main.ts');
   assert.equal(scaffolds.find((item) => item.id === 'bun')?.openPath, 'index.ts');
   assert.equal(scaffolds.find((item) => item.id === 'vue')?.openPath, 'src/App.vue');
+  assert.equal(scaffolds.find((item) => item.id === 'svelte')?.openPath, 'src/App.svelte');
   assert.equal(scaffolds.find((item) => item.id === 'web')?.openPath, 'index.html');
 });
 
@@ -146,4 +147,16 @@ test('vue scaffold is local-only', () => {
   const app = vue.find((f) => f.relativePath === 'src/App.vue');
   assert.ok(app?.contents.includes('<template>'));
   assert.ok(app?.contents.includes('Hello from'));
+});
+
+test('svelte scaffold is local-only', () => {
+  const svelte = renderScaffold('svelte', context);
+  assert.ok(svelte.some((f) => f.relativePath === 'src/App.svelte'));
+  assert.ok(svelte.some((f) => f.relativePath === 'src/main.js'));
+  assert.ok(svelte.some((f) => f.relativePath === 'index.html'));
+  assert.ok(svelte.some((f) => f.relativePath === 'package.json'));
+  const app = svelte.find((f) => f.relativePath === 'src/App.svelte');
+  assert.ok(app?.contents.includes('<script>'));
+  assert.ok(app?.contents.includes('Hello from'));
+  assert.ok(app?.contents.includes('<h1>'));
 });
