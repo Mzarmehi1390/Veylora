@@ -1,0 +1,32 @@
+{
+  "Angular Component": {
+    "prefix": "acomp",
+    "body": [
+      "import { Component } from '@angular/core';",
+      "",
+      "@Component({",
+      "  selector: 'app-${1:root}',",
+      "  template: `<h1>${2:Hello}</h1>`,",
+      "  styles: []",
+      "})",
+      "export class ${3:App}Component {",
+      "  $0",
+      "}"
+    ],
+    "description": "Angular component"
+  },
+  "Angular Service": {
+    "prefix": "aserv",
+    "body": [
+      "import { Injectable } from '@angular/core';",
+      "",
+      "@Injectable({",
+      "  providedIn: 'root'",
+      "})",
+      "export class ${1:App}Service {",
+      "  $0",
+      "}"
+    ],
+    "description": "Angular service"
+  }
+}
