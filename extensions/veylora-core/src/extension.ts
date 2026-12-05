@@ -48,7 +48,7 @@ export function activate(context: vscode.ExtensionContext): void {
     void checkAndHintInit();
   }
 
-  output.appendLine('Veylora Core 0.4.48 activated.');
+  output.appendLine('Veylora Core 0.4.49 activated.');
 }
 
 export function deactivate(): void {
@@ -131,7 +131,7 @@ function getDashboardHtml(nonce: string): string {
   </style>
 </head>
 <body>
-  <h1>Veylora <span class="badge">0.4.48</span></h1>
+  <h1>Veylora <span class="badge">0.4.49</span></h1>
   <div class="card">
     <p><strong>Workspace:</strong> ${escapeHtml(folder)}</p>
     <p><strong>AI:</strong> ${escapeHtml(ai.summary)}</p>
@@ -156,7 +156,7 @@ function getDashboardHtml(nonce: string): string {
 }
 
 function escapeHtml(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return s.replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>');
 }
 
 async function createWorkspaceConfig(): Promise<void> {
@@ -303,7 +303,8 @@ async function recommendExtensions(): Promise<void> {
     helm: ['ms-kubernetes-tools.vscode-kubernetes-tools'],
     deno: ['denoland.vscode-deno'],
     bun: ['oven-sh.bun-vscode'],
-    vue: ['Vue.volar']
+    vue: ['Vue.volar'],
+    svelte: ['svelte.svelte-vscode']
   };
 
   const ids = recommendations[kind] ?? [];
@@ -318,7 +319,7 @@ async function recommendExtensions(): Promise<void> {
 async function showDiagnostics(): Promise<void> {
   output.show();
   output.appendLine(`--- Diagnostics ${new Date().toISOString()} ---`);
-  output.appendLine(`Version: 0.4.48`);
+  output.appendLine(`Version: 0.4.49`);
   output.appendLine(`Folders: ${vscode.workspace.workspaceFolders?.length ?? 0}`);
   output.appendLine(`AI: ${readAiStatus().summary}`);
 }
