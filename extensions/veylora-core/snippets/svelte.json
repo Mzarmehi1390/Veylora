@@ -1,0 +1,14 @@
+{
+  "Hello Svelte": {
+    "prefix": "hello",
+    "body": [
+      "<script>",
+      "  let message = 'Hello from ${1:Svelte}';",
+      "</script>",
+      "",
+      "<h1>{message}</h1>",
+      ""
+    ],
+    "description": "Simple Svelte greeting"
+  }
+}
