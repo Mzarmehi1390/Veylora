@@ -156,7 +156,7 @@ function getDashboardHtml(nonce: string): string {
 }
 
 function escapeHtml(s: string): string {
-  return s.replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>');
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 async function createWorkspaceConfig(): Promise<void> {
