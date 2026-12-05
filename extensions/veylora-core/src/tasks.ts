@@ -4,13 +4,14 @@ export type ProjectKind =
   | 'python' | 'node' | 'typescript' | 'rust' | 'go' | 'java' | 'cpp' | 'csharp'
   | 'php' | 'ruby' | 'kotlin' | 'swift' | 'dart' | 'zig' | 'elixir' | 'lua'
   | 'julia' | 'scala' | 'haskell' | 'nim' | 'crystal' | 'r' | 'perl' | 'clojure'
-  | 'ocaml' | 'fsharp' | 'erlang' | 'groovy' | 'shell' | 'powershell' | 'docker' | 'terraform' | 'kubernetes' | 'ansible' | 'helm' | 'deno' | 'bun' | 'vue' | 'web' | 'unknown';
+  | 'ocaml' | 'fsharp' | 'erlang' | 'groovy' | 'shell' | 'powershell' | 'docker' | 'terraform' | 'kubernetes' | 'ansible' | 'helm' | 'deno' | 'bun' | 'vue' | 'svelte' | 'web' | 'unknown';
 
 const MARKERS: Array<[ProjectKind, string[]]> = [
   ['python', ['requirements.txt', 'pyproject.toml', 'src/main.py']],
   ['typescript', ['tsconfig.json', 'src/index.ts']],
   ['bun', ['bunfig.toml', 'package.json']],
   ['vue', ['src/App.vue', 'package.json']],
+  ['svelte', ['src/App.svelte', 'package.json']],
   ['node', ['package.json']],
   ['rust', ['Cargo.toml']],
   ['go', ['go.mod']],
@@ -107,6 +108,7 @@ export function suggestTasks(kind: ProjectKind): { tasks: Array<{ label: string;
     deno: [{ label: 'Run', command: 'deno run main.ts' }, { label: 'Check', command: 'deno check main.ts' }],
     bun: [{ label: 'Run', command: 'bun run index.ts' }, { label: 'Install', command: 'bun install' }],
     vue: [{ label: 'Dev', command: 'npm run dev' }, { label: 'Build', command: 'npm run build' }],
+    svelte: [{ label: 'Dev', command: 'npm run dev' }, { label: 'Build', command: 'npm run build' }],
     web: [{ label: 'Open', command: 'start index.html' }],
     unknown: []
   };
