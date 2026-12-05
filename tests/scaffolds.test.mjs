@@ -13,11 +13,11 @@ import {
 
 const context = { projectName: 'My App', displayName: 'My App' };
 
-test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, Docker, Terraform, Kubernetes, Ansible, Helm, Deno, Bun, Vue, Svelte, React, Angular, and local web', () => {
+test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, Docker, Terraform, Kubernetes, Ansible, Helm, Deno, Bun, Vue, Svelte, React, Angular, SolidJS, and local web', () => {
   const scaffolds = listScaffolds();
   assert.deepEqual(
     scaffolds.map((item) => item.id),
-    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp', 'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'lua', 'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'docker', 'terraform', 'kubernetes', 'ansible', 'helm', 'deno', 'bun', 'vue', 'svelte', 'react', 'angular', 'web']
+    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp', 'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'lua', 'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'docker', 'terraform', 'kubernetes', 'ansible', 'helm', 'deno', 'bun', 'vue', 'svelte', 'react', 'angular', 'solid', 'web']
   );
   assert.equal(scaffolds.find((item) => item.id === 'python')?.openPath, 'src/main.py');
   assert.equal(scaffolds.find((item) => item.id === 'fsharp')?.openPath, 'Program.fs');
@@ -36,6 +36,7 @@ test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, P
   assert.equal(scaffolds.find((item) => item.id === 'svelte')?.openPath, 'src/App.svelte');
   assert.equal(scaffolds.find((item) => item.id === 'react')?.openPath, 'src/App.jsx');
   assert.equal(scaffolds.find((item) => item.id === 'angular')?.openPath, 'src/app/app.component.ts');
+  assert.equal(scaffolds.find((item) => item.id === 'solid')?.openPath, 'src/App.tsx');
   assert.equal(scaffolds.find((item) => item.id === 'web')?.openPath, 'index.html');
 });
 
@@ -183,5 +184,16 @@ test('angular scaffold is local-only', () => {
   assert.ok(angular.some((f) => f.relativePath === 'package.json'));
   const app = angular.find((f) => f.relativePath === 'src/app/app.component.ts');
   assert.ok(app?.contents.includes('@Component'));
+  assert.ok(app?.contents.includes('Hello from'));
+});
+
+test('solid scaffold is local-only', () => {
+  const solid = renderScaffold('solid', context);
+  assert.ok(solid.some((f) => f.relativePath === 'src/App.tsx'));
+  assert.ok(solid.some((f) => f.relativePath === 'src/index.tsx'));
+  assert.ok(solid.some((f) => f.relativePath === 'index.html'));
+  assert.ok(solid.some((f) => f.relativePath === 'package.json'));
+  const app = solid.find((f) => f.relativePath === 'src/App.tsx');
+  assert.ok(app?.contents.includes('createSignal'));
   assert.ok(app?.contents.includes('Hello from'));
 });
