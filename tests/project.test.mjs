@@ -72,9 +72,10 @@ test('veylora-core package declares expected commands and themes', () => {
   assert.ok(snippetLangs.includes('svelte'));
   assert.ok(snippetLangs.includes('javascriptreact'));
   assert.ok(snippetLangs.includes('astro'));
+  assert.ok(snippetLangs.includes('typescript')); // for qwik
 });
 
-test('walkthrough mentions Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, Docker, Terraform, Kubernetes, Ansible, Helm, Deno, Bun, Vue, Svelte, React, Angular, Solid, Preact and Astro scaffolds', () => {
+test('walkthrough mentions Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, Docker, Terraform, Kubernetes, Ansible, Helm, Deno, Bun, Vue, Svelte, React, Angular, Solid, Preact, Astro and Qwik scaffolds', () => {
   const walkthrough = corePkg.contributes.walkthroughs[0];
   const scaffoldStep = walkthrough.steps.find((s) => s.id === 'scaffold');
   assert.ok(scaffoldStep.description.includes('Zig'));
@@ -108,4 +109,5 @@ test('walkthrough mentions Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal
   assert.ok(scaffoldStep.description.includes('Solid'));
   assert.ok(scaffoldStep.description.includes('Preact'));
   assert.ok(scaffoldStep.description.includes('Astro'));
+  assert.ok(scaffoldStep.description.includes('Qwik'));
 });
