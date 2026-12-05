@@ -68,9 +68,10 @@ test('veylora-core package declares expected commands and themes', () => {
   assert.ok(snippetLangs.includes('dockerfile'));
   assert.ok(snippetLangs.includes('terraform'));
   assert.ok(snippetLangs.includes('yaml'));
+  assert.ok(snippetLangs.includes('vue'));
 });
 
-test('walkthrough mentions Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, Docker, Terraform, Kubernetes, Ansible, Helm, Deno and Bun scaffolds', () => {
+test('walkthrough mentions Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, Docker, Terraform, Kubernetes, Ansible, Helm, Deno, Bun and Vue scaffolds', () => {
   const walkthrough = corePkg.contributes.walkthroughs[0];
   const scaffoldStep = walkthrough.steps.find((s) => s.id === 'scaffold');
   assert.ok(scaffoldStep.description.includes('Zig'));
@@ -97,4 +98,5 @@ test('walkthrough mentions Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal
   assert.ok(scaffoldStep.description.includes('Helm'));
   assert.ok(scaffoldStep.description.includes('Deno'));
   assert.ok(scaffoldStep.description.includes('Bun'));
+  assert.ok(scaffoldStep.description.includes('Vue'));
 });

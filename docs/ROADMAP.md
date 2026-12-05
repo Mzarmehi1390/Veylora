@@ -72,6 +72,7 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 - [x] Core 0.4.45: Helm project scaffold + tasks detection for Chart.yaml/values.yaml + yaml snippets + Kubernetes tools recommendation; dashboard badge synced to 0.4.45
 - [x] Core 0.4.46: Deno project scaffold + tasks detection for deno.json/main.ts + typescript snippets + denoland.vscode-deno recommendation; dashboard badge synced to 0.4.46
 - [x] Core 0.4.47: Bun project scaffold + tasks detection for bunfig.toml/package.json + typescript snippets + oven-sh.bun-vscode recommendation; dashboard badge synced to 0.4.47
+- [x] Core 0.4.48: Vue project scaffold + tasks detection for src/App.vue/package.json + vue snippets + Vue.volar recommendation; dashboard badge synced to 0.4.48
 - [ ] Open VSX publish for `veylora-core` when ready
 - [ ] Installers — signed or portable archives after workbench compile is reliable
 
@@ -84,4 +85,4 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 
 ## Notes
 
-Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: **0.4.47** (Bun scaffold complete). Compile job now targets Ubuntu 26.04 (resolute) package layout. Dashboard badge and diagnostics version are in sync. Typecheck and integration tests green after restoring the complete package.json, extension.ts, scaffolds.ts and tasks.ts entrypoints.
+Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: **0.4.48** (Vue scaffold complete). Compile job now targets Ubuntu 26.04 (resolute) package layout. Dashboard badge and diagnostics version are in sync. Typecheck and integration tests green after restoring the complete package.json, extension.ts, scaffolds.ts and tasks.ts entrypoints.
