@@ -1,0 +1,17 @@
+{
+  "Astro Page": {
+    "prefix": "apg",
+    "body": [
+      "---",
+      "const title = '${1:Title}';",
+      "---",
+      "<html>",
+      "  <head><title>{title}</title></head>",
+      "  <body>",
+      "    $0",
+      "  </body>",
+      "</html>"
+    ],
+    "description": "Astro page with frontmatter"
+  }
+}
