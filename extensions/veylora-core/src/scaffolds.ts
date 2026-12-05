@@ -1,7 +1,7 @@
 export const SCAFFOLD_IDS = [
   'python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp',
   'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'lua',
-  'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'docker', 'terraform', 'kubernetes', 'ansible', 'helm', 'deno', 'bun', 'vue', 'svelte', 'react', 'angular', 'solid', 'preact', 'web'
+  'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'docker', 'terraform', 'kubernetes', 'ansible', 'helm', 'deno', 'bun', 'vue', 'svelte', 'react', 'angular', 'solid', 'preact', 'astro', 'web'
 ] as const;
 
 export type ScaffoldId = typeof SCAFFOLD_IDS[number];
@@ -67,6 +67,7 @@ const META: Record<ScaffoldId, ScaffoldMeta> = {
   angular: { id: 'angular', label: 'Angular', detail: 'src/app/app.component.ts + package.json', openPath: 'src/app/app.component.ts' },
   solid: { id: 'solid', label: 'Solid', detail: 'src/App.jsx + package.json', openPath: 'src/App.jsx' },
   preact: { id: 'preact', label: 'Preact', detail: 'src/App.jsx + package.json', openPath: 'src/App.jsx' },
+  astro: { id: 'astro', label: 'Astro', detail: 'src/pages/index.astro + package.json', openPath: 'src/pages/index.astro' },
   web: { id: 'web', label: 'Static Web', detail: 'index.html + style.css', openPath: 'index.html' }
 };
 
@@ -319,45 +320,6 @@ export function renderScaffold(id: ScaffoldId, ctx: ScaffoldContext): ScaffoldFi
         file('src/main.jsx', `import { render } from 'preact';\nimport App from './App.jsx';\n\nrender(<App />, document.getElementById('app'));\n`),
         file('package.json', JSON.stringify({ name, version: '0.1.0', type: 'module', scripts: { dev: 'vite', build: 'vite build' }, dependencies: { preact: '^10.25.0' }, devDependencies: { '@preact/preset-vite': '^2.9.0', vite: '^5.0.0' } }, null, 2) + '\n')
       ];
-    case 'web':
+    case 'astro':
       return [
-        file('index.html', `<!DOCTYPE html>\n<html><head><title>${display}</title></head><body><h1>${display}</h1></body></html>\n`),
-        file('style.css', `body { font-family: system-ui, sans-serif; }\n`)
-      ];
-    default:
-      return [];
-  }
-}
-
-export function planScaffold(files: ScaffoldFile[], existing: string[]): { create: ScaffoldFile[]; skip: ScaffoldFile[] } {
-  const existingSet = new Set(existing);
-  const create: ScaffoldFile[] = [];
-  const skip: ScaffoldFile[] = [];
-  for (const f of files) {
-    if (existingSet.has(f.relativePath)) {
-      skip.push(f);
-    } else {
-      create.push(f);
-    }
-  }
-  return { create, skip };
-}
-
-export function applyScaffoldMarker(
-  doc: Record<string, unknown>,
-  id: ScaffoldId,
-  timestamp: string
-): { ok: true; document: Record<string, unknown> } | { ok: false } {
-  const next = { ...doc, scaffold: id, scaffoldedAt: timestamp, schema: 2 };
-  return { ok: true, document: next };
-}
-
-export function buildWorkspaceConfig(opts: { name: string; createdAt: string; modern: boolean }): Record<string, unknown> {
-  return {
-    schema: 2,
-    name: opts.name,
-    createdAt: opts.createdAt,
-    modernDefaults: opts.modern,
-    version: '0.4.53'
-  };
-}
+        file('index.html', `<!DOCTYPE html>\n<html lang=\
