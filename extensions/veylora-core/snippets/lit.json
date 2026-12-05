@@ -1,1 +1,21 @@
-PLACEHOLDER
+{
+  "Hello Lit": {
+    "prefix": "lit-hello",
+    "body": [
+      "import { LitElement, html, css } from 'lit';",
+      "",
+      "class ${1:MyElement} extends LitElement {",
+      "  static styles = css`",
+      "    h1 { color: #333; }",
+      "  `;",
+      "",
+      "  render() {",
+      "    return html`<h1>Hello from ${2:Veylora}</h1>`;",
+      "  }",
+      "}",
+      "",
+      "customElements.define('${3:my-element}', ${1:MyElement});"
+    ],
+    "description": "Lit web component starter"
+  }
+}
