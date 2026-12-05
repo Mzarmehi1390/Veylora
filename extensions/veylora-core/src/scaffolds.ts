@@ -299,7 +299,7 @@ export function renderScaffold(id: ScaffoldId, ctx: ScaffoldContext): ScaffoldFi
     case 'angular':
       return [
         file('index.html', `<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>${display}</title>\n</head>\n<body>\n  <app-root></app-root>\n  <script type="module" src="/src/main.ts"></script>\n</body>\n</html>\n`),
-        file('src/app/app.component.ts', `import { Component } from '@angular/core';\n\n@Component({\n  selector: 'app-root',\n  template: \\`<h1>Hello from ${display}</h1>\\`,\n  styles: []\n})\nexport class AppComponent {\n  title = 'Hello from ${display}';\n}\n`),
+        file('src/app/app.component.ts', 'import { Component } from \'@angular/core\';\n\n@Component({\n  selector: \'app-root\',\n  template: \'<h1>Hello from ' + display + '</h1>\',\n  styles: []\n})\nexport class AppComponent {\n  title = \'Hello from ' + display + '\';\n}\n'),
         file('src/main.ts', `import { bootstrapApplication } from '@angular/platform-browser';\nimport { AppComponent } from './app/app.component';\n\nbootstrapApplication(AppComponent)\n  .catch(err => console.error(err));\n`),
         file('package.json', JSON.stringify({ name, version: '0.1.0', scripts: { start: 'ng serve', build: 'ng build' }, dependencies: { '@angular/core': '^18.0.0', '@angular/platform-browser': '^18.0.0' }, devDependencies: { '@angular/cli': '^18.0.0', typescript: '^5.4.0' } }, null, 2) + '\n')
       ];
