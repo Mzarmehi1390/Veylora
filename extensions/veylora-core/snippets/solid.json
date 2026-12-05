@@ -1,0 +1,21 @@
+{
+  "Solid component": {
+    "prefix": "scomp",
+    "body": [
+      "import { createSignal } from 'solid-js';",
+      "",
+      "export default function ${1:Component}() {",
+      "  const [${2:count}, set${2/(.*)/${1:/capitalize}/}] = createSignal(0);",
+      "  return <div>$0</div>;",
+      "}"
+    ],
+    "description": "SolidJS functional component with signal"
+  },
+  "createSignal": {
+    "prefix": "ssig",
+    "body": [
+      "const [${1:value}, set${1/(.*)/${1:/capitalize}/}] = createSignal(${2:0});"
+    ],
+    "description": "SolidJS createSignal"
+  }
+}
