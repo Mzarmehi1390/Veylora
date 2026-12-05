@@ -4,7 +4,7 @@ export type ProjectKind =
   | 'python' | 'node' | 'typescript' | 'rust' | 'go' | 'java' | 'cpp' | 'csharp'
   | 'php' | 'ruby' | 'kotlin' | 'swift' | 'dart' | 'zig' | 'elixir' | 'lua'
   | 'julia' | 'scala' | 'haskell' | 'nim' | 'crystal' | 'r' | 'perl' | 'clojure'
-  | 'ocaml' | 'fsharp' | 'erlang' | 'groovy' | 'shell' | 'powershell' | 'docker' | 'terraform' | 'kubernetes' | 'ansible' | 'helm' | 'deno' | 'bun' | 'vue' | 'svelte' | 'react' | 'angular' | 'solid' | 'preact' | 'web' | 'unknown';
+  | 'ocaml' | 'fsharp' | 'erlang' | 'groovy' | 'shell' | 'powershell' | 'docker' | 'terraform' | 'kubernetes' | 'ansible' | 'helm' | 'deno' | 'bun' | 'vue' | 'svelte' | 'react' | 'angular' | 'solid' | 'preact' | 'astro' | 'web' | 'unknown';
 
 const MARKERS: Array<[ProjectKind, string[]]> = [
   ['python', ['requirements.txt', 'pyproject.toml', 'src/main.py']],
@@ -16,6 +16,7 @@ const MARKERS: Array<[ProjectKind, string[]]> = [
   ['angular', ['src/app/app.component.ts', 'package.json']],
   ['solid', ['src/App.jsx', 'package.json']],
   ['preact', ['src/App.jsx', 'package.json']],
+  ['astro', ['src/pages/index.astro', 'package.json']],
   ['node', ['package.json']],
   ['rust', ['Cargo.toml']],
   ['go', ['go.mod']],
@@ -117,6 +118,7 @@ export function suggestTasks(kind: ProjectKind): { tasks: Array<{ label: string;
     angular: [{ label: 'Start', command: 'ng serve' }, { label: 'Build', command: 'ng build' }],
     solid: [{ label: 'Dev', command: 'npm run dev' }, { label: 'Build', command: 'npm run build' }],
     preact: [{ label: 'Dev', command: 'npm run dev' }, { label: 'Build', command: 'npm run build' }],
+    astro: [{ label: 'Dev', command: 'npm run dev' }, { label: 'Build', command: 'npm run build' }],
     web: [{ label: 'Open', command: 'start index.html' }],
     unknown: []
   };
