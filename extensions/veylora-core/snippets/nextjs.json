@@ -1,1 +1,11 @@
-PLACEHOLDER_SNIPPET
+{
+  "Hello Next.js": {
+    "prefix": "next-hello",
+    "body": [
+      "export default function Page() {",
+      "  return <h1>Hello from ${1:Veylora}</h1>;",
+      "}"
+    ],
+    "description": "Basic Next.js page"
+  }
+}
