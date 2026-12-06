@@ -312,7 +312,7 @@ async function recommendExtensions(): Promise<void> {
     astro: ['astro-build.astro-vscode'],
     lit: ['runem.lit-plugin'],
     qwik: ['qwikdev.qwik'],
-    nextjs: ['ms-vscode.vscode-typescript-next']
+    nextjs: ['ms-vscode.vscode-typescript-next'],
     remix: ['remix-run.remix-vscode'],
   };
 
