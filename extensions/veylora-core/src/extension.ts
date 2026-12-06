@@ -48,7 +48,7 @@ export function activate(context: vscode.ExtensionContext): void {
     void checkAndHintInit();
   }
 
-  output.appendLine('Veylora Core 0.4.56 activated.');
+  output.appendLine('Veylora Core 0.4.57 activated.');
 }
 
 export function deactivate(): void {
@@ -131,7 +131,7 @@ function getDashboardHtml(nonce: string): string {
   </style>
 </head>
 <body>
-  <h1>Veylora <span class="badge">0.4.56</span></h1>
+  <h1>Veylora <span class="badge">0.4.57</span></h1>
   <div class="card">
     <p><strong>Workspace:</strong> ${escapeHtml(folder)}</p>
     <p><strong>AI:</strong> ${escapeHtml(ai.summary)}</p>
@@ -311,7 +311,8 @@ async function recommendExtensions(): Promise<void> {
     preact: ['preactjs.preact-vscode'],
     astro: ['astro-build.astro-vscode'],
     lit: ['runem.lit-plugin'],
-    qwik: ['qwikdev.qwik']
+    qwik: ['qwikdev.qwik'],
+    nextjs: ['ms-vscode.vscode-typescript-next']
   };
 
   const ids = recommendations[kind] ?? [];
@@ -326,7 +327,7 @@ async function recommendExtensions(): Promise<void> {
 async function showDiagnostics(): Promise<void> {
   output.show();
   output.appendLine(`--- Diagnostics ${new Date().toISOString()} ---`);
-  output.appendLine(`Version: 0.4.56`);
+  output.appendLine(`Version: 0.4.57`);
   output.appendLine(`Folders: ${vscode.workspace.workspaceFolders?.length ?? 0}`);
   output.appendLine(`AI: ${readAiStatus().summary}`);
 }
