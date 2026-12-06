@@ -1,0 +1,17 @@
+{
+  "Hello Lit": {
+    "prefix": "lit-hello",
+    "body": [
+      "import { LitElement, html } from 'lit';",
+      "",
+      "export class MyElement extends LitElement {",
+      "  render() {",
+      "    return html`<h1>Hello from ${1:Veylora}</h1>`;",
+      "  }",
+      "}",
+      "",
+      "customElements.define('my-element', MyElement);"
+    ],
+    "description": "Basic Lit element"
+  }
+}
