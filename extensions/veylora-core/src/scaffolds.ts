@@ -1,7 +1,7 @@
 export const SCAFFOLD_IDS = [
   'python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp',
   'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'lua',
-  'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'docker', 'terraform', 'kubernetes', 'ansible', 'helm', 'deno', 'bun', 'vue', 'svelte', 'react', 'angular', 'solid', 'preact', 'astro', 'lit', 'qwik', 'nextjs', 'remix', 'nuxt', 'web'
+  'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'docker', 'terraform', 'kubernetes', 'ansible', 'helm', 'deno', 'bun', 'vue', 'svelte', 'react', 'angular', 'solid', 'preact', 'astro', 'lit', 'qwik', 'nextjs', 'remix', 'nuxt', 'sveltekit', 'web'
 ] as const;
 
 export type ScaffoldId = typeof SCAFFOLD_IDS[number];
@@ -73,6 +73,7 @@ const META: Record<ScaffoldId, ScaffoldMeta> = {
   nextjs: { id: 'nextjs', label: 'Next.js', detail: 'app/page.tsx + package.json + next.config.js', openPath: 'app/page.tsx' },
   remix: { id: 'remix', label: 'Remix', detail: 'app/routes/_index.tsx + package.json + remix.config.js', openPath: 'app/routes/_index.tsx' },
   nuxt: { id: 'nuxt', label: 'Nuxt', detail: 'app.vue + nuxt.config.ts + package.json', openPath: 'app.vue' },
+  sveltekit: { id: 'sveltekit', label: 'SvelteKit', detail: 'src/routes/+page.svelte + svelte.config.js + package.json', openPath: 'src/routes/+page.svelte' },
   web: { id: 'web', label: 'Static Web', detail: 'index.html + style.css', openPath: 'index.html' }
 };
 
@@ -301,59 +302,64 @@ export function renderScaffold(id: ScaffoldId, ctx: ScaffoldContext): ScaffoldFi
       return [
         file('index.html', `<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>${display}</title>\n</head>\n<body>\n  <div id="app"></div>\n  <script type="module" src="/src/main.jsx"></script>\n</body>\n</html>\n`),
         file('src/App.jsx', `export default function App() {\n  return <h1>Hello from ${display}</h1>;\n}\n`),
-        file('src/main.jsx', `import React from 'react';\nimport ReactDOM from 'react-dom/client';\nimport App from './App.jsx';\n\nReactDOM.createRoot(document.getElementById('app')).render(\n  <React.StrictMode>\n    <App />\n  </React.StrictMode>\n);\n`),
-        file('package.json', JSON.stringify({ name, version: '0.1.0', type: 'module', scripts: { dev: 'vite', build: 'vite build' }, dependencies: { react: '^19.0.0', 'react-dom': '^19.0.0' }, devDependencies: { '@vitejs/plugin-react': '^4.0.0', vite: '^5.0.0' } }, null, 2) + '\n')
+        file('src/main.jsx', `import React from 'react';\nimport { createRoot } from 'react-dom/client';\nimport App from './App';\n\ncreateRoot(document.getElementById('app')).render(<App />);\n`),
+        file('package.json', JSON.stringify({ name, version: '0.1.0', type: 'module', scripts: { dev: 'vite', build: 'vite build' }, dependencies: { react: '^18.0.0', 'react-dom': '^18.0.0' }, devDependencies: { '@vitejs/plugin-react': '^4.0.0', vite: '^5.0.0' } }, null, 2) + '\n')
       ];
     case 'angular':
       return [
         file('src/app/app.component.ts', `import { Component } from '@angular/core';\n\n@Component({\n  selector: 'app-root',\n  template: '<h1>Hello from ${display}</h1>'\n})\nexport class AppComponent {}\n`),
-        file('package.json', JSON.stringify({ name, version: '0.1.0', scripts: { start: 'ng serve', build: 'ng build' }, dependencies: { '@angular/core': '^18.0.0', '@angular/platform-browser': '^18.0.0' } }, null, 2) + '\n')
+        file('package.json', JSON.stringify({ name, version: '0.1.0', scripts: { start: 'ng serve', build: 'ng build' }, dependencies: { '@angular/core': '^18.0.0' } }, null, 2) + '\n')
       ];
     case 'solid':
       return [
         file('src/App.jsx', `export default function App() {\n  return <h1>Hello from ${display}</h1>;\n}\n`),
-        file('package.json', JSON.stringify({ name, version: '0.1.0', type: 'module', scripts: { dev: 'vite', build: 'vite build' }, dependencies: { 'solid-js': '^1.9.0' }, devDependencies: { 'vite-plugin-solid': '^2.0.0', vite: '^5.0.0' } }, null, 2) + '\n')
+        file('package.json', JSON.stringify({ name, version: '0.1.0', type: 'module', scripts: { dev: 'vite', build: 'vite build' }, dependencies: { 'solid-js': '^1.0.0' }, devDependencies: { 'vite-plugin-solid': '^2.0.0', vite: '^5.0.0' } }, null, 2) + '\n')
       ];
     case 'preact':
       return [
         file('src/App.jsx', `export default function App() {\n  return <h1>Hello from ${display}</h1>;\n}\n`),
-        file('package.json', JSON.stringify({ name, version: '0.1.0', type: 'module', scripts: { dev: 'vite', build: 'vite build' }, dependencies: { preact: '^10.25.0' }, devDependencies: { '@preact/preset-vite': '^2.0.0', vite: '^5.0.0' } }, null, 2) + '\n')
+        file('package.json', JSON.stringify({ name, version: '0.1.0', type: 'module', scripts: { dev: 'vite', build: 'vite build' }, dependencies: { preact: '^10.0.0' }, devDependencies: { '@preact/preset-vite': '^2.0.0', vite: '^5.0.0' } }, null, 2) + '\n')
       ];
     case 'astro':
       return [
-        file('src/pages/index.astro', `---\nconst greeting = 'Hello from ${display}';\n---\n<html>\n  <body>\n    <h1>{greeting}</h1>\n  </body>\n</html>\n`),
-        file('package.json', JSON.stringify({ name, version: '0.1.0', type: 'module', scripts: { dev: 'astro dev', build: 'astro build' }, dependencies: { astro: '^4.16.0' } }, null, 2) + '\n')
+        file('src/pages/index.astro', `---\nconst message = 'Hello from ${display}';\n---\n<html><body><h1>{message}</h1></body></html>\n`),
+        file('package.json', JSON.stringify({ name, version: '0.1.0', type: 'module', scripts: { dev: 'astro dev', build: 'astro build' }, dependencies: { astro: '^4.0.0' } }, null, 2) + '\n')
       ];
     case 'lit':
       return [
-        file('src/my-element.js', `import { LitElement, html } from 'lit';\nexport class MyElement extends LitElement {\n  render() { return html`<h1>Hello from ${display}</h1>`; }\n}\ncustomElements.define('my-element', MyElement);\n`),
-        file('package.json', JSON.stringify({ name, version: '0.1.0', type: 'module', scripts: { dev: 'vite', build: 'vite build' }, dependencies: { lit: '^3.2.0' }, devDependencies: { vite: '^5.0.0' } }, null, 2) + '\n')
+        file('src/my-element.js', `import { LitElement, html } from 'lit';\n\nclass MyElement extends LitElement {\n  render() {\n    return html\`<h1>Hello from ${display}</h1>\`;\n  }\n}\ncustomElements.define('my-element', MyElement);\n`),
+        file('package.json', JSON.stringify({ name, version: '0.1.0', type: 'module', dependencies: { lit: '^3.0.0' } }, null, 2) + '\n')
       ];
     case 'qwik':
       return [
-        file('src/routes/index.tsx', `import { component$ } from '@builder.io/qwik';\nexport default component$(() => {\n  return <h1>Hello from ${display}</h1>;\n});\n`),
-        file('package.json', JSON.stringify({ name, version: '0.1.0', type: 'module', scripts: { dev: 'vite', build: 'vite build' }, dependencies: { '@builder.io/qwik': '^1.9.0' }, devDependencies: { vite: '^5.0.0' } }, null, 2) + '\n')
+        file('src/routes/index.tsx', `import { component$ } from '@builder.io/qwik';\n\nexport default component$(() => {\n  return <h1>Hello from ${display}</h1>;\n});\n`),
+        file('package.json', JSON.stringify({ name, version: '0.1.0', private: true, scripts: { dev: 'vite', build: 'vite build' }, dependencies: { '@builder.io/qwik': '^1.0.0' } }, null, 2) + '\n')
       ];
     case 'nextjs':
       return [
         file('app/page.tsx', `export default function Page() {\n  return <h1>Hello from ${display}</h1>;\n}\n`),
         file('next.config.js', `/** @type {import('next').NextConfig} */\nconst nextConfig = {};\nmodule.exports = nextConfig;\n`),
-        file('package.json', JSON.stringify({ name, version: '0.1.0', scripts: { dev: 'next dev', build: 'next build', start: 'next start' }, dependencies: { next: '^15.0.0', react: '^19.0.0', 'react-dom': '^19.0.0' }, devDependencies: { typescript: '^5.6.0' } }, null, 2) + '\n'),
-        file('tsconfig.json', JSON.stringify({ compilerOptions: { strict: true, target: 'ES2022', jsx: 'preserve', module: 'esnext', moduleResolution: 'bundler' } }, null, 2) + '\n')
+        file('package.json', JSON.stringify({ name, version: '0.1.0', private: true, scripts: { dev: 'next dev', build: 'next build', start: 'next start' }, dependencies: { next: '^14.0.0', react: '^18.0.0', 'react-dom': '^18.0.0' } }, null, 2) + '\n')
       ];
     case 'remix':
       return [
         file('app/routes/_index.tsx', `export default function Index() {\n  return <h1>Hello from ${display}</h1>;\n}\n`),
-        file('app/root.tsx', `import type { LinksFunction } from "@remix-run/node";\nexport default function App() {\n  return <html><body><Outlet /></body></html>;\n}\n`),
-        file('remix.config.js', `/** @type {import('@remix-run/dev').AppConfig} */\nmodule.exports = { ignoredRouteFiles: ["**/.*"] };\n`),
-        file('package.json', JSON.stringify({ name, version: '0.1.0', scripts: { dev: 'remix dev', build: 'remix build', start: 'remix-serve build' }, dependencies: { '@remix-run/node': '^2.15.0', '@remix-run/react': '^2.15.0', react: '^19.0.0', 'react-dom': '^19.0.0' }, devDependencies: { '@remix-run/dev': '^2.15.0', typescript: '^5.6.0' } }, null, 2) + '\n'),
-        file('tsconfig.json', JSON.stringify({ compilerOptions: { strict: true, target: 'ES2022', jsx: 'react-jsx', module: 'esnext', moduleResolution: 'bundler' } }, null, 2) + '\n')
+        file('remix.config.js', `/** @type {import('@remix-run/dev').AppConfig} */\nmodule.exports = {\n  ignoredRouteFiles: ["**/.*"]\n};\n`),
+        file('package.json', JSON.stringify({ name, version: '0.1.0', private: true, sideEffects: false, scripts: { dev: 'remix dev', build: 'remix build', start: 'remix-serve build' }, dependencies: { '@remix-run/node': '^2.0.0', '@remix-run/react': '^2.0.0', '@remix-run/serve': '^2.0.0', react: '^18.0.0', 'react-dom': '^18.0.0' }, devDependencies: { '@remix-run/dev': '^2.0.0' } }, null, 2) + '\n')
       ];
     case 'nuxt':
       return [
         file('app.vue', `<template>\n  <div>\n    <h1>{{ message }}</h1>\n  </div>\n</template>\n\n<script setup>\nconst message = 'Hello from ${display}';\n</script>\n`),
         file('nuxt.config.ts', `export default defineNuxtConfig({\n  compatibilityDate: '2024-11-01',\n  devtools: { enabled: true }\n});\n`),
         file('package.json', JSON.stringify({ name, version: '0.1.0', private: true, scripts: { dev: 'nuxt dev', build: 'nuxt build', start: 'nuxt start', preview: 'nuxt preview' }, dependencies: { nuxt: '^3.14.0', vue: '^3.5.0' } }, null, 2) + '\n')
+      ];
+    case 'sveltekit':
+      return [
+        file('src/routes/+page.svelte', `<script>\n  let message = 'Hello from ${display}';\n</script>\n\n<h1>{message}</h1>\n`),
+        file('src/app.html', `<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="utf-8" />\n  <link rel="icon" href="%sveltekit.assets%/favicon.png" />\n  <meta name="viewport" content="width=device-width" />\n  %sveltekit.head%\n</head>\n<body data-sveltekit-preload-data="hover">\n  <div style="display: contents">%sveltekit.body%</div>\n</body>\n</html>\n`),
+        file('svelte.config.js', `import adapter from '@sveltejs/adapter-auto';\nimport { vitePreprocess } from '@sveltejs/kit/vite';\n\n/** @type {import('@sveltejs/kit').Config} */\nconst config = {\n  preprocess: vitePreprocess(),\n  kit: {\n    adapter: adapter()\n  }\n};\n\nexport default config;\n`),
+        file('vite.config.js', `import { sveltekit } from '@sveltejs/kit/vite';\nimport { defineConfig } from 'vite';\n\nexport default defineConfig({\n  plugins: [sveltekit()]\n});\n`),
+        file('package.json', JSON.stringify({ name, version: '0.1.0', private: true, type: 'module', scripts: { dev: 'vite dev', build: 'vite build', preview: 'vite preview' }, devDependencies: { '@sveltejs/adapter-auto': '^3.0.0', '@sveltejs/kit': '^2.0.0', '@sveltejs/vite-plugin-svelte': '^4.0.0', svelte: '^5.0.0', vite: '^5.0.0' } }, null, 2) + '\n')
       ];
     case 'web':
       return [
@@ -380,17 +386,23 @@ export function applyScaffoldMarker(
   doc: Record<string, unknown>,
   id: ScaffoldId,
   timestamp: string
-): { ok: true; document: Record<string, unknown> } | { ok: false } {
-  const next = { ...doc, scaffold: id, scaffoldedAt: timestamp, schema: 2 };
-  return { ok: true, document: next };
+): Record<string, unknown> {
+  return {
+    ...doc,
+    veylora: {
+      ...(doc.veylora as object || {}),
+      scaffold: id,
+      scaffoldedAt: timestamp
+    }
+  };
 }
 
-export function buildWorkspaceConfig(opts: { name: string; createdAt: string; modern: boolean }): Record<string, unknown> {
-  return {
-    schema: 2,
-    name: opts.name,
-    createdAt: opts.createdAt,
-    modernDefaults: opts.modern,
-    version: '0.4.59'
+export function buildWorkspaceConfig(id: ScaffoldId, timestamp: string): string {
+  const config = {
+    schemaVersion: 2,
+    scaffold: id,
+    createdAt: timestamp,
+    modernDefaults: true
   };
+  return JSON.stringify(config, null, 2) + '\n';
 }
