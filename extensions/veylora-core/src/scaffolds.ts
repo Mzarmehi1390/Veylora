@@ -201,7 +201,7 @@ export function renderScaffold(id: ScaffoldId, ctx: ScaffoldContext): ScaffoldFi
     case 'nim':
       return [
         file('src/main.nim', `echo "Hello from ${display}"\n`),
-        file(`${name}.nimble', `version = "0.1.0"\n`)
+        file(`${name}.nimble`, `version = "0.1.0"\n`)
       ];
     case 'crystal':
       return [
@@ -228,7 +228,7 @@ export function renderScaffold(id: ScaffoldId, ctx: ScaffoldContext): ScaffoldFi
     case 'fsharp':
       return [
         file('Program.fs', `printfn "Hello from ${display}"\n`),
-        file(`${name}.fsproj', `<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup></Project>\n`)
+        file(`${name}.fsproj`, `<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup></Project>\n`)
       ];
     case 'erlang':
       return [
