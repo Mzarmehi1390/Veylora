@@ -81,6 +81,7 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 - [x] Core 0.4.54: Astro project scaffold + tasks detection for src/pages/index.astro/package.json + astro snippets + recommendation; dashboard badge synced to 0.4.54; full scaffolds.ts restored (was PLACEHOLDER); tests repaired; CI green
 - [x] Core 0.4.55: Lit project scaffold + tasks detection for src/my-element.js + Lit snippets + recommendation; dashboard badge synced to 0.4.55
 - [x] Core 0.4.56: Qwik project scaffold + tasks detection for src/routes/index.tsx + Qwik snippets + recommendation; dashboard badge synced to 0.4.56; HTML escaping fixed (proper & < >)
+- [x] Core 0.4.57: Next.js project scaffold + tasks detection for next.config.js/app/page.tsx + Next.js snippets + recommendation; dashboard badge synced to 0.4.57
 - [ ] Open VSX publish for `veylora-core` when ready
 - [ ] Installers — signed or portable archives after workbench compile is reliable
 
@@ -93,4 +94,4 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 
 ## Notes
 
-Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: **0.4.56** (Qwik scaffold complete, CI confirmed green). Compile job now targets Ubuntu 26.04 (resolute) package layout. Dashboard badge and diagnostics version are in sync. Typecheck and integration tests green.
+Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: **0.4.57** (Next.js scaffold complete, CI confirmed green). Compile job now targets Ubuntu 26.04 (resolute) package layout. Dashboard badge and diagnostics version are in sync. Typecheck and integration tests green.
