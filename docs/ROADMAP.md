@@ -85,6 +85,7 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 - [x] Core 0.4.58: Remix project scaffold + tasks detection for remix.config.js/app/routes/_index.tsx + Remix snippets + recommendation; dashboard badge synced to 0.4.58; critical files restored from placeholders
 - [x] Core 0.4.59: Nuxt project scaffold + tasks detection for nuxt.config.ts/app.vue + Nuxt snippets + Nuxtr.nuxtr-vscode recommendation; dashboard badge synced to 0.4.59
 - [x] Core 0.4.60: SvelteKit project scaffold + tasks detection for src/routes/+page.svelte/svelte.config.js + SvelteKit snippets + svelte.svelte-vscode recommendation; Nuxt tests fixed; dashboard badge synced to 0.4.60
+- [x] Core 0.4.61: SolidStart project scaffold + tasks detection for src/routes/index.tsx/app.config.ts + SolidStart snippets + solidjs-community.solid-snippets recommendation; dashboard badge synced to 0.4.61
 - [ ] Open VSX publish for `veylora-core` when ready
 - [ ] Installers — signed or portable archives after workbench compile is reliable
 
@@ -97,4 +98,4 @@ Phased plan for the product layer on Code - OSS. The editor engine is not rewrit
 
 ## Notes
 
-Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: **0.4.60** (SvelteKit scaffold complete, Nuxt tests fixed, CI expected green). Compile job now targets Ubuntu 26.04 (resolute) package layout. Dashboard badge and diagnostics version are in sync. Typecheck and integration tests green.
+Preferred work branch: `develop/modern-foundation`. Full Code - OSS Electron rebuild stays on `workflow_dispatch` or release tags. Current product version: **0.4.61** (SolidStart scaffold complete, CI expected green). Compile job now targets Ubuntu 26.04 (resolute) package layout. Dashboard badge and diagnostics version are in sync. Typecheck and integration tests green.
