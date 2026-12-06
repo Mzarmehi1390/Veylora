@@ -4,7 +4,7 @@ export type ProjectKind =
   | 'python' | 'node' | 'typescript' | 'rust' | 'go' | 'java' | 'cpp' | 'csharp'
   | 'php' | 'ruby' | 'kotlin' | 'swift' | 'dart' | 'zig' | 'elixir' | 'lua'
   | 'julia' | 'scala' | 'haskell' | 'nim' | 'crystal' | 'r' | 'perl' | 'clojure'
-  | 'ocaml' | 'fsharp' | 'erlang' | 'groovy' | 'shell' | 'powershell' | 'docker' | 'terraform' | 'kubernetes' | 'ansible' | 'helm' | 'deno' | 'bun' | 'vue' | 'svelte' | 'react' | 'angular' | 'solid' | 'preact' | 'astro' | 'lit' | 'qwik' | 'nextjs' | 'remix' | 'nuxt' | 'web' | 'unknown';
+  | 'ocaml' | 'fsharp' | 'erlang' | 'groovy' | 'shell' | 'powershell' | 'docker' | 'terraform' | 'kubernetes' | 'ansible' | 'helm' | 'deno' | 'bun' | 'vue' | 'svelte' | 'react' | 'angular' | 'solid' | 'preact' | 'astro' | 'lit' | 'qwik' | 'nextjs' | 'remix' | 'nuxt' | 'sveltekit' | 'web' | 'unknown';
 
 const MARKERS: Array<[ProjectKind, string[]]> = [
   ['python', ['requirements.txt', 'pyproject.toml', 'src/main.py']],
@@ -22,6 +22,7 @@ const MARKERS: Array<[ProjectKind, string[]]> = [
   ['nextjs', ['next.config.js', 'app/page.tsx', 'package.json']],
   ['remix', ['remix.config.js', 'app/routes/_index.tsx', 'package.json']],
   ['nuxt', ['nuxt.config.ts', 'nuxt.config.js', 'app.vue', 'package.json']],
+  ['sveltekit', ['src/routes/+page.svelte', 'svelte.config.js', 'package.json']],
   ['node', ['package.json']],
   ['rust', ['Cargo.toml']],
   ['go', ['go.mod']],
@@ -129,6 +130,7 @@ export function suggestTasks(kind: ProjectKind): { tasks: Array<{ label: string;
     nextjs: [{ label: 'Dev', command: 'npm run dev' }, { label: 'Build', command: 'npm run build' }],
     remix: [{ label: 'Dev', command: 'npm run dev' }, { label: 'Build', command: 'npm run build' }],
     nuxt: [{ label: 'Dev', command: 'npm run dev' }, { label: 'Build', command: 'npm run build' }],
+    sveltekit: [{ label: 'Dev', command: 'npm run dev' }, { label: 'Build', command: 'npm run build' }],
     web: [{ label: 'Open', command: 'start index.html' }],
     unknown: []
   };
