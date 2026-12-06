@@ -2,7 +2,7 @@
   "name": "veylora-core",
   "displayName": "Veylora Core",
   "description": "First-party workspace, onboarding, diagnostics and modern defaults for Veylora IDE.",
-  "version": "0.4.60",
+  "version": "0.4.61",
   "publisher": "veylora",
   "license": "MIT",
   "engines": {
@@ -332,6 +332,10 @@
       {
         "language": "svelte",
         "path": "./snippets/sveltekit.json"
+      },
+      {
+        "language": "typescriptreact",
+        "path": "./snippets/solidstart.json"
       }
     ],
     "themes": [
@@ -355,7 +359,7 @@
           {
             "id": "scaffold",
             "title": "Scaffold a project",
-            "description": "Add a Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, Docker, Terraform, Kubernetes, Ansible, Helm, Deno, Bun, Vue, Svelte, React, Angular, Solid, Preact, Astro, Lit, Qwik, Next.js, Remix, Nuxt, SvelteKit, or web starter."
+            "description": "Add a Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, Docker, Terraform, Kubernetes, Ansible, Helm, Deno, Bun, Vue, Svelte, React, Angular, Solid, Preact, Astro, Lit, Qwik, Next.js, Remix, Nuxt, SvelteKit, SolidStart, or web starter."
           }
         ]
       }
