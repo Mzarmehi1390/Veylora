@@ -1,0 +1,17 @@
+{
+  "Nuxt Page": {
+    "prefix": "nuxtpage",
+    "body": [
+      "<template>",
+      "  <div>",
+      "    <h1>${1:Hello from Nuxt}</h1>",
+      "  </div>",
+      "</template>",
+      "",
+      "<script setup>",
+      "const message = '${2:Hello}';",
+      "</script>"
+    ],
+    "description": "Basic Nuxt page component"
+  }
+}
