@@ -1,0 +1,18 @@
+{
+  "SolidStart Route": {
+    "prefix": "ssroute",
+    "body": [
+      "import { Title } from '@solidjs/meta';",
+      "",
+      "export default function ${1:Home}() {",
+      "  return (",
+      "    <>",
+      "      <Title>${2:Hello}</Title>",
+      "      <h1>${3:Hello from SolidStart}</h1>",
+      "    </>",
+      "  );",
+      "}"
+    ],
+    "description": "Basic SolidStart route component"
+  }
+}
