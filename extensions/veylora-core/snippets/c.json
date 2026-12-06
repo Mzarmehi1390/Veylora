@@ -1,0 +1,15 @@
+{
+  "C Main": {
+    "prefix": "cmain",
+    "body": [
+      "#include <stdio.h>",
+      "",
+      "int main(void) {",
+      "    printf(\"Hello from ${1:project}\\n\");",
+      "    return 0;",
+      "}",
+      ""
+    ],
+    "description": "Basic C main function"
+  }
+}
