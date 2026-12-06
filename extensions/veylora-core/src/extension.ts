@@ -12,7 +12,7 @@ import {
   sanitizeProjectName
 } from './scaffolds';
 import { configureTasks, detectProjectKind } from './tasks';
-import { pickTargetFolder } from './workspace';
+import { selectWorkspaceFolder } from './workspace';
 
 let dashboardPanel: vscode.WebviewPanel | undefined;
 
@@ -53,7 +53,7 @@ export function deactivate(): void {
   dashboardPanel?.dispose();
 }
 
-function openDashboard(context: vscode.ExtensionContext): void {
+function openDashboard(_context: vscode.ExtensionContext): void {
   if (dashboardPanel) {
     dashboardPanel.reveal(vscode.ViewColumn.One);
     return;
@@ -125,7 +125,7 @@ function escapeHtml(s: string): string {
 }
 
 async function initWorkspace(output: vscode.OutputChannel): Promise<void> {
-  const folder = await pickTargetFolder();
+  const folder = await selectWorkspaceFolder();
   if (!folder) return;
   const configUri = vscode.Uri.joinPath(folder.uri, '.veylora', 'workspace.json');
   try {
@@ -147,7 +147,7 @@ async function newProject(output: vscode.OutputChannel): Promise<void> {
     { placeHolder: 'Choose a project template' }
   );
   if (!picked) return;
-  const folder = await pickTargetFolder();
+  const folder = await selectWorkspaceFolder();
   if (!folder) return;
   const name = await vscode.window.showInputBox({ prompt: 'Project name', value: sanitizeProjectName(folder.name) });
   if (!name) return;
