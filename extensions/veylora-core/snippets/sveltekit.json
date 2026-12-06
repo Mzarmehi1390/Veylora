@@ -1,0 +1,13 @@
+{
+  "SvelteKit Page": {
+    "prefix": "skpage",
+    "body": [
+      "<script>",
+      "  let message = '${1:Hello from SvelteKit}';",
+      "</script>",
+      "",
+      "<h1>{message}</h1>"
+    ],
+    "description": "Basic SvelteKit +page.svelte"
+  }
+}
