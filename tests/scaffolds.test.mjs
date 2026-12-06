@@ -13,11 +13,11 @@ import {
 
 const context = { projectName: 'My App', displayName: 'My App' };
 
-test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, Docker, Terraform, Kubernetes, Ansible, Helm, Deno, Bun, Vue, Svelte, React, Angular, Solid, Preact, Astro, Lit, Qwik, Next.js, Remix, and local web', () => {
+test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, Docker, Terraform, Kubernetes, Ansible, Helm, Deno, Bun, Vue, Svelte, React, Angular, Solid, Preact, Astro, Lit, Qwik, Next.js, Remix, Nuxt, SvelteKit, and local web', () => {
   const scaffolds = listScaffolds();
   assert.deepEqual(
     scaffolds.map((item) => item.id),
-    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp', 'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'lua', 'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'docker', 'terraform', 'kubernetes', 'ansible', 'helm', 'deno', 'bun', 'vue', 'svelte', 'react', 'angular', 'solid', 'preact', 'astro', 'lit', 'qwik', 'nextjs', 'remix', 'web']
+    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp', 'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'lua', 'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'docker', 'terraform', 'kubernetes', 'ansible', 'helm', 'deno', 'bun', 'vue', 'svelte', 'react', 'angular', 'solid', 'preact', 'astro', 'lit', 'qwik', 'nextjs', 'remix', 'nuxt', 'sveltekit', 'web']
   );
   assert.equal(scaffolds.find((item) => item.id === 'python')?.openPath, 'src/main.py');
   assert.equal(scaffolds.find((item) => item.id === 'astro')?.openPath, 'src/pages/index.astro');
@@ -25,6 +25,8 @@ test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, P
   assert.equal(scaffolds.find((item) => item.id === 'qwik')?.openPath, 'src/routes/index.tsx');
   assert.equal(scaffolds.find((item) => item.id === 'nextjs')?.openPath, 'app/page.tsx');
   assert.equal(scaffolds.find((item) => item.id === 'remix')?.openPath, 'app/routes/_index.tsx');
+  assert.equal(scaffolds.find((item) => item.id === 'nuxt')?.openPath, 'app.vue');
+  assert.equal(scaffolds.find((item) => item.id === 'sveltekit')?.openPath, 'src/routes/+page.svelte');
   assert.equal(scaffolds.find((item) => item.id === 'web')?.openPath, 'index.html');
 });
 
@@ -83,5 +85,23 @@ test('nextjs scaffold is local-only', () => {
   assert.ok(nextjs.some((f) => f.relativePath === 'package.json'));
   assert.ok(nextjs.some((f) => f.relativePath === 'next.config.js'));
   const page = nextjs.find((f) => f.relativePath === 'app/page.tsx');
+  assert.ok(page?.contents.includes('Hello from'));
+});
+
+test('nuxt scaffold is local-only', () => {
+  const nuxt = renderScaffold('nuxt', context);
+  assert.ok(nuxt.some((f) => f.relativePath === 'app.vue'));
+  assert.ok(nuxt.some((f) => f.relativePath === 'nuxt.config.ts'));
+  assert.ok(nuxt.some((f) => f.relativePath === 'package.json'));
+  const page = nuxt.find((f) => f.relativePath === 'app.vue');
+  assert.ok(page?.contents.includes('Hello from'));
+});
+
+test('sveltekit scaffold is local-only', () => {
+  const sk = renderScaffold('sveltekit', context);
+  assert.ok(sk.some((f) => f.relativePath === 'src/routes/+page.svelte'));
+  assert.ok(sk.some((f) => f.relativePath === 'svelte.config.js'));
+  assert.ok(sk.some((f) => f.relativePath === 'package.json'));
+  const page = sk.find((f) => f.relativePath === 'src/routes/+page.svelte');
   assert.ok(page?.contents.includes('Hello from'));
 });
