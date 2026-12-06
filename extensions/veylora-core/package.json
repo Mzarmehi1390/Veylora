@@ -1,1 +1,113 @@
-PLACEHOLDER
+{
+  "name": "veylora-core",
+  "displayName": "Veylora Core",
+  "description": "First-party workspace, onboarding, diagnostics and modern defaults for Veylora IDE.",
+  "version": "0.4.55",
+  "publisher": "veylora",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.147.0"
+  },
+  "categories": ["Other", "Themes", "Visualization"],
+  "keywords": ["veylora", "ide", "dashboard", "workspace"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {"command": "veylora.openDashboard", "title": "Veylora: Open Dashboard", "category": "Veylora"},
+      {"command": "veylora.createWorkspaceConfig", "title": "Veylora: Initialize Workspace", "category": "Veylora"},
+      {"command": "veylora.showDiagnostics", "title": "Veylora: Show Runtime Diagnostics", "category": "Veylora"},
+      {"command": "veylora.openSettings", "title": "Veylora: Open Settings", "category": "Veylora"},
+      {"command": "veylora.welcome", "title": "Veylora: Welcome", "category": "Veylora"},
+      {"command": "veylora.workspaceHealth", "title": "Veylora: Workspace Health Check", "category": "Veylora"},
+      {"command": "veylora.newProject", "title": "Veylora: New Project from Template", "category": "Veylora"},
+      {"command": "veylora.applyModernProfile", "title": "Veylora: Apply Modern Settings Profile", "category": "Veylora"},
+      {"command": "veylora.applyProfileToAll", "title": "Veylora: Apply Modern Profile to All Folders", "category": "Veylora"},
+      {"command": "veylora.configureAI", "title": "Veylora: Configure AI Assistant", "category": "Veylora"},
+      {"command": "veylora.configureTasks", "title": "Veylora: Configure Tasks", "category": "Veylora"},
+      {"command": "veylora.recommendExtensions", "title": "Veylora: Recommend Extensions", "category": "Veylora"}
+    ],
+    "keybindings": [
+      {"command": "veylora.openDashboard", "key": "ctrl+shift+v", "mac": "cmd+shift+v"},
+      {"command": "veylora.showDiagnostics", "key": "ctrl+shift+alt+d", "mac": "cmd+shift+alt+d"},
+      {"command": "veylora.newProject", "key": "ctrl+shift+alt+n", "mac": "cmd+shift+alt+n"},
+      {"command": "veylora.workspaceHealth", "key": "ctrl+shift+alt+h", "mac": "cmd+shift+alt+h"},
+      {"command": "veylora.configureTasks", "key": "ctrl+shift+alt+t", "mac": "cmd+shift+alt+t"},
+      {"command": "veylora.applyModernProfile", "key": "ctrl+shift+alt+p", "mac": "cmd+shift+alt+p"},
+      {"command": "veylora.applyProfileToAll", "key": "ctrl+shift+alt+a", "mac": "cmd+shift+alt+a"},
+      {"command": "veylora.recommendExtensions", "key": "ctrl+shift+alt+e", "mac": "cmd+shift+alt+e"}
+    ],
+    "snippets": [
+      {"language": "python", "path": "./snippets/python.json"},
+      {"language": "typescript", "path": "./snippets/typescript.json"},
+      {"language": "javascript", "path": "./snippets/javascript.json"},
+      {"language": "rust", "path": "./snippets/rust.json"},
+      {"language": "go", "path": "./snippets/go.json"},
+      {"language": "html", "path": "./snippets/html.json"},
+      {"language": "java", "path": "./snippets/java.json"},
+      {"language": "cpp", "path": "./snippets/cpp.json"},
+      {"language": "csharp", "path": "./snippets/csharp.json"},
+      {"language": "php", "path": "./snippets/php.json"},
+      {"language": "ruby", "path": "./snippets/ruby.json"},
+      {"language": "kotlin", "path": "./snippets/kotlin.json"},
+      {"language": "swift", "path": "./snippets/swift.json"},
+      {"language": "dart", "path": "./snippets/dart.json"},
+      {"language": "zig", "path": "./snippets/zig.json"},
+      {"language": "elixir", "path": "./snippets/elixir.json"},
+      {"language": "lua", "path": "./snippets/lua.json"},
+      {"language": "julia", "path": "./snippets/julia.json"},
+      {"language": "scala", "path": "./snippets/scala.json"},
+      {"language": "haskell", "path": "./snippets/haskell.json"},
+      {"language": "nim", "path": "./snippets/nim.json"},
+      {"language": "crystal", "path": "./snippets/crystal.json"},
+      {"language": "r", "path": "./snippets/r.json"},
+      {"language": "perl", "path": "./snippets/perl.json"},
+      {"language": "clojure", "path": "./snippets/clojure.json"},
+      {"language": "ocaml", "path": "./snippets/ocaml.json"},
+      {"language": "fsharp", "path": "./snippets/fsharp.json"},
+      {"language": "erlang", "path": "./snippets/erlang.json"},
+      {"language": "groovy", "path": "./snippets/groovy.json"},
+      {"language": "shellscript", "path": "./snippets/shell.json"},
+      {"language": "powershell", "path": "./snippets/powershell.json"},
+      {"language": "dockerfile", "path": "./snippets/dockerfile.json"},
+      {"language": "terraform", "path": "./snippets/terraform.json"},
+      {"language": "yaml", "path": "./snippets/kubernetes.json"},
+      {"language": "yaml", "path": "./snippets/ansible.json"},
+      {"language": "yaml", "path": "./snippets/helm.json"},
+      {"language": "typescript", "path": "./snippets/deno.json"},
+      {"language": "typescript", "path": "./snippets/bun.json"},
+      {"language": "vue", "path": "./snippets/vue.json"},
+      {"language": "svelte", "path": "./snippets/svelte.json"},
+      {"language": "javascriptreact", "path": "./snippets/react.json"},
+      {"language": "typescript", "path": "./snippets/angular.json"},
+      {"language": "javascriptreact", "path": "./snippets/solid.json"},
+      {"language": "javascriptreact", "path": "./snippets/preact.json"},
+      {"language": "astro", "path": "./snippets/astro.json"},
+      {"language": "javascript", "path": "./snippets/lit.json"}
+    ],
+    "themes": [
+      {"label": "Veylora Dark", "uiTheme": "vs-dark", "path": "./themes/veylora-dark-color-theme.json"},
+      {"label": "Veylora Light", "uiTheme": "vs", "path": "./themes/veylora-light-color-theme.json"}
+    ],
+    "walkthroughs": [{
+      "id": "veylora.gettingStarted",
+      "title": "Get started with Veylora",
+      "description": "Open a folder, scaffold a project, and apply privacy-first defaults.",
+      "steps": [{
+        "id": "scaffold",
+        "title": "Scaffold a project",
+        "description": "Add a Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, Docker, Terraform, Kubernetes, Ansible, Helm, Deno, Bun, Vue, Svelte, React, Angular, Solid, Preact, Astro, Lit, or web starter."
+      }]
+    }]
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "npm run compile && npx --yes @vscode/vsce package --no-dependencies --allow-missing-repository"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.146.0",
+    "typescript": "^5.9.3",
+    "@types/node": "^22.0.0"
+  }
+}
