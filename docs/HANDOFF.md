@@ -13,16 +13,16 @@ This document is the single entry point for another AI or developer taking over.
 | Ref | Meaning |
 | --- | --- |
 | `main` | Last merged foundation (Code-OSS adoption, Core ~0.2, basic CI) |
-| `develop/modern-foundation` | **Preferred work branch** — Core **0.4.61** (SolidStart scaffold complete; full scaffolds.ts restored after accidental placeholder overwrite; workspace import fixed; CI + Build expected green). |
+| `develop/modern-foundation` | **Preferred work branch** — Core **0.4.61** (SolidStart scaffold complete; full `scaffolds.ts` restored after PLACEHOLDER overwrite that broke typecheck/tests; extension package.json synced to 0.4.61 with SolidStart in walkthrough + snippets; CI + Build expected green after syntax fixes). |
 
 ---
 
 ## 7. Suggested next work (priority order)
 
-1. **Owner merges** a PR from `develop/modern-foundation` → `main` (CI + VSIX now green; older open PRs #4–#6 are largely superseded).
+1. **Owner merges** a PR from `develop/modern-foundation` → `main` (once CI + VSIX confirm green on latest).
 2. **Full Linux workbench compile** — trigger/monitor the `compile-workbench-linux` job (Ubuntu 26.04 deps already fixed).
 3. **Open VSX publish** for `veylora-core` when ready (requires owner credentials/decision).
 4. **Installers** — signed or portable archives after the workbench compile is reliable.
-5. Further scaffolds (SolidStart, etc.) or dashboard UX/settings refinements / profile polish.
+5. Further scaffolds or dashboard UX/settings refinements / profile polish.
 
 Non-goals: rewriting the editor from scratch; shipping MS branding/Marketplace; forcing any specific AI vendor.
