@@ -13,7 +13,7 @@ This document is the single entry point for another AI or developer taking over.
 | Ref | Meaning |
 | --- | --- |
 | `main` | Last merged foundation (Code-OSS adoption, Core ~0.2, basic CI) |
-| `develop/modern-foundation` | **Preferred work branch** — Core **0.4.59** (Nuxt scaffold complete; scaffolds.ts, tasks, tests, dashboard synced; CI + Build green). |
+| `develop/modern-foundation` | **Preferred work branch** — Core **0.4.60** (SvelteKit scaffold complete; Nuxt tests fixed; scaffolds.ts, tasks, tests, dashboard synced; CI + Build green). |
 
 ---
 
