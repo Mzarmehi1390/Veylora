@@ -13,15 +13,17 @@ import {
 
 const context = { projectName: 'My App', displayName: 'My App' };
 
-test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, Docker, Terraform, Kubernetes, Ansible, Helm, Deno, Bun, Vue, Svelte, React, Angular, Solid, Preact, Astro, Lit, and local web', () => {
+test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, Docker, Terraform, Kubernetes, Ansible, Helm, Deno, Bun, Vue, Svelte, React, Angular, Solid, Preact, Astro, Lit, Qwik, Next.js, and local web', () => {
   const scaffolds = listScaffolds();
   assert.deepEqual(
     scaffolds.map((item) => item.id),
-    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp', 'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'lua', 'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'docker', 'terraform', 'kubernetes', 'ansible', 'helm', 'deno', 'bun', 'vue', 'svelte', 'react', 'angular', 'solid', 'preact', 'astro', 'lit', 'web']
+    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp', 'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'lua', 'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'docker', 'terraform', 'kubernetes', 'ansible', 'helm', 'deno', 'bun', 'vue', 'svelte', 'react', 'angular', 'solid', 'preact', 'astro', 'lit', 'qwik', 'nextjs', 'web']
   );
   assert.equal(scaffolds.find((item) => item.id === 'python')?.openPath, 'src/main.py');
   assert.equal(scaffolds.find((item) => item.id === 'astro')?.openPath, 'src/pages/index.astro');
   assert.equal(scaffolds.find((item) => item.id === 'lit')?.openPath, 'src/my-element.js');
+  assert.equal(scaffolds.find((item) => item.id === 'qwik')?.openPath, 'src/routes/index.tsx');
+  assert.equal(scaffolds.find((item) => item.id === 'nextjs')?.openPath, 'app/page.tsx');
   assert.equal(scaffolds.find((item) => item.id === 'web')?.openPath, 'index.html');
 });
 
@@ -57,4 +59,21 @@ test('preact scaffold is local-only', () => {
   assert.ok(preact.some((f) => f.relativePath === 'src/App.jsx'));
   const app = preact.find((f) => f.relativePath === 'src/App.jsx');
   assert.ok(app?.contents.includes('Hello from'));
+});
+
+test('qwik scaffold is local-only', () => {
+  const qwik = renderScaffold('qwik', context);
+  assert.ok(qwik.some((f) => f.relativePath === 'src/routes/index.tsx'));
+  assert.ok(qwik.some((f) => f.relativePath === 'package.json'));
+  const page = qwik.find((f) => f.relativePath === 'src/routes/index.tsx');
+  assert.ok(page?.contents.includes('Hello from'));
+});
+
+test('nextjs scaffold is local-only', () => {
+  const nextjs = renderScaffold('nextjs', context);
+  assert.ok(nextjs.some((f) => f.relativePath === 'app/page.tsx'));
+  assert.ok(nextjs.some((f) => f.relativePath === 'package.json'));
+  assert.ok(nextjs.some((f) => f.relativePath === 'next.config.js'));
+  const page = nextjs.find((f) => f.relativePath === 'app/page.tsx');
+  assert.ok(page?.contents.includes('Hello from'));
 });
