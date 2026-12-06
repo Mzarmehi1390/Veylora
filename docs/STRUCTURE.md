@@ -19,13 +19,13 @@ Veylora/
 ├── extensions/
 │   └── veylora-core/       # First-party VS Code-compatible extension
 │       ├── src/extension.ts
-│       ├── src/scaffolds.ts  # Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, Docker, Terraform, Kubernetes, Ansible, Helm, Deno, Bun, Vue, Svelte, React, Angular, Solid, Preact, Astro, Lit, and static web starters
+│       ├── src/scaffolds.ts  # Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, Docker, Terraform, Kubernetes, Ansible, Helm, Deno, Bun, Vue, Svelte, React, Angular, Solid, Preact, Astro, Lit, Qwik, and static web starters
 │       ├── src/profile.ts    # Folder-scoped modern settings profile
 │       ├── src/tasks.ts      # Project-kind detection + tasks.json helpers (incl. all scaffolds)
 │       ├── src/workspace.ts  # Multi-root folder selection helpers
 │       ├── src/ai.ts         # Provider-agnostic AI configuration status
 │       ├── themes/           # Veylora Dark + Veylora Light
-│       ├── snippets/         # Multi-language snippets including Lit
+│       ├── snippets/         # Multi-language snippets including Qwik
 │       ├── resources/        # Improved product icon (veylora.svg)
 │       ├── package.json
 │       └── tsconfig.json
@@ -41,7 +41,7 @@ Veylora/
 ├── veylora/                # LEGACY PyQt package — not the shipped runtime
 ├── legacy/                 # LEGACY prototype scripts
 ├── main.py                 # Compat entry → Code-OSS launcher
-├── package.json            # Root orchestration (v0.4.55 on develop branch)
+├── package.json            # Root orchestration (v0.4.56 on develop branch)
 ├── pyproject.toml
 ├── requirements.txt
 ├── README.md
