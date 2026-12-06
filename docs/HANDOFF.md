@@ -13,7 +13,7 @@ This document is the single entry point for another AI or developer taking over.
 | Ref | Meaning |
 | --- | --- |
 | `main` | Last merged foundation (Code-OSS adoption, Core ~0.2, basic CI) |
-| `develop/modern-foundation` | **Preferred work branch** — Core **0.4.60** (SvelteKit scaffold complete; full scaffolds.ts restored after accidental placeholder overwrite; workspace import fixed; CI + Build expected green). |
+| `develop/modern-foundation` | **Preferred work branch** — Core **0.4.61** (SolidStart scaffold complete; full scaffolds.ts restored after accidental placeholder overwrite; workspace import fixed; CI + Build expected green). |
 
 ---
 
@@ -23,6 +23,6 @@ This document is the single entry point for another AI or developer taking over.
 2. **Full Linux workbench compile** — trigger/monitor the `compile-workbench-linux` job (Ubuntu 26.04 deps already fixed).
 3. **Open VSX publish** for `veylora-core` when ready (requires owner credentials/decision).
 4. **Installers** — signed or portable archives after the workbench compile is reliable.
-5. Further scaffolds (SvelteKit, etc.) or dashboard UX/settings refinements / profile polish.
+5. Further scaffolds (SolidStart, etc.) or dashboard UX/settings refinements / profile polish.
 
 Non-goals: rewriting the editor from scratch; shipping MS branding/Marketplace; forcing any specific AI vendor.

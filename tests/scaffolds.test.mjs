@@ -13,11 +13,11 @@ import {
 
 const context = { projectName: 'My App', displayName: 'My App' };
 
-test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, Docker, Terraform, Kubernetes, Ansible, Helm, Deno, Bun, Vue, Svelte, React, Angular, Solid, Preact, Astro, Lit, Qwik, Next.js, Remix, Nuxt, SvelteKit, and local web', () => {
+test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, PHP, Ruby, Kotlin, Swift, Dart, Zig, Elixir, Lua, Julia, Scala, Haskell, Nim, Crystal, R, Perl, Clojure, OCaml, F#, Erlang, Groovy, Shell, PowerShell, Docker, Terraform, Kubernetes, Ansible, Helm, Deno, Bun, Vue, Svelte, React, Angular, Solid, Preact, Astro, Lit, Qwik, Next.js, Remix, Nuxt, SvelteKit, SolidStart, and local web', () => {
   const scaffolds = listScaffolds();
   assert.deepEqual(
     scaffolds.map((item) => item.id),
-    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp', 'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'lua', 'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'docker', 'terraform', 'kubernetes', 'ansible', 'helm', 'deno', 'bun', 'vue', 'svelte', 'react', 'angular', 'solid', 'preact', 'astro', 'lit', 'qwik', 'nextjs', 'remix', 'nuxt', 'sveltekit', 'web']
+    ['python', 'node', 'typescript', 'rust', 'go', 'java', 'cpp', 'csharp', 'php', 'ruby', 'kotlin', 'swift', 'dart', 'zig', 'elixir', 'lua', 'julia', 'scala', 'haskell', 'nim', 'crystal', 'r', 'perl', 'clojure', 'ocaml', 'fsharp', 'erlang', 'groovy', 'shell', 'powershell', 'docker', 'terraform', 'kubernetes', 'ansible', 'helm', 'deno', 'bun', 'vue', 'svelte', 'react', 'angular', 'solid', 'preact', 'astro', 'lit', 'qwik', 'nextjs', 'remix', 'nuxt', 'sveltekit', 'solidstart', 'web']
   );
   assert.equal(scaffolds.find((item) => item.id === 'python')?.openPath, 'src/main.py');
   assert.equal(scaffolds.find((item) => item.id === 'astro')?.openPath, 'src/pages/index.astro');
@@ -27,6 +27,7 @@ test('project templates are Python, Node, TypeScript, Rust, Go, Java, C++, C#, P
   assert.equal(scaffolds.find((item) => item.id === 'remix')?.openPath, 'app/routes/_index.tsx');
   assert.equal(scaffolds.find((item) => item.id === 'nuxt')?.openPath, 'app.vue');
   assert.equal(scaffolds.find((item) => item.id === 'sveltekit')?.openPath, 'src/routes/+page.svelte');
+  assert.equal(scaffolds.find((item) => item.id === 'solidstart')?.openPath, 'src/routes/index.tsx');
   assert.equal(scaffolds.find((item) => item.id === 'web')?.openPath, 'index.html');
 });
 
@@ -103,5 +104,14 @@ test('sveltekit scaffold is local-only', () => {
   assert.ok(sk.some((f) => f.relativePath === 'svelte.config.js'));
   assert.ok(sk.some((f) => f.relativePath === 'package.json'));
   const page = sk.find((f) => f.relativePath === 'src/routes/+page.svelte');
+  assert.ok(page?.contents.includes('Hello from'));
+});
+
+test('solidstart scaffold is local-only', () => {
+  const ss = renderScaffold('solidstart', context);
+  assert.ok(ss.some((f) => f.relativePath === 'src/routes/index.tsx'));
+  assert.ok(ss.some((f) => f.relativePath === 'app.config.ts'));
+  assert.ok(ss.some((f) => f.relativePath === 'package.json'));
+  const page = ss.find((f) => f.relativePath === 'src/routes/index.tsx');
   assert.ok(page?.contents.includes('Hello from'));
 });
