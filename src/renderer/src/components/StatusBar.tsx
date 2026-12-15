@@ -1,0 +1,150 @@
+import { pickBranch, pickEol, pickIndentation, pickLanguage, showGoToLine } from '../lib/commands'
+import { runInTerminal } from '../lib/actions'
+import { useEditorStatusStore } from '../stores/editor-status'
+import { useExtensionStatusStore } from '../stores/extension-status'
+import { useFilesStore } from '../stores/files'
+import { useDebugStore } from '../stores/debug'
+import { useGitStore } from '../stores/git'
+import { useLayoutStore } from '../stores/layout'
+import { useProblemsStore } from '../stores/problems'
+import { useSettingsStore } from '../stores/settings'
+import { useWorkspaceStore } from '../stores/workspace'
+import { Icon } from './Icon'
+
+export function StatusBar() {
+  const status = useGitStore((state) => state.status)
+  const root = useWorkspaceStore((state) => state.root)
+  const problems = useProblemsStore((state) => state.items)
+  const active = useFilesStore((state) => state.active)
+  const tab = useFilesStore((state) => state.tabs.find((item) => item.path === active))
+  const { line, column, selected, language, eol, indentation } = useEditorStatusStore()
+  const ai = useSettingsStore((state) => state.settings.ai)
+  const extensionStatus = useExtensionStatusStore((state) => state.items)
+  const debugStatus = useDebugStore((state) => state.status)
+  const debugSession = useDebugStore((state) => state.session)
+  const setSidebarView = useLayoutStore((state) => state.setSidebarView)
+  const setPanelTab = useLayoutStore((state) => state.setPanelTab)
+
+  const errors = problems.filter((problem) => problem.severity === 'error').length
+  const warnings = problems.filter((problem) => problem.severity === 'warning').length
+  const changes = status?.changes.length ?? 0
+
+  return (
+    <footer className="statusbar">
+      <button className="status-item branch" title="Source Control" onClick={() => setSidebarView('scm')}>
+        <Icon name="codicon-source-control" />
+        {status?.isRepo ? status.branch ?? 'HEAD' : 'No repository'}
+        {changes > 0 ? <span className="badge">{changes}</span> : null}
+      </button>
+
+      {status?.isRepo ? (
+        <button
+          className="status-item"
+          title="Switch branch"
+          onClick={() => void pickBranch()}
+        >
+          <Icon name="codicon-git-branch" />
+        </button>
+      ) : null}
+
+      {root && status?.isRepo && status.behind > 0 ? (
+        <button
+          className="status-item"
+          title={`Pull ${status.behind} commit(s)`}
+          onClick={() => runInTerminal(root, 'git pull', 'git pull')}
+        >
+          <Icon name="codicon-cloud-download" />
+          {status.behind}
+        </button>
+      ) : null}
+      {root && status?.isRepo && status.ahead > 0 ? (
+        <button
+          className="status-item"
+          title={`Push ${status.ahead} commit(s)`}
+          onClick={() => runInTerminal(root, 'git push', 'git push')}
+        >
+          <Icon name="codicon-cloud-upload" />
+          {status.ahead}
+        </button>
+      ) : null}
+
+      <button className="status-item errors" title="Show Problems" onClick={() => setPanelTab('problems')}>
+        <Icon name="codicon-error" />
+        {errors}
+      </button>
+      <button className="status-item warnings" title="Show Problems" onClick={() => setPanelTab('problems')}>
+        <Icon name="codicon-warning" />
+        {warnings}
+      </button>
+
+      {extensionStatus
+        .filter((item) => item.alignment === 'left')
+        .map((item) => (
+          <button
+            key={item.id}
+            className="status-item"
+            title={item.tooltip ?? item.text}
+            onClick={() => item.command && void window.nova.extensions.executeCommand(item.command)}
+          >
+            {item.text}
+          </button>
+        ))}
+
+      <span className="grow" />
+
+      {debugStatus !== 'idle' ? (
+        <button
+          className={`status-item debug-status-item ${debugStatus}`}
+          title={debugSession ? `Debugging ${debugSession.name}` : 'Debug session'}
+          onClick={() => setPanelTab('debug')}
+        >
+          <Icon name={debugStatus === 'paused' ? 'codicon-debug-pause' : 'codicon-debug-alt'} />
+          {debugStatus === 'paused' ? 'Paused' : debugStatus === 'starting' ? 'Starting…' : 'Debugging'}
+        </button>
+      ) : null}
+
+      {extensionStatus
+        .filter((item) => item.alignment === 'right')
+        .map((item) => (
+          <button
+            key={item.id}
+            className="status-item"
+            title={item.tooltip ?? item.text}
+            onClick={() => item.command && void window.nova.extensions.executeCommand(item.command)}
+          >
+            {item.text}
+          </button>
+        ))}
+
+      <button className="status-item" title="Nova AI" onClick={() => setSidebarView('ai')}>
+        <span className={`status-dot`} style={ai.provider === 'none' ? { background: 'var(--text-faint)', boxShadow: 'none' } : undefined} />
+        {ai.provider === 'none' ? 'AI off' : ai.model}
+      </button>
+
+      {tab ? (
+        <>
+          <button className="status-item" title="Go to Line/Column" onClick={showGoToLine}>
+            Ln {line}, Col {column}
+            {selected > 0 ? ` (${selected} selected)` : ''}
+          </button>
+          <button className="status-item" title="Select Indentation" onClick={() => void pickIndentation()}>
+            {indentation}
+          </button>
+          <button className="status-item" title="Select End of Line Sequence" onClick={() => void pickEol()}>
+            {eol}
+          </button>
+          <span className="status-item" title="File encoding">
+            UTF-8
+          </span>
+          <button className="status-item" title="Select Language Mode" onClick={() => void pickLanguage()}>
+            {language}
+          </button>
+        </>
+      ) : (
+        <span className="status-item" title="No editor">
+          No editor
+        </span>
+      )}
+    </footer>
+  )
+}
