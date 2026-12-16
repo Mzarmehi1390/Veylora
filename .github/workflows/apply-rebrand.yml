@@ -1,0 +1,26 @@
+name: Apply Veylora rebrand
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply rebrand patch
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://tmpfiles.org/dl/1797444887.96bfcc8327dce68f/wkA62qCQaybA/rebrand2.patch.xz" -o /tmp/rebrand.patch.xz
+          echo "6fcac09de79a5f22f6398e927a059d4429fba302f47f97ef040060ea6efd5e64  /tmp/rebrand.patch.xz" | sha256sum -c -
+          xz -d -c /tmp/rebrand.patch.xz > /tmp/rebrand.patch
+          git apply /tmp/rebrand.patch
+          git config user.name "Mzarmehi1390"
+          git config user.email "Mzarmehi1390@users.noreply.github.com"
+          git add -A
+          git commit -m "Rebrand to Veylora"
+          git push origin main
