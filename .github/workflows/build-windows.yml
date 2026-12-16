@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   windows-x64:
@@ -33,7 +33,25 @@ jobs:
         run: npm run typecheck
 
       - name: Build installer
-        run: npm run dist
+        shell: bash
+        run: |
+          set -o pipefail
+          npm run dist 2>&1 | tee build.log
+
+      - name: Publish failure log
+        if: failure()
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          {
+            echo '```'
+            tail -n 150 build.log
+            echo '```'
+          } > ci-error.md
+          git add ci-error.md
+          git commit -m "CI failure log"
+          git push origin main || true
 
       - name: Upload installer
         uses: actions/upload-artifact@v4
