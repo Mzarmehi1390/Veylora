@@ -19,7 +19,7 @@
     "prebuild": "node scripts/build-vendor.mjs",
     "icon": "node scripts/make-icon.mjs",
     "predist": "node scripts/make-icon.mjs",
-    "dist": "npm run build && electron-builder --win",
+    "dist": "npm run build && electron-builder --win --publish never",
     "dist:fast": "npm run build && electron-builder --win --dir",
     "dist:dir": "npm run build && electron-builder --dir"
   },
