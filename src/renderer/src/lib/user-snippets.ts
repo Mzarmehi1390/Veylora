@@ -36,7 +36,7 @@ export function initUserSnippets(): () => void {
   const unsubscribeStore = useWorkspaceStore.subscribe((state, previous) => {
     if (state.root !== previous.root) reload()
   })
-  const unsubscribeFs = window.nova.fs.onChanged((paths) => {
+  const unsubscribeFs = window.veylora.fs.onChanged((paths) => {
     if (paths.some((path) => path.toLowerCase().endsWith('.code-snippets'))) reload()
   })
   reload()
@@ -60,11 +60,11 @@ export async function loadUserSnippets(root: string | null): Promise<void> {
     return
   }
   const folder = joinPath(root, '.vscode')
-  const entries = await window.nova.fs.readDir(folder).catch(() => [])
+  const entries = await window.veylora.fs.readDir(folder).catch(() => [])
   const files = entries.filter((entry) => !entry.isDirectory && entry.name.toLowerCase().endsWith('.code-snippets'))
   const loaded: UserSnippet[] = []
   for (const file of files) {
-    const result = await window.nova.fs.readFile(file.path).catch(() => null)
+    const result = await window.veylora.fs.readFile(file.path).catch(() => null)
     if (!result || result.binary || result.tooLarge) continue
     try {
       const parsed = parseJsonc<Record<string, unknown>>(result.content)
@@ -83,11 +83,11 @@ export async function loadUserSnippets(root: string | null): Promise<void> {
   registerProviders()
 }
 
-/** Creates `.vscode/nova.code-snippets` if missing, then returns its path. */
+/** Creates `.vscode/veylora.code-snippets` if missing, then returns its path. */
 export async function ensureSnippetFile(root: string, languageId?: string): Promise<string> {
   const folder = joinPath(root, '.vscode')
-  const file = joinPath(folder, 'nova.code-snippets')
-  const exists = await window.nova.fs.exists(file).catch(() => false)
+  const file = joinPath(folder, 'veylora.code-snippets')
+  const exists = await window.veylora.fs.exists(file).catch(() => false)
   if (!exists) {
     const language = languageId && languageId !== 'plaintext' ? languageId : 'javascript'
     const template = {
@@ -106,8 +106,8 @@ export async function ensureSnippetFile(root: string, languageId?: string): Prom
         description: 'Section banner comment',
       },
     }
-    await window.nova.fs.createDir(folder).catch(() => undefined)
-    await window.nova.fs.createFile(file, `${JSON.stringify(template, null, 2)}\n`)
+    await window.veylora.fs.createDir(folder).catch(() => undefined)
+    await window.veylora.fs.createFile(file, `${JSON.stringify(template, null, 2)}\n`)
     await loadUserSnippets(root)
   }
   return file

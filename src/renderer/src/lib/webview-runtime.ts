@@ -13,7 +13,7 @@ let initialized = false
 export function initWebviewRuntime(): () => void {
   if (initialized) return () => undefined
   initialized = true
-  const unsubscribe = window.nova.extensions.onWebview((event) => handleEvent(event))
+  const unsubscribe = window.veylora.extensions.onWebview((event) => handleEvent(event))
   return () => {
     unsubscribe()
     initialized = false

@@ -43,7 +43,7 @@ export class TerminalService {
     delete env.ELECTRON_RUN_AS_NODE
     env.TERM = 'xterm-256color'
     env.COLORTERM = 'truecolor'
-    env.TERM_PROGRAM = 'NovaCode'
+    env.TERM_PROGRAM = 'Veylora'
     env.TERM_PROGRAM_VERSION = '0.1.0'
 
     const child = pty.spawn(spec.file, spec.args, {

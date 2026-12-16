@@ -197,10 +197,10 @@ export const useDebugStore = create<DebugState>()(
           output: [line(`Starting ${resolved.name}…`, 'info')],
         })
         try {
-          const session = await window.nova.debug.start(resolved, breakpoints, get().functionBreakpoints)
+          const session = await window.veylora.debug.start(resolved, breakpoints, get().functionBreakpoints)
           set({ session, status: statusFor(session) })
           const filters = get().exceptionFilters
-          if (filters) void window.nova.debug.setExceptionBreakpoints(filters).catch(() => undefined)
+          if (filters) void window.veylora.debug.setExceptionBreakpoints(filters).catch(() => undefined)
           if (statusFor(session) === 'running') {
             set({ output: [...get().output, line(`Debugger attached to ${resolved.name}.`, 'info')] })
           }
@@ -221,7 +221,7 @@ export const useDebugStore = create<DebugState>()(
       },
 
       async stop() {
-        await window.nova.debug.stop().catch(() => undefined)
+        await window.veylora.debug.stop().catch(() => undefined)
         set({
           status: 'idle',
           session: null,
@@ -236,7 +236,7 @@ export const useDebugStore = create<DebugState>()(
       async restart() {
         set({ status: 'starting', frames: [], scopes: {}, variables: {} })
         try {
-          await window.nova.debug.restart()
+          await window.veylora.debug.restart()
         } catch (error) {
           const message = error instanceof Error ? error.message : String(error)
           set({ status: 'idle', session: null })
@@ -246,17 +246,17 @@ export const useDebugStore = create<DebugState>()(
 
       async continue() {
         if (get().status !== 'paused') return
-        await window.nova.debug.continue().catch((error) => notify.error(String(error), 'Debug'))
+        await window.veylora.debug.continue().catch((error) => notify.error(String(error), 'Debug'))
       },
 
       async pause() {
         if (get().status !== 'running') return
-        await window.nova.debug.pause().catch((error) => notify.error(String(error), 'Debug'))
+        await window.veylora.debug.pause().catch((error) => notify.error(String(error), 'Debug'))
       },
 
       async step(kind) {
         if (get().status !== 'paused') return
-        await window.nova.debug.step(kind).catch((error) => notify.error(String(error), 'Debug'))
+        await window.veylora.debug.step(kind).catch((error) => notify.error(String(error), 'Debug'))
       },
 
       async stepAndFocus(kind) {
@@ -275,7 +275,7 @@ export const useDebugStore = create<DebugState>()(
       async setBreakpointList(path, breakpoints) {
         set({ breakpoints: { ...get().breakpoints, [path]: breakpoints } })
         if (get().status !== 'idle') {
-          await window.nova.debug.setBreakpoints(path, breakpoints).catch(() => undefined)
+          await window.veylora.debug.setBreakpoints(path, breakpoints).catch(() => undefined)
         }
       },
 
@@ -297,18 +297,18 @@ export const useDebugStore = create<DebugState>()(
         if (get().functionBreakpoints.includes(trimmed)) return
         const next = [...get().functionBreakpoints, trimmed]
         set({ functionBreakpoints: next })
-        await window.nova.debug.setFunctionBreakpoints(next).catch(() => undefined)
+        await window.veylora.debug.setFunctionBreakpoints(next).catch(() => undefined)
       },
 
       async removeFunctionBreakpoint(name) {
         const next = get().functionBreakpoints.filter((entry) => entry !== name)
         set({ functionBreakpoints: next })
-        await window.nova.debug.setFunctionBreakpoints(next).catch(() => undefined)
+        await window.veylora.debug.setFunctionBreakpoints(next).catch(() => undefined)
       },
 
       async clearFunctionBreakpoints() {
         set({ functionBreakpoints: [] })
-        await window.nova.debug.setFunctionBreakpoints([]).catch(() => undefined)
+        await window.veylora.debug.setFunctionBreakpoints([]).catch(() => undefined)
       },
 
       removeBreakpoint(path, breakpointLine) {
@@ -323,25 +323,25 @@ export const useDebugStore = create<DebugState>()(
         const paths = Object.keys(get().breakpoints)
         set({ breakpoints: {} })
         if (get().status !== 'idle') {
-          for (const path of paths) void window.nova.debug.setBreakpoints(path, []).catch(() => undefined)
+          for (const path of paths) void window.veylora.debug.setBreakpoints(path, []).catch(() => undefined)
         }
       },
 
       async setExceptionFilters(filters) {
         set({ exceptionFilters: [...filters] })
-        await window.nova.debug.setExceptionBreakpoints(filters).catch(() => undefined)
+        await window.veylora.debug.setExceptionBreakpoints(filters).catch(() => undefined)
       },
 
       async loadScopes(frameId) {
         if (get().scopes[frameId]) return
-        const scopes = await window.nova.debug.scopes(frameId).catch(() => [])
+        const scopes = await window.veylora.debug.scopes(frameId).catch(() => [])
         set({ scopes: { ...get().scopes, [frameId]: scopes } })
       },
 
       async loadVariables(reference) {
         if (!reference || get().loadingVariables[reference]) return
         set({ loadingVariables: { ...get().loadingVariables, [reference]: true } })
-        const variables = await window.nova.debug.variables(reference).catch(() => [])
+        const variables = await window.veylora.debug.variables(reference).catch(() => [])
         set({
           variables: { ...get().variables, [reference]: variables },
           loadingVariables: { ...get().loadingVariables, [reference]: false },
@@ -352,7 +352,7 @@ export const useDebugStore = create<DebugState>()(
         const trimmed = expression.trim()
         if (!trimmed) return { ok: false, value: '' }
         const id = frameId ?? get().frames[0]?.id
-        const result = await window.nova.debug.evaluate(trimmed, id)
+        const result = await window.veylora.debug.evaluate(trimmed, id)
         set({
           output: [
             ...get().output,
@@ -383,7 +383,7 @@ export const useDebugStore = create<DebugState>()(
         const results: Record<string, WatchResult> = {}
         await Promise.all(
           get().watch.map(async (expression) => {
-            const result = await window.nova.debug.evaluate(expression, frameId).catch(() => null)
+            const result = await window.veylora.debug.evaluate(expression, frameId).catch(() => null)
             results[expression] = result
               ? { value: result.value, error: !result.ok }
               : { value: 'Unable to evaluate.', error: true }
@@ -480,7 +480,7 @@ export const useDebugStore = create<DebugState>()(
       },
     }),
     {
-      name: 'nova-debug',
+      name: 'veylora-debug',
       partialize: (state) => ({
         breakpoints: state.breakpoints,
         functionBreakpoints: state.functionBreakpoints,
@@ -494,11 +494,11 @@ export const useDebugStore = create<DebugState>()(
 
 export function initDebugRuntime(): () => void {
   void useDebugStore.getState().loadConfigurations()
-  void window.nova.debug.session().then((session) => {
+  void window.veylora.debug.session().then((session) => {
     if (!session) return
     useDebugStore.setState({ session, status: statusFor(session) })
   })
-  return window.nova.debug.onEvent((event) => useDebugStore.getState().applyEvent(event))
+  return window.veylora.debug.onEvent((event) => useDebugStore.getState().applyEvent(event))
 }
 
 export function breakpointSummary(breakpoints: Record<string, DebugBreakpoint[]>): string {

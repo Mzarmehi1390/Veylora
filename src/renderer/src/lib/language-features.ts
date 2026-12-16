@@ -334,7 +334,7 @@ function registerForLanguage(kind: LanguageProviderKind, language: string): mona
               return {
                 range: toRange(value.range),
                 command: {
-                  id: 'nova.runExtensionCommand',
+                  id: 'veylora.runExtensionCommand',
                   title: value.command.title,
                   arguments: [value.command.command, value.command.arguments],
                 },
@@ -501,7 +501,7 @@ function codeActionToMonaco(action: SerializedAction): monaco.languages.CodeActi
       endColumn: item.endColumn + 1,
     })),
     command: {
-      id: 'nova.applyCodeAction',
+      id: 'veylora.applyCodeAction',
       title: action.title,
       arguments: [action],
     },
@@ -538,7 +538,7 @@ async function requestFeature(
 ): Promise<unknown> {
   if (model.getValueLength() > 500_000) return null
   try {
-    return await window.nova.extensions.provideLanguage(requestPayload(model, position, kind, extra))
+    return await window.veylora.extensions.provideLanguage(requestPayload(model, position, kind, extra))
   } catch {
     return null
   }
@@ -585,11 +585,11 @@ export async function applyWorkspaceEntries(entries: WorkspaceEntry[]): Promise<
       continue
     }
     try {
-      const file = await window.nova.fs.readFile(entry.path)
+      const file = await window.veylora.fs.readFile(entry.path)
       if (file.binary || file.tooLarge) continue
       const next = applyTextEdits(file.content, entry.edits)
       if (next === file.content) continue
-      await window.nova.fs.writeFile(entry.path, next, { eol: file.eol, bom: file.bom })
+      await window.veylora.fs.writeFile(entry.path, next, { eol: file.eol, bom: file.bom })
       changed = true
     } catch {
       /* Skip unreadable files. */
@@ -603,7 +603,7 @@ async function applyCodeAction(action: SerializedAction): Promise<void> {
   try {
     if (action.edit?.entries?.length) await applyWorkspaceEntries(action.edit.entries)
     if (action.command?.command) {
-      await window.nova.extensions.executeCommand(action.command.command, action.command.arguments)
+      await window.veylora.extensions.executeCommand(action.command.command, action.command.arguments)
     }
   } catch (error) {
     notify.error(error instanceof Error ? error.message : String(error), 'Code Action')
@@ -686,7 +686,7 @@ async function lspRequest(
   params: Record<string, unknown>,
 ): Promise<unknown> {
   try {
-    return await window.nova.lsp.request({
+    return await window.veylora.lsp.request({
       language: model.getLanguageId(),
       method,
       path: model.uri.fsPath,
@@ -838,10 +838,10 @@ let commandsRegistered = false
 export function registerLanguageCommands(): void {
   if (commandsRegistered) return
   commandsRegistered = true
-  monaco.editor.registerCommand('nova.applyCodeAction', (_accessor, action: SerializedAction) => {
+  monaco.editor.registerCommand('veylora.applyCodeAction', (_accessor, action: SerializedAction) => {
     void applyCodeAction(action)
   })
-  monaco.editor.registerCommand('nova.runExtensionCommand', (_accessor, command: string, args?: unknown[]) => {
-    void window.nova.extensions.executeCommand(command, args).catch(() => undefined)
+  monaco.editor.registerCommand('veylora.runExtensionCommand', (_accessor, command: string, args?: unknown[]) => {
+    void window.veylora.extensions.executeCommand(command, args).catch(() => undefined)
   })
 }

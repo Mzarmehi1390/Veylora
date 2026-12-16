@@ -19,7 +19,7 @@ export interface LspServiceOptions {
 }
 
 /**
- * Built-in language server recipes. Nova starts the first one whose executable
+ * Built-in language server recipes. Veylora starts the first one whose executable
  * exists on PATH, so Python, Go, Rust, C/C++, Lua and friends get real
  * IntelliSense with zero configuration when their language server is installed.
  */
@@ -187,7 +187,7 @@ export class LspConnection {
       'initialize',
       {
         processId: process.pid,
-        clientInfo: { name: 'Nova Code', version: app.getVersion() },
+        clientInfo: { name: 'Veylora', version: app.getVersion() },
         locale: 'en',
         rootPath: this.root,
         rootUri: pathToFileURL(this.root).toString(),

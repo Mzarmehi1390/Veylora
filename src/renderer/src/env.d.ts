@@ -1,8 +1,8 @@
-import type { NovaApi } from '../../shared/api'
+import type { VeyloraApi } from '../../shared/api'
 
 declare global {
   interface Window {
-    nova: NovaApi
+    veylora: VeyloraApi
   }
 }
 

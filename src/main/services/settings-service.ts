@@ -16,9 +16,9 @@ export interface SettingsScopeInfo {
 }
 
 /**
- * User settings live in the Nova user-data folder, workspace settings live in
+ * User settings live in the Veylora user-data folder, workspace settings live in
  * `<workspace>/.vscode/settings.json`. Workspace values override user values.
- * Unknown VS Code keys are preserved when Nova writes the workspace file.
+ * Unknown VS Code keys are preserved when Veylora writes the workspace file.
  */
 export class SettingsService {
   private userSettings: Settings = DEFAULT_SETTINGS
@@ -109,8 +109,8 @@ export class SettingsService {
 }
 
 /**
- * Maps the most common VS Code setting keys onto Nova's configuration model and
- * copies Nova's native flat keys through unchanged.
+ * Maps the most common VS Code setting keys onto Veylora's configuration model and
+ * copies Veylora's native flat keys through unchanged.
  */
 export function workspaceSettingsFromJson(raw: Record<string, unknown>): Partial<Settings> {
   const result: Partial<Settings> = {}

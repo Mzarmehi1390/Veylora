@@ -40,7 +40,7 @@ export function trackWindowState(win: BrowserWindow): void {
     if (win.isDestroyed()) return
     let state: WindowState
     if (win.isMaximized() || win.isFullScreen()) {
-      const previous = (win as unknown as { _novaState?: WindowState })._novaState
+      const previous = (win as unknown as { _veyloraState?: WindowState })._veyloraState
       state =
         previous && previous.width > 0 && previous.height > 0
           ? { ...previous, maximized: true }
@@ -48,7 +48,7 @@ export function trackWindowState(win: BrowserWindow): void {
     } else {
       const bounds = win.getBounds()
       state = { ...bounds, maximized: false }
-      ;(win as unknown as { _novaState?: WindowState })._novaState = state
+      ;(win as unknown as { _veyloraState?: WindowState })._veyloraState = state
     }
     void writeJsonFile(STATE_FILE(), state)
   }

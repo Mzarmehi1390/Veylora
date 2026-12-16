@@ -81,7 +81,7 @@ export function SourceControlView() {
       {
         label: 'Reveal in File Explorer',
         icon: 'codicon-folder-opened',
-        action: () => void window.nova.fs.reveal(change.path),
+        action: () => void window.veylora.fs.reveal(change.path),
       },
       ...(!isStaged
         ? [

@@ -17,7 +17,7 @@ export function TimelinePanel() {
   }, [active, load])
 
   useEffect(() => {
-    return window.nova.fs.onChanged((paths) => {
+    return window.veylora.fs.onChanged((paths) => {
       const target = useHistoryStore.getState().path
       if (target && paths.some((changed) => samePath(changed, target))) {
         void load(target, true)

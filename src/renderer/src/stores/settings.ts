@@ -21,7 +21,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
     set({ settings, loaded: true })
   },
   async load() {
-    const settings = await window.nova.settings.get()
+    const settings = await window.veylora.settings.get()
     applySettings(settings)
     set({ settings, loaded: true })
   },
@@ -29,7 +29,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
     const optimistic = { ...get().settings, ...patch, ai: { ...get().settings.ai, ...(patch.ai ?? {}) } }
     applySettings(optimistic)
     set({ settings: optimistic })
-    const settings = await window.nova.settings.update(patch, target)
+    const settings = await window.veylora.settings.update(patch, target)
     applySettings(settings)
     set({ settings })
   },
@@ -54,7 +54,7 @@ function applySettings(settings: Settings): void {
   }
 }
 
-window.nova.settings.onChanged((settings) => {
+window.veylora.settings.onChanged((settings) => {
   applySettings(settings)
   useSettingsStore.setState({ settings, loaded: true })
 })

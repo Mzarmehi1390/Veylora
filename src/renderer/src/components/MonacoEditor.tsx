@@ -171,8 +171,8 @@ export function MonacoEditor({ path, pane = 'main' }: { path: string | null; pan
         notifyDocument('active', tab.path, tab.language, model.getValue())
         updateDocumentStatus(tab)
       }
-      void window.nova.extensions.activateForLanguage(tab.language)
-      void window.nova.lsp.ensure(tab.language, tab.path).catch(() => undefined)
+      void window.veylora.extensions.activateForLanguage(tab.language)
+      void window.veylora.lsp.ensure(tab.language, tab.path).catch(() => undefined)
       requestAnimationFrame(() => {
         if (useFilesStore.getState().active === tab.path) editor.focus()
         editor.layout()

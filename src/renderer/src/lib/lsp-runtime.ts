@@ -67,8 +67,8 @@ export function initLspRuntime(): () => void {
   if (initialized) return () => undefined
   initialized = true
 
-  const unsubscribeDiagnostics = window.nova.lsp.onDiagnostics((event) => applyDiagnostics(event))
-  const unsubscribeStatus = window.nova.lsp.onStatus((servers) => {
+  const unsubscribeDiagnostics = window.veylora.lsp.onDiagnostics((event) => applyDiagnostics(event))
+  const unsubscribeStatus = window.veylora.lsp.onStatus((servers) => {
     useLspStore.getState().setServers(servers)
     for (const server of servers) {
       const key = `${server.language}:${server.id}`
@@ -110,7 +110,7 @@ export function initLspRuntime(): () => void {
 async function refreshLanguages(): Promise<void> {
   let languages: string[] = []
   try {
-    languages = await window.nova.lsp.languages()
+    languages = await window.veylora.lsp.languages()
   } catch {
     return
   }
@@ -134,7 +134,7 @@ function trackModel(model: monaco.editor.ITextModel): void {
   if (openedModels.has(uri)) return
   openedModels.add(uri)
   const filePath = model.uri.fsPath
-  void window.nova.lsp.notify({
+  void window.veylora.lsp.notify({
     language,
     method: 'textDocument/didOpen',
     path: filePath,
@@ -150,7 +150,7 @@ function trackModel(model: monaco.editor.ITextModel): void {
       setTimeout(() => {
         debounceTimers.delete(uri)
         if (model.isDisposed()) return
-        void window.nova.lsp.notify({
+        void window.veylora.lsp.notify({
           language,
           method: 'textDocument/didChange',
           path: filePath,
@@ -170,7 +170,7 @@ function trackModel(model: monaco.editor.ITextModel): void {
       debounceTimers.delete(uri)
     }
     openedModels.delete(uri)
-    void window.nova.lsp.notify({ language, method: 'textDocument/didClose', path: filePath, params: { textDocument: { uri } } })
+    void window.veylora.lsp.notify({ language, method: 'textDocument/didClose', path: filePath, params: { textDocument: { uri } } })
   })
 }
 
@@ -180,7 +180,7 @@ export function notifyLspSaved(path: string, text: string): void {
   if (!model) return
   const language = model.getLanguageId()
   if (!enabledLanguages.has(language)) return
-  void window.nova.lsp.notify({
+  void window.veylora.lsp.notify({
     language,
     method: 'textDocument/didSave',
     path,
@@ -245,7 +245,7 @@ function documentationOf(value: unknown): string | undefined {
 
 function request(model: monaco.editor.ITextModel, method: string, params: Record<string, unknown>): Promise<unknown> {
   if (model.getValueLength() > 800_000) return Promise.resolve(null)
-  return window.nova.lsp.request({
+  return window.veylora.lsp.request({
     language: model.getLanguageId(),
     method,
     path: model.uri.fsPath,
@@ -490,7 +490,7 @@ function registerProviders(language: string): void {
               kind: item.kind,
               isPreferred: item.isPreferred,
               command: {
-                id: 'nova.applyLspCodeAction',
+                id: 'veylora.applyLspCodeAction',
                 title: item.title,
                 arguments: [
                   {
@@ -511,7 +511,7 @@ function registerProviders(language: string): void {
             actions.push({
               title: item.title,
               command: {
-                id: 'nova.runLspCommand',
+                id: 'veylora.runLspCommand',
                 title: item.title,
                 arguments: [language, item.command.command, item.command.arguments],
               },
@@ -683,7 +683,7 @@ function registerLspCommands(): void {
   if (commandsRegistered) return
   commandsRegistered = true
   monaco.editor.registerCommand(
-    'nova.applyLspCodeAction',
+    'veylora.applyLspCodeAction',
     (
       _accessor,
       payload: {
@@ -696,7 +696,7 @@ function registerLspCommands(): void {
         try {
           if (payload?.edit?.length) await applyWorkspaceEntries(payload.edit)
           if (payload?.command?.command) {
-            await window.nova.lsp.request({
+            await window.veylora.lsp.request({
               language: payload.language,
               method: 'workspace/executeCommand',
               params: { command: payload.command.command, arguments: payload.command.arguments ?? [] },
@@ -709,9 +709,9 @@ function registerLspCommands(): void {
     },
   )
   monaco.editor.registerCommand(
-    'nova.runLspCommand',
+    'veylora.runLspCommand',
     (_accessor, language: string, command: string, args?: unknown[]) => {
-      void window.nova.lsp
+      void window.veylora.lsp
         .request({
           language,
           method: 'workspace/executeCommand',
@@ -727,7 +727,7 @@ export async function lspWorkspaceSymbols(language: string, query: string): Prom
   { name: string; detail?: string; path?: string; range?: LspSerializedRange }[]
 > {
   try {
-    const result = (await window.nova.lsp.request({
+    const result = (await window.veylora.lsp.request({
       language,
       method: 'workspace/symbol',
       params: { query },

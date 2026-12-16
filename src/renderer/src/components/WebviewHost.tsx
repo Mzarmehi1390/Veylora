@@ -20,7 +20,7 @@ export function WebviewHost({ id, html, title, className }: WebviewHostProps) {
   // Extension -> iframe
   useEffect(() => {
     return subscribeWebview(id, (message) => {
-      frameRef.current?.contentWindow?.postMessage({ __novaWebviewHost: true, message }, '*')
+      frameRef.current?.contentWindow?.postMessage({ __veyloraWebviewHost: true, message }, '*')
     })
   }, [id])
 
@@ -28,9 +28,9 @@ export function WebviewHost({ id, html, title, className }: WebviewHostProps) {
   useEffect(() => {
     const onMessage = (event: MessageEvent): void => {
       if (event.source !== frameRef.current?.contentWindow) return
-      const data = event.data as { __novaWebview?: boolean; message?: unknown } | null
-      if (!data || data.__novaWebview !== true) return
-      window.nova.extensions.webviewMessage(id, data.message)
+      const data = event.data as { __veyloraWebview?: boolean; message?: unknown } | null
+      if (!data || data.__veyloraWebview !== true) return
+      window.veylora.extensions.webviewMessage(id, data.message)
     }
     window.addEventListener('message', onMessage)
     return () => window.removeEventListener('message', onMessage)

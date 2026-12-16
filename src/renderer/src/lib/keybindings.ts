@@ -80,7 +80,7 @@ const DIRECT: Record<string, Binding> = {
   F11: {
     run: () => {
       if (useDebugStore.getState().status === 'paused') return useDebugStore.getState().step('into')
-      return window.nova.window.isFullScreen().then((current) => window.nova.window.setFullScreen(!current))
+      return window.veylora.window.isFullScreen().then((current) => window.veylora.window.setFullScreen(!current))
     },
   },
   F10: { run: () => useDebugStore.getState().step('over') },
@@ -93,9 +93,9 @@ const DIRECT: Record<string, Binding> = {
   'Ctrl+Shift+F5': { run: () => useDebugStore.getState().restart() },
   'Ctrl+Shift+M': { run: () => useLayoutStore.getState().setPanelTab('problems') },
   'Ctrl+Shift+R': { run: () => import('./commands').then((m) => m.runCommand('run.npmScript')) },
-  'Ctrl+=': { run: () => window.nova.window.zoom(0.5) },
-  'Ctrl+-': { run: () => window.nova.window.zoom(-0.5) },
-  'Ctrl+0': { run: () => window.nova.window.resetZoom() },
+  'Ctrl+=': { run: () => window.veylora.window.zoom(0.5) },
+  'Ctrl+-': { run: () => window.veylora.window.zoom(-0.5) },
+  'Ctrl+0': { run: () => window.veylora.window.resetZoom() },
   'Ctrl+Shift+I': { run: () => import('./commands').then((m) => m.runCommand('ai.focus')) },
 }
 
@@ -130,7 +130,7 @@ let extensionDirect = new Map<string, string>()
 let extensionChords = new Map<string, string>()
 let extensionStarters = new Set<string>()
 
-export function setExtensionKeybindings(bindings: ExtensionKeybindingContribution[], platform = window.nova.platform): void {
+export function setExtensionKeybindings(bindings: ExtensionKeybindingContribution[], platform = window.veylora.platform): void {
   extensionDirect = new Map()
   extensionChords = new Map()
   extensionStarters = new Set()
@@ -194,7 +194,7 @@ export function normalizeKeybinding(value: string): string {  return value
 }
 
 function runExtensionCommand(command: string): void {
-  void window.nova.extensions.executeCommand(command).catch(() => undefined)
+  void window.veylora.extensions.executeCommand(command).catch(() => undefined)
 }
 
 export function installKeybindings(): () => void {

@@ -24,7 +24,7 @@ export function setupMonaco(): void {
 }
 
 function defineThemes(): void {
-  monaco.editor.defineTheme('nova-dark', {
+  monaco.editor.defineTheme('veylora-dark', {
     base: 'vs-dark',
     inherit: true,
     rules: [
@@ -115,7 +115,7 @@ function defineThemes(): void {
     },
   })
 
-  monaco.editor.defineTheme('nova-midnight', {
+  monaco.editor.defineTheme('veylora-midnight', {
     base: 'vs-dark',
     inherit: true,
     rules: [
@@ -152,7 +152,7 @@ function defineThemes(): void {
     },
   })
 
-  monaco.editor.defineTheme('nova-light', {
+  monaco.editor.defineTheme('veylora-light', {
     base: 'vs',
     inherit: true,
     rules: [
@@ -190,7 +190,7 @@ function defineThemes(): void {
     },
   })
 
-  monaco.editor.defineTheme('nova-contrast', {
+  monaco.editor.defineTheme('veylora-contrast', {
     base: 'hc-black',
     inherit: true,
     rules: [

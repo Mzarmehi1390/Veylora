@@ -28,7 +28,7 @@ const bootStartedAt = performance.now()
 
 protocol.registerSchemesAsPrivileged([
   {
-    scheme: 'nova',
+    scheme: 'veylora',
     privileges: {
       standard: true,
       secure: true,
@@ -38,7 +38,7 @@ protocol.registerSchemesAsPrivileged([
     },
   },
   {
-    scheme: 'nova-webview',
+    scheme: 'veylora-webview',
     privileges: {
       standard: true,
       secure: true,
@@ -118,13 +118,13 @@ if (!gotLock) {
   })
 
   app.whenReady().then(bootstrap).catch((error) => {
-    console.error('Failed to start Nova Code', error)
+    console.error('Failed to start Veylora', error)
     app.quit()
   })
 }
 
 /**
- * Finds the workspace folder an invocation asks for (`nova .`, `nova C:\src`,
+ * Finds the workspace folder an invocation asks for (`veylora .`, `veylora C:\src`,
  * or a shortcut with a folder argument). Electron passes its own switches and
  * the executable path first, so those are skipped.
  */
@@ -147,12 +147,12 @@ function resolveWorkspaceArgument(argv: readonly string[]): string | null {
 }
 
 async function bootstrap(): Promise<void> {
-  app.setAppUserModelId('com.novacode.app')
+  app.setAppUserModelId('com.veylora.app')
   await settingsService.init()
   await workspace.init()
 
   if (!isDev) {
-    protocol.handle('nova', (request) => {
+    protocol.handle('veylora', (request) => {
       const url = new URL(request.url)
       const relative = decodeURIComponent(url.pathname).replace(/^\/+/, '')
       const target = path.normalize(path.join(rendererRoot, relative || 'index.html'))
@@ -164,7 +164,7 @@ async function bootstrap(): Promise<void> {
   }
 
   // Extension webviews load local media/fonts/scripts through this scheme.
-  protocol.handle('nova-webview', async (request) => {
+  protocol.handle('veylora-webview', async (request) => {
     try {
       const url = new URL(request.url)
       const segments = url.pathname
@@ -212,7 +212,7 @@ async function bootstrap(): Promise<void> {
 
   await createWindow()
 
-  // `nova .` (or a shortcut carrying a folder) opens that folder. The renderer
+  // `veylora .` (or a shortcut carrying a folder) opens that folder. The renderer
   // pulls it on startup, so no message can be missed before React mounts.
   setLaunchFolder(resolveWorkspaceArgument(process.argv))
 
@@ -236,7 +236,7 @@ async function createWindow(): Promise<BrowserWindow> {
     show: false,
     frame: false,
     backgroundColor: '#0b0d12',
-    title: 'Nova Code',
+    title: 'Veylora',
     roundedCorners: true,
     webPreferences: {
       preload: path.join(__dirname, '../preload/index.js'),
@@ -308,7 +308,7 @@ async function createWindow(): Promise<BrowserWindow> {
   if (isDev) {
     await win.loadURL(process.env.ELECTRON_RENDERER_URL as string)
   } else {
-    await win.loadURL('nova://app/index.html')
+    await win.loadURL('veylora://app/index.html')
   }
 
   win.on('closed', () => {

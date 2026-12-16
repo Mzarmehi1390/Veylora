@@ -67,7 +67,7 @@ const { createApiFactoryAndRegisterActors } = await load('workbench/api/common/e
 await load('workbench/api/common/extHost.common.services.js')
 // The registrations VS Code's node/worker bootstrap adds on top of the common
 // ones (see `api/worker/extHost.worker.services.ts`), minus the platform
-// implementations Nova itself provides.
+// implementations Veylora itself provides.
 registerSingleton(ILogService, new SyncDescriptor(ExtHostLogService, [false], true))
 registerSingleton(IExtHostAuthentication, ExtHostAuthentication, InstantiationType.Eager)
 registerSingleton(IExtHostTelemetry, new SyncDescriptor(ExtHostTelemetry, [false], true))
@@ -126,7 +126,7 @@ function createMainThreadStub() {
 // ---------------------------------------------------------------------------
 // Fixture: a real CommonJS extension on disk.
 // ---------------------------------------------------------------------------
-const fixtureRoot = path.join(os.tmpdir(), 'nova-exthost-fixture')
+const fixtureRoot = path.join(os.tmpdir(), 'veylora-exthost-fixture')
 const extensionDir = path.join(fixtureRoot, 'hello')
 fs.rmSync(fixtureRoot, { recursive: true, force: true })
 fs.mkdirSync(extensionDir, { recursive: true })
@@ -181,12 +181,12 @@ const initData = {
   parentPid: 0,
   environment: {
     isExtensionDevelopmentDebug: false,
-    appName: 'nova-code',
+    appName: 'veylora',
     appHost: 'desktop',
     appRoot: URI.file(fixtureRoot),
     appLanguage: 'en',
     isExtensionTelemetryLoggingOnly: true,
-    appUriScheme: 'nova',
+    appUriScheme: 'veylora',
     globalStorageHome: URI.file(path.join(storageHome.fsPath, 'global')),
     workspaceStorageHome: URI.file(path.join(storageHome.fsPath, 'workspace')),
   },

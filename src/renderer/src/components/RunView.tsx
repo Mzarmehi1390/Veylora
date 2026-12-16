@@ -46,7 +46,7 @@ export function RunView() {
         setError(null)
         return
       }
-      const file = await window.nova.fs.readFile(joinPath(root, 'package.json')).catch(() => null)
+      const file = await window.veylora.fs.readFile(joinPath(root, 'package.json')).catch(() => null)
       if (cancelled) return
       if (!file) {
         setScripts([])
@@ -75,7 +75,7 @@ export function RunView() {
         ['package-lock.json', 'npm'],
       ]
       for (const [lock, manager] of locks) {
-        if (await window.nova.fs.exists(joinPath(root, lock)).catch(() => false)) {
+        if (await window.veylora.fs.exists(joinPath(root, lock)).catch(() => false)) {
           if (!cancelled) setPackageManager(manager)
           return
         }

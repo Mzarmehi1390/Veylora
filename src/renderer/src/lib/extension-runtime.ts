@@ -38,8 +38,8 @@ export function initExtensionRuntime(): () => void {
   initialized = true
   registerLanguageCommands()
 
-  const unsubscribeEvent = window.nova.extensions.onEvent(handleEvent)
-  const unsubscribeRequest = window.nova.extensions.onRequest(handleRequest)
+  const unsubscribeEvent = window.veylora.extensions.onEvent(handleEvent)
+  const unsubscribeRequest = window.veylora.extensions.onRequest(handleRequest)
   const modelListener = monaco.editor.onDidCreateModel((model) => applyDiagnosticsForModel(model))
 
   const unsubscribeStore = useExtensionsStore.subscribe((state, previous) => {
@@ -54,7 +54,7 @@ export function initExtensionRuntime(): () => void {
     .then(() => {
       const bundle = useExtensionsStore.getState().contributions
       if (bundle) applyContributions(bundle)
-      return window.nova.extensions.activateAll()
+      return window.veylora.extensions.activateAll()
     })
     .catch((error) => {
       logOutput(`Extension host failed to start: ${error instanceof Error ? error.message : String(error)}`, 'error')
@@ -128,7 +128,7 @@ export function applyContributions(bundle: ExtensionContributionBundle): void {
       title: command.title,
       category: command.category ?? 'Extensions',
       icon: command.icon ?? 'codicon-symbol-method',
-      run: () => window.nova.extensions.executeCommand(command.command),
+      run: () => window.veylora.extensions.executeCommand(command.command),
     })
     ownedCommands.add(command.command)
   }
@@ -241,7 +241,7 @@ function handleEvent(event: ExtensionEvent): void {
         title: event.title || event.id,
         category: event.category ?? 'Extensions',
         icon: 'codicon-symbol-method',
-        run: () => window.nova.extensions.executeCommand(event.id),
+        run: () => window.veylora.extensions.executeCommand(event.id),
       })
       ownedCommands.add(event.id)
       break
@@ -280,7 +280,7 @@ function handleEvent(event: ExtensionEvent): void {
 /* ------------------------------------------------------------------ */
 
 async function handleRequest(request: ExtensionRequest): Promise<void> {
-  const respond = (result?: unknown): void => window.nova.extensions.respond(request.id, result)
+  const respond = (result?: unknown): void => window.veylora.extensions.respond(request.id, result)
   try {
     switch (request.kind) {
       case 'showMessage': {
@@ -411,7 +411,7 @@ async function handleRequest(request: ExtensionRequest): Promise<void> {
         respond(undefined)
     }
   } catch (error) {
-    window.nova.extensions.respond(request.id, undefined, error instanceof Error ? error.message : String(error))
+    window.veylora.extensions.respond(request.id, undefined, error instanceof Error ? error.message : String(error))
   }
 }
 
@@ -494,10 +494,10 @@ export function notifyDocument(
 ): void {
   if (!path) return
   if (text !== undefined && text.length > 600_000) {
-    window.nova.extensions.notify({ type, path, languageId })
+    window.veylora.extensions.notify({ type, path, languageId })
     return
   }
-  window.nova.extensions.notify({ type, path, languageId, text })
+  window.veylora.extensions.notify({ type, path, languageId, text })
 }
 
 /* ------------------------------------------------------------------ */

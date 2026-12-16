@@ -20,17 +20,17 @@ export function Welcome() {
   const [info, setInfo] = useState<AppInfo | null>(null)
 
   useEffect(() => {
-    void window.nova.app.info().then(setInfo)
+    void window.veylora.app.info().then(setInfo)
   }, [])
 
   return (
     <div className="welcome">
       <div className="welcome-inner">
         <div className="welcome-brand">
-          <div className="welcome-logo">N</div>
+          <div className="welcome-logo">V</div>
           <div>
             <div className="welcome-title">
-              Nova <span>Code</span>
+              Vey<span>lora</span>
             </div>
           </div>
         </div>

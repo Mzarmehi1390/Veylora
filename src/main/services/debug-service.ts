@@ -650,7 +650,7 @@ export class DebugService {
     )
     if (pending.length === 0) return
     await this.request(session, 'Runtime.releaseObjectGroup', {
-      objectGroup: 'nova-function-breakpoints',
+      objectGroup: 'veylora-function-breakpoints',
     }).catch(() => undefined)
     for (const name of pending) {
       try {
@@ -662,14 +662,14 @@ export class DebugService {
               {
                 callFrameId: frameId,
                 expression: name,
-                objectGroup: 'nova-function-breakpoints',
+                objectGroup: 'veylora-function-breakpoints',
                 throwOnSideEffect: true,
               },
             )
           : await this.request<{ result?: { objectId?: string; type?: string } }>(
               session,
               'Runtime.evaluate',
-              { expression: name, silent: true, objectGroup: 'nova-function-breakpoints' },
+              { expression: name, silent: true, objectGroup: 'veylora-function-breakpoints' },
             )
         const objectId = evaluated.result?.objectId
         if (!objectId) continue

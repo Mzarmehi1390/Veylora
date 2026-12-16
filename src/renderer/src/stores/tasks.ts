@@ -40,7 +40,7 @@ export const useTasksStore = create<TasksState>((set, get) => ({
   async load(force = false) {
     set({ loading: true })
     try {
-      const tasks = await window.nova.tasks.list(force)
+      const tasks = await window.veylora.tasks.list(force)
       set({ tasks, loading: false })
     } catch {
       set({ loading: false })
@@ -48,17 +48,17 @@ export const useTasksStore = create<TasksState>((set, get) => ({
   },
 
   async run(taskId) {
-    const info = await window.nova.tasks.run(taskId).catch(() => null)
+    const info = await window.veylora.tasks.run(taskId).catch(() => null)
     if (info) set({ activeRunId: info.id })
   },
 
   async runLabel(label) {
-    const info = await window.nova.tasks.runLabel(label).catch(() => null)
+    const info = await window.veylora.tasks.runLabel(label).catch(() => null)
     if (info) set({ activeRunId: info.id })
   },
 
   terminate(runId) {
-    void window.nova.tasks.terminate(runId)
+    void window.veylora.tasks.terminate(runId)
   },
 
   setActiveRun(runId) {
@@ -132,5 +132,5 @@ export const useTasksStore = create<TasksState>((set, get) => ({
 
 export function initTasksRuntime(): () => void {
   void useTasksStore.getState().load()
-  return window.nova.tasks.onEvent((event) => useTasksStore.getState().applyEvent(event))
+  return window.veylora.tasks.onEvent((event) => useTasksStore.getState().applyEvent(event))
 }

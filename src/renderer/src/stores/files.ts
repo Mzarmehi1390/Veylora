@@ -120,7 +120,7 @@ export const useFilesStore = create<FilesState>((set, get) => ({
       const preview = options.preview ?? false
 
       if (IMAGE_RE.test(path)) {
-        const image = await window.nova.fs.readBinary(path)
+        const image = await window.veylora.fs.readBinary(path)
         addTab(set, get, {
           path,
           name,
@@ -147,7 +147,7 @@ export const useFilesStore = create<FilesState>((set, get) => ({
       let kind: FileKind = 'text'
 
       if (!model) {
-        const file = await window.nova.fs.readFile(path)
+        const file = await window.veylora.fs.readFile(path)
         if (file.tooLarge) {
           notify.error(`${name} is too large to open (${(file.size / 1024 / 1024).toFixed(1)} MB).`)
           return
@@ -229,10 +229,10 @@ export const useFilesStore = create<FilesState>((set, get) => ({
     if (index === -1) return
     if (path.startsWith('webview:')) {
       const id = path.slice('webview:'.length)
-      window.nova.extensions.webviewDisposed(id)
+      window.veylora.extensions.webviewDisposed(id)
       useWebviewsStore.getState().removePanel(id)
     } else {
-      window.nova.extensions.notify({ type: 'close', path })
+      window.veylora.extensions.notify({ type: 'close', path })
     }
     disposeModel(path)
     const next = tabs.filter((tab) => tab.path !== path)
@@ -350,7 +350,7 @@ export const useFilesStore = create<FilesState>((set, get) => ({
     while (get().closedPaths.length > 0) {
       const candidate = get().closedPaths[get().closedPaths.length - 1]
       set({ closedPaths: get().closedPaths.slice(0, -1) })
-      if (await window.nova.fs.exists(candidate).catch(() => false)) {
+      if (await window.veylora.fs.exists(candidate).catch(() => false)) {
         target = candidate
         break
       }
@@ -444,7 +444,7 @@ export const useFilesStore = create<FilesState>((set, get) => ({
 
   async openDiff(path, staged = false) {
     try {
-      const diff = await window.nova.git.diff(path, staged)
+      const diff = await window.veylora.git.diff(path, staged)
       set({ diff: { ...diff, staged } })
     } catch (error) {
       notify.error(`Unable to load diff: ${error instanceof Error ? error.message : String(error)}`)
@@ -453,7 +453,7 @@ export const useFilesStore = create<FilesState>((set, get) => ({
 
   async openCommitDiff(hash, path, label) {
     try {
-      const diff = await window.nova.git.commitFileDiff(hash, path)
+      const diff = await window.veylora.git.commitFileDiff(hash, path)
       set({ diff: { ...diff, staged: false, label: label ?? `Commit ${hash.slice(0, 7)}` } })
     } catch (error) {
       notify.error(`Unable to load commit diff: ${error instanceof Error ? error.message : String(error)}`)
@@ -463,7 +463,7 @@ export const useFilesStore = create<FilesState>((set, get) => ({
   async openTextDiff(path, original, label) {
     let modified = getModel(path)?.getValue()
     if (modified === undefined) {
-      const file = await window.nova.fs.readFile(path).catch(() => null)
+      const file = await window.veylora.fs.readFile(path).catch(() => null)
       modified = file && !file.binary && !file.tooLarge ? file.content : ''
     }
     set({
@@ -482,7 +482,7 @@ export const useFilesStore = create<FilesState>((set, get) => ({
     set({ diff: null })
   },
   async restoreSession(root) {
-    const key = `nova.session:${root ?? 'none'}`
+    const key = `veylora.session:${root ?? 'none'}`
     try {
       const raw = localStorage.getItem(key)
       if (!raw) return
@@ -495,7 +495,7 @@ export const useFilesStore = create<FilesState>((set, get) => ({
       }
       const paths = (session.tabs ?? []).filter((path) => !isUntitled(path))
       for (const path of paths.slice(0, 24)) {
-        const exists = await window.nova.fs.exists(path).catch(() => false)
+        const exists = await window.veylora.fs.exists(path).catch(() => false)
         if (exists) await get().open(path)
       }
       const state = get()
@@ -524,7 +524,7 @@ export const useFilesStore = create<FilesState>((set, get) => ({
 
   persistSession() {
     const root = useWorkspaceStore.getState().root
-    const key = `nova.session:${root ?? 'none'}`
+    const key = `veylora.session:${root ?? 'none'}`
     const tabs = get()
       .tabs.filter((tab) => !isUntitled(tab.path) && !tab.path.startsWith('webview:'))
       .map((tab) => tab.path)

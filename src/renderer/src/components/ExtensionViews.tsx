@@ -65,9 +65,9 @@ function ExtensionWebviewView({ view }: { view: ExtensionView }) {
     let cancelled = false
     const store = useWebviewsStore.getState()
     store.ensureView(view.id)
-    void window.nova.extensions
+    void window.veylora.extensions
       .activateView(view.id)
-      .then(() => window.nova.extensions.resolveWebviewView(view.id))
+      .then(() => window.veylora.extensions.resolveWebviewView(view.id))
       .then((info) => {
         if (cancelled || !info) return
         useWebviewsStore.getState().ensureView(view.id)
@@ -82,7 +82,7 @@ function ExtensionWebviewView({ view }: { view: ExtensionView }) {
       })
     return () => {
       cancelled = true
-      window.nova.extensions.webviewDisposed(view.id)
+      window.veylora.extensions.webviewDisposed(view.id)
     }
   }, [view.id])
 

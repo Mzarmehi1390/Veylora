@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import type { NovaApi } from '../shared/api'
+import type { VeyloraApi } from '../shared/api'
 
 function subscribe<T extends unknown[]>(channel: string, callback: (...args: T) => void): () => void {
   const listener = (_event: Electron.IpcRendererEvent, ...args: unknown[]): void => {
@@ -9,7 +9,7 @@ function subscribe<T extends unknown[]>(channel: string, callback: (...args: T) 
   return () => ipcRenderer.removeListener(channel, listener)
 }
 
-const api: NovaApi = {
+const api: VeyloraApi = {
   platform: process.platform,
   app: {
     info: () => ipcRenderer.invoke('app:info'),
@@ -200,4 +200,4 @@ const api: NovaApi = {
   },
 }
 
-contextBridge.exposeInMainWorld('nova', api)
+contextBridge.exposeInMainWorld('veylora', api)

@@ -55,13 +55,13 @@ export const useGitStore = create<GitStore>((set, get) => ({
     }
     set({ loading: true })
     try {
-      const status = await window.nova.git.status()
+      const status = await window.veylora.git.status()
       set({ status })
       if (status.isRepo) {
         const [branches, stashes, log] = await Promise.all([
-          window.nova.git.branchListing().catch(() => EMPTY_BRANCHES),
-          window.nova.git.stashList().catch(() => []),
-          window.nova.git.log(20).catch(() => []),
+          window.veylora.git.branchListing().catch(() => EMPTY_BRANCHES),
+          window.veylora.git.stashList().catch(() => []),
+          window.veylora.git.log(20).catch(() => []),
         ])
         set({ branches, stashes, log })
       } else {
@@ -81,43 +81,43 @@ export const useGitStore = create<GitStore>((set, get) => ({
   async loadDetails() {
     if (!get().status?.isRepo) return
     const [branches, stashes, log] = await Promise.all([
-      window.nova.git.branchListing().catch(() => EMPTY_BRANCHES),
-      window.nova.git.stashList().catch(() => []),
-      window.nova.git.log(20).catch(() => []),
+      window.veylora.git.branchListing().catch(() => EMPTY_BRANCHES),
+      window.veylora.git.stashList().catch(() => []),
+      window.veylora.git.log(20).catch(() => []),
     ])
     set({ branches, stashes, log })
   },
 
   async loadBranches() {
     if (!get().status?.isRepo) return
-    const branches = await window.nova.git.branchListing().catch(() => EMPTY_BRANCHES)
+    const branches = await window.veylora.git.branchListing().catch(() => EMPTY_BRANCHES)
     set({ branches })
   },
 
   async loadStashes() {
     if (!get().status?.isRepo) return
-    const stashes = await window.nova.git.stashList().catch(() => [])
+    const stashes = await window.veylora.git.stashList().catch(() => [])
     set({ stashes })
   },
 
   async loadLog(limit = 20) {
     if (!get().status?.isRepo) return
-    const log = await window.nova.git.log(limit).catch(() => [])
+    const log = await window.veylora.git.log(limit).catch(() => [])
     set({ log })
   },
 
   async stage(paths) {
-    await window.nova.git.stage(paths)
+    await window.veylora.git.stage(paths)
     await get().refresh()
   },
 
   async unstage(paths) {
-    await window.nova.git.unstage(paths)
+    await window.veylora.git.unstage(paths)
     await get().refresh()
   },
 
   async discard(paths) {
-    await window.nova.git.discard(paths)
+    await window.veylora.git.discard(paths)
     await get().refresh()
     notify.success(`${paths.length} change${paths.length === 1 ? '' : 's'} discarded.`)
   },
@@ -125,7 +125,7 @@ export const useGitStore = create<GitStore>((set, get) => ({
   async commit(message) {
     set({ committing: true })
     try {
-      const result = await window.nova.git.commit(message)
+      const result = await window.veylora.git.commit(message)
       if (result.ok) {
         notify.success('Commit created successfully.', 'Source Control')
         await get().refresh()
@@ -142,21 +142,21 @@ export const useGitStore = create<GitStore>((set, get) => ({
   },
 
   async checkout(branch) {
-    await window.nova.git.checkout(branch)
+    await window.veylora.git.checkout(branch)
     await get().refresh()
     notify.info(`Switched to branch ${branch}.`, 'Source Control')
   },
 
   async checkoutRemote(branch) {
     return runOperation(set, get, `Checking out ${branch}…`, async () => {
-      const result = await window.nova.git.checkoutRemote(branch)
+      const result = await window.veylora.git.checkoutRemote(branch)
       return { result, success: `Checked out ${branch}.` }
     })
   },
 
   async createBranch(name, checkout = true) {
     return runOperation(set, get, `Creating branch ${name}…`, async () => {
-      const result = await window.nova.git.createBranch(name, checkout)
+      const result = await window.veylora.git.createBranch(name, checkout)
       return {
         result,
         success: checkout ? `Created and switched to branch ${name}.` : `Created branch ${name}.`,
@@ -166,7 +166,7 @@ export const useGitStore = create<GitStore>((set, get) => ({
 
   async deleteBranch(name, force = false) {
     const result = await runOperation(set, get, `Deleting branch ${name}…`, async () => {
-      const response = await window.nova.git.deleteBranch(name, force)
+      const response = await window.veylora.git.deleteBranch(name, force)
       return { result: response, success: `Deleted branch ${name}.` }
     })
     return result
@@ -174,69 +174,69 @@ export const useGitStore = create<GitStore>((set, get) => ({
 
   async renameBranch(from, to) {
     return runOperation(set, get, `Renaming branch ${from}…`, async () => {
-      const result = await window.nova.git.renameBranch(from, to)
+      const result = await window.veylora.git.renameBranch(from, to)
       return { result, success: `Renamed branch ${from} to ${to}.` }
     })
   },
 
   async merge(branch) {
     return runOperation(set, get, `Merging ${branch}…`, async () => {
-      const result = await window.nova.git.merge(branch)
+      const result = await window.veylora.git.merge(branch)
       return { result, success: `Merged ${branch} into ${get().status?.branch ?? 'the current branch'}.` }
     })
   },
 
   async fetch() {
     return runOperation(set, get, 'Fetching from remotes…', async () => {
-      const result = await window.nova.git.fetch()
+      const result = await window.veylora.git.fetch()
       return { result, success: 'Fetched from all remotes.' }
     })
   },
 
   async pull() {
     return runOperation(set, get, 'Pulling changes…', async () => {
-      const result = await window.nova.git.pull()
+      const result = await window.veylora.git.pull()
       return { result, success: 'Pulled changes from the remote.' }
     })
   },
 
   async push(setUpstream = false) {
     return runOperation(set, get, 'Pushing commits…', async () => {
-      const result = await window.nova.git.push(setUpstream)
+      const result = await window.veylora.git.push(setUpstream)
       return { result, success: 'Pushed commits to the remote.' }
     })
   },
 
   async stash(message) {
     return runOperation(set, get, 'Stashing changes…', async () => {
-      const result = await window.nova.git.stash(message)
+      const result = await window.veylora.git.stash(message)
       return { result, success: 'Stashed working changes.' }
     })
   },
 
   async applyStash(index) {
     return runOperation(set, get, 'Applying stash…', async () => {
-      const result = await window.nova.git.stashApply(index)
+      const result = await window.veylora.git.stashApply(index)
       return { result, success: 'Applied stashed changes.' }
     })
   },
 
   async popStash(index) {
     return runOperation(set, get, 'Popping stash…', async () => {
-      const result = await window.nova.git.stashPop(index)
+      const result = await window.veylora.git.stashPop(index)
       return { result, success: 'Applied and removed the stash entry.' }
     })
   },
 
   async dropStash(index) {
     return runOperation(set, get, 'Dropping stash…', async () => {
-      const result = await window.nova.git.stashDrop(index)
+      const result = await window.veylora.git.stashDrop(index)
       return { result, success: 'Dropped stashed changes.' }
     })
   },
 
   async init() {
-    await window.nova.git.init()
+    await window.veylora.git.init()
     await get().refresh()
     notify.success('Initialized an empty Git repository.', 'Source Control')
   },
@@ -273,7 +273,7 @@ function firstLine(text: string): string {
 }
 
 let refreshTimer: ReturnType<typeof setTimeout> | null = null
-window.nova.git.onChanged(() => {
+window.veylora.git.onChanged(() => {
   if (refreshTimer) clearTimeout(refreshTimer)
   refreshTimer = setTimeout(() => void useGitStore.getState().refresh(), 250)
 })

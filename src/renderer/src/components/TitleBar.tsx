@@ -81,7 +81,7 @@ const MENUS: MenuDef[] = [
       { label: 'Source Control', command: 'view.scm', shortcut: 'Ctrl+Shift+G' },
       { label: 'Run and Scripts', command: 'view.run', shortcut: 'Ctrl+Shift+D' },
       { label: 'Extensions', command: 'view.extensions', shortcut: 'Ctrl+Shift+X' },
-      { label: 'Nova AI', command: 'view.ai', shortcut: 'Ctrl+Shift+A' },
+      { label: 'Veylora AI', command: 'view.ai', shortcut: 'Ctrl+Shift+A' },
       { label: 'Settings', command: 'view.settings', shortcut: 'Ctrl+,' },
       { separator: true },
       { label: 'Toggle Primary Side Bar', command: 'view.toggleSidebar', shortcut: 'Ctrl+B' },
@@ -133,7 +133,7 @@ const MENUS: MenuDef[] = [
       { label: 'Keyboard Shortcuts', command: 'help.shortcuts', shortcut: 'Ctrl+K Ctrl+S' },
       { label: 'Reload Window', command: 'help.reload' },
       { separator: true },
-      { label: 'About Nova Code', command: 'help.about' },
+      { label: 'About Veylora', command: 'help.about' },
     ],
   },
 ]
@@ -147,8 +147,8 @@ export function TitleBar() {
   const activeTab = useFilesStore((state) => state.tabs.find((tab) => tab.path === active))
 
   useEffect(() => {
-    void window.nova.window.isMaximized().then(setMaximized)
-    return window.nova.window.onMaximizeChange(setMaximized)
+    void window.veylora.window.isMaximized().then(setMaximized)
+    return window.veylora.window.onMaximizeChange(setMaximized)
   }, [])
 
   useEffect(() => {
@@ -180,7 +180,7 @@ export function TitleBar() {
       onDoubleClick={(event) => {
         const target = event.target as HTMLElement
         if (target.closest('.no-drag')) return
-        window.nova.window.toggleMaximize()
+        window.veylora.window.toggleMaximize()
       }}
     >
       <div className="titlebar-left">
@@ -225,7 +225,7 @@ export function TitleBar() {
         <button className="command-center no-drag" onClick={showCommandPalette} title="Search commands (Ctrl+Shift+P)">
           <Icon name="codicon-search" />
           <span className="grow">
-            {activeTab ? activeTab.name : workspace ? workspace : 'Nova Code'}
+            {activeTab ? activeTab.name : workspace ? workspace : 'Veylora'}
           </span>
           <span className="kbd" style={{ fontSize: 9.5 }}>Ctrl+Shift+P</span>
         </button>
@@ -233,17 +233,17 @@ export function TitleBar() {
 
       <div className="titlebar-right">
         <div className="window-controls no-drag">
-          <button className="win-btn" onClick={() => window.nova.window.minimize()} title="Minimize">
+          <button className="win-btn" onClick={() => window.veylora.window.minimize()} title="Minimize">
             <Icon name="codicon-chrome-minimize" />
           </button>
           <button
             className="win-btn"
-            onClick={() => window.nova.window.toggleMaximize()}
+            onClick={() => window.veylora.window.toggleMaximize()}
             title={maximized ? 'Restore' : 'Maximize'}
           >
             <Icon name={maximized ? 'codicon-chrome-restore' : 'codicon-chrome-maximize'} />
           </button>
-          <button className="win-btn close" onClick={() => window.nova.window.close()} title="Close">
+          <button className="win-btn close" onClick={() => window.veylora.window.close()} title="Close">
             <Icon name="codicon-chrome-close" />
           </button>
         </div>

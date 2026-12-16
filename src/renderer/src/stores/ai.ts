@@ -26,7 +26,7 @@ interface AiStore {
 }
 
 const SYSTEM_PROMPT =
-  'You are Nova, an expert coding assistant embedded in a desktop code editor. ' +
+  'You are Veylora, an expert coding assistant embedded in a desktop code editor. ' +
   'Give precise, production-quality answers. Use fenced code blocks with language tags. ' +
   'When you change code, show the complete replacement in a single code block. ' +
   'Be concise, prefer modern best practices, and avoid unnecessary preamble.'
@@ -41,7 +41,7 @@ export const useAiStore = create<AiStore>((set, get) => ({
     if (!text || get().streaming) return
     const settings = useSettingsStore.getState().settings
     if (settings.ai.provider === 'none') {
-      notify.warning('Configure an AI provider in Settings before chatting.', 'Nova AI')
+      notify.warning('Configure an AI provider in Settings before chatting.', 'Veylora AI')
       return
     }
 
@@ -72,13 +72,13 @@ export const useAiStore = create<AiStore>((set, get) => ({
       activeRequest: assistantId,
     })
 
-    window.nova.ai.start({ id: assistantId, messages: history })
+    window.veylora.ai.start({ id: assistantId, messages: history })
   },
 
   explainSelection() {
     const selected = getSelectedText()
     if (!selected) {
-      notify.info('Select some code first, then ask Nova to explain it.', 'Nova AI')
+      notify.info('Select some code first, then ask Veylora to explain it.', 'Veylora AI')
       return
     }
     get().send('Explain the following code clearly. Point out important design decisions and any risks.')
@@ -87,7 +87,7 @@ export const useAiStore = create<AiStore>((set, get) => ({
   refactorSelection() {
     const selected = getSelectedText()
     if (!selected) {
-      notify.info('Select some code first, then ask Nova to refactor it.', 'Nova AI')
+      notify.info('Select some code first, then ask Veylora to refactor it.', 'Veylora AI')
       return
     }
     get().send(
@@ -102,17 +102,17 @@ export const useAiStore = create<AiStore>((set, get) => ({
   applyCode(message) {
     const blocks = [...message.content.matchAll(/```[\w+#.-]*\n([\s\S]*?)```/g)]
     if (blocks.length === 0) {
-      notify.info('No code block found in that response.', 'Nova AI')
+      notify.info('No code block found in that response.', 'Veylora AI')
       return
     }
     const code = blocks[blocks.length - 1][1].replace(/\n$/, '')
     replaceSelection(code)
-    notify.success('Code applied to the editor.', 'Nova AI')
+    notify.success('Code applied to the editor.', 'Veylora AI')
   },
 
   stop() {
     const id = get().activeRequest
-    if (id) window.nova.ai.abort(id)
+    if (id) window.veylora.ai.abort(id)
     set({
       streaming: false,
       activeRequest: null,
@@ -127,7 +127,7 @@ export const useAiStore = create<AiStore>((set, get) => ({
   },
 }))
 
-window.nova.ai.onChunk((id, chunk) => {
+window.veylora.ai.onChunk((id, chunk) => {
   useAiStore.setState({
     messages: useAiStore.getState().messages.map((message) =>
       message.id === id ? { ...message, content: message.content + chunk } : message,
@@ -135,7 +135,7 @@ window.nova.ai.onChunk((id, chunk) => {
   })
 })
 
-window.nova.ai.onDone((id) => {
+window.veylora.ai.onDone((id) => {
   useAiStore.setState({
     streaming: false,
     activeRequest: null,
@@ -145,7 +145,7 @@ window.nova.ai.onDone((id) => {
   })
 })
 
-window.nova.ai.onError((id, message) => {
+window.veylora.ai.onError((id, message) => {
   useAiStore.setState({
     streaming: false,
     activeRequest: null,

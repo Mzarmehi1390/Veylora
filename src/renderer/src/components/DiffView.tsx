@@ -21,12 +21,12 @@ export function DiffView() {
     const original = monaco.editor.createModel(
       diff.original,
       diff.language,
-      monaco.Uri.parse(`nova-diff://original/${token}/${encodeURIComponent(diff.path)}`),
+      monaco.Uri.parse(`veylora-diff://original/${token}/${encodeURIComponent(diff.path)}`),
     )
     const modified = monaco.editor.createModel(
       diff.modified,
       diff.language,
-      monaco.Uri.parse(`nova-diff://modified/${token}/${encodeURIComponent(diff.path)}`),
+      monaco.Uri.parse(`veylora-diff://modified/${token}/${encodeURIComponent(diff.path)}`),
     )
     const editor = monaco.editor.createDiffEditor(host, {
       theme: useSettingsStore.getState().settings.theme,

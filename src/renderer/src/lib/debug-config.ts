@@ -15,9 +15,9 @@ const PYTHON_EXTENSIONS = new Set(['py', 'pyw'])
 export async function loadLaunchFile(root: string | null): Promise<LaunchFileResult> {
   if (!root) return { configs: [], file: null, error: null }
   const file = joinPath(joinPath(root, '.vscode'), 'launch.json')
-  const exists = await window.nova.fs.exists(file).catch(() => false)
+  const exists = await window.veylora.fs.exists(file).catch(() => false)
   if (!exists) return { configs: [], file, error: null }
-  const result = await window.nova.fs.readFile(file).catch(() => null)
+  const result = await window.veylora.fs.readFile(file).catch(() => null)
   if (!result || result.binary || result.tooLarge) {
     return { configs: [], file, error: 'launch.json could not be read.' }
   }
@@ -68,7 +68,7 @@ export function launchConfigForPath(filePath: string | null): DebugLaunchConfig 
   }
 }
 
-/** Expands the launch.json variables Nova understands. */
+/** Expands the launch.json variables Veylora understands. */
 export function resolveLaunchConfig(
   config: DebugLaunchConfig,
   root: string | null,
@@ -129,7 +129,7 @@ export function supportsDebugType(config: DebugLaunchConfig): boolean {
 export async function createLaunchFile(root: string, activeFile?: string | null): Promise<string> {
   const folder = joinPath(root, '.vscode')
   const file = joinPath(folder, 'launch.json')
-  const exists = await window.nova.fs.exists(file).catch(() => false)
+  const exists = await window.veylora.fs.exists(file).catch(() => false)
   if (!exists) {
     const inside = activeFile && isInside(root, activeFile) ? activeFile : null
     const extension = inside?.split('.').pop()?.toLowerCase() ?? ''
@@ -172,8 +172,8 @@ export async function createLaunchFile(root: string, activeFile?: string | null)
         },
       ],
     }
-    await window.nova.fs.createDir(folder).catch(() => undefined)
-    await window.nova.fs.createFile(file, `${JSON.stringify(template, null, 2)}\n`)
+    await window.veylora.fs.createDir(folder).catch(() => undefined)
+    await window.veylora.fs.createFile(file, `${JSON.stringify(template, null, 2)}\n`)
   }
   return file
 }

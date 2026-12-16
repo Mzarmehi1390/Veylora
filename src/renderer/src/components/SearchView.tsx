@@ -33,7 +33,7 @@ export function SearchView() {
     setLoading(true)
     setError(null)
     try {
-      const response = await window.nova.search.search({
+      const response = await window.veylora.search.search({
         query,
         caseSensitive,
         wholeWord,
@@ -83,7 +83,7 @@ export function SearchView() {
     })
     if (!confirmed) return
     try {
-      const response = await window.nova.search.replaceAll({
+      const response = await window.veylora.search.replaceAll({
         query,
         replace: replacement,
         caseSensitive,
@@ -101,7 +101,7 @@ export function SearchView() {
       for (const tab of useFilesStore.getState().tabs) {
         const match = response.filesChanged > 0
         if (match && !tab.dirty) {
-          const file = await window.nova.fs.readFile(tab.path).catch(() => null)
+          const file = await window.veylora.fs.readFile(tab.path).catch(() => null)
           if (file && !file.binary) {
             const { setModelContent, markSaved } = await import('../monaco/model-registry')
             setModelContent(tab.path, file.content, true)

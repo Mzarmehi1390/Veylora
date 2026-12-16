@@ -49,7 +49,7 @@ export function ExplorerView() {
 
   const loadDir = useCallback(async (dir: string) => {
     try {
-      const list = await window.nova.fs.readDir(dir)
+      const list = await window.veylora.fs.readDir(dir)
       setEntries((previous) => ({ ...previous, [dir]: list }))
     } catch {
       setEntries((previous) => ({ ...previous, [dir]: [] }))
@@ -64,7 +64,7 @@ export function ExplorerView() {
     if (!root) return
     void loadDir(root)
     try {
-      const saved = localStorage.getItem(`nova.expanded:${root}`)
+      const saved = localStorage.getItem(`veylora.expanded:${root}`)
       if (saved) setExpanded(new Set(JSON.parse(saved) as string[]))
     } catch {
       /* Ignore malformed state. */
@@ -74,7 +74,7 @@ export function ExplorerView() {
   useEffect(() => {
     if (!root) return
     try {
-      localStorage.setItem(`nova.expanded:${root}`, JSON.stringify([...expanded]))
+      localStorage.setItem(`veylora.expanded:${root}`, JSON.stringify([...expanded]))
     } catch {
       /* Ignore storage errors. */
     }
@@ -90,7 +90,7 @@ export function ExplorerView() {
     if (!root) return
     let timer: ReturnType<typeof setTimeout> | null = null
     let pending = new Set<string>()
-    const unsubscribe = window.nova.fs.onChanged((paths) => {
+    const unsubscribe = window.veylora.fs.onChanged((paths) => {
       for (const path of paths) {
         pending.add(dirname(path))
         pending.add(path)
@@ -201,7 +201,7 @@ export function ExplorerView() {
             { separator: true },
           ]
         : []),
-      { label: 'Copy Path', icon: 'codicon-copy', action: () => void window.nova.fs.copyPath(target.path) },
+      { label: 'Copy Path', icon: 'codicon-copy', action: () => void window.veylora.fs.copyPath(target.path) },
       {
         label: 'Copy Relative Path',
         icon: 'codicon-copy',
@@ -211,7 +211,7 @@ export function ExplorerView() {
           void navigator.clipboard.writeText(rel)
         },
       },
-      { label: 'Reveal in File Explorer', icon: 'codicon-go-to-file', action: () => void window.nova.fs.reveal(target.path) },
+      { label: 'Reveal in File Explorer', icon: 'codicon-go-to-file', action: () => void window.veylora.fs.reveal(target.path) },
       { separator: true },
       {
         label: entry ? 'Open in Integrated Terminal' : 'Open Folder…',
@@ -235,7 +235,7 @@ export function ExplorerView() {
   const onDrop = async (event: React.DragEvent, targetDir: string): Promise<void> => {
     event.preventDefault()
     setDragOver(null)
-    const source = event.dataTransfer.getData('text/nova-path')
+    const source = event.dataTransfer.getData('text/veylora-path')
     if (!source || !root) return
     if (source === targetDir || isInside(source, targetDir)) return
     if (dirname(source) === targetDir) return
@@ -426,7 +426,7 @@ function TreeRow(props: TreeRowProps) {
           }}
           onContextMenu={(event) => onContextMenu(event, entry)}
           onDragStart={(event) => {
-            event.dataTransfer.setData('text/nova-path', entry.path)
+            event.dataTransfer.setData('text/veylora-path', entry.path)
             event.dataTransfer.effectAllowed = 'move'
           }}
           onDragOver={(event) => {

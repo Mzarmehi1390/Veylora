@@ -57,13 +57,13 @@ export const useTestsStore = create<TestsState>((set, get) => ({
     set({ loading: true, ...(activate ? { activating: true } : {}) })
     try {
       if (activate && !get().activated) {
-        await window.nova.tests.activate().catch((error) => {
+        await window.veylora.tests.activate().catch((error) => {
           const message = error instanceof Error ? error.message : String(error)
           notify.error(`Unable to activate testing extensions: ${message}`, 'Testing')
         })
         set({ activated: true })
       }
-      const controllers = await window.nova.tests.snapshot()
+      const controllers = await window.veylora.tests.snapshot()
       set({ controllers })
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
@@ -76,8 +76,8 @@ export const useTestsStore = create<TestsState>((set, get) => ({
   async refresh(controllerId) {
     set({ loading: true })
     try {
-      await window.nova.tests.refresh(controllerId)
-      const controllers = await window.nova.tests.snapshot()
+      await window.veylora.tests.refresh(controllerId)
+      const controllers = await window.veylora.tests.snapshot()
       set({ controllers, activated: true })
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
@@ -89,7 +89,7 @@ export const useTestsStore = create<TestsState>((set, get) => ({
 
   async run(controllerId, profileId, itemIds) {
     try {
-      await window.nova.tests.run(controllerId, profileId, itemIds)
+      await window.veylora.tests.run(controllerId, profileId, itemIds)
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
       notify.error(`Unable to run tests: ${message}`, 'Testing')
@@ -109,7 +109,7 @@ export const useTestsStore = create<TestsState>((set, get) => ({
   },
 
   cancel(runId) {
-    window.nova.tests.cancel(runId)
+    window.veylora.tests.cancel(runId)
   },
 
   toggle(id) {
@@ -210,7 +210,7 @@ function appendOutput(
 }
 
 export function initTestsRuntime(): () => void {
-  const unsubscribe = window.nova.tests.onEvent((event) => useTestsStore.getState().applyEvent(event))
+  const unsubscribe = window.veylora.tests.onEvent((event) => useTestsStore.getState().applyEvent(event))
   void useTestsStore.getState().load(false)
   return unsubscribe
 }

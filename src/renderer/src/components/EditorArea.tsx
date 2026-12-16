@@ -275,7 +275,7 @@ function FilePreview({ tab }: { tab: FileTab }) {
       <div className="faint" style={{ fontSize: 11.5 }}>
         {formatBytes(tab.size)}
       </div>
-      <button className="btn small" onClick={() => void window.nova.fs.reveal(tab.path)}>
+      <button className="btn small" onClick={() => void window.veylora.fs.reveal(tab.path)}>
         <Icon name="codicon-go-to-file" /> Reveal in File Explorer
       </button>
     </div>

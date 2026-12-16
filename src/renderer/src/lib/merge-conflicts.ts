@@ -10,7 +10,7 @@ import {
 
 export type MergeChoice = 'current' | 'incoming' | 'both'
 
-const MERGE_COMMAND = 'nova.merge.acceptConflict'
+const MERGE_COMMAND = 'veylora.merge.acceptConflict'
 let registered = false
 
 /** Eliminates one conflict block using the selected side. */

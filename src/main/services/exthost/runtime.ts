@@ -1,5 +1,5 @@
 /**
- * Nova's host for real VS Code extensions.
+ * Veylora's host for real VS Code extensions.
  *
  * The extension API, activation logic, module interception, storage, telemetry
  * and RPC protocol are the vendored upstream implementation
@@ -100,7 +100,7 @@ export interface ExtHostRuntimeOptions {
   commit?: string
   logLevel?: LogLevel
   autoStart?: boolean
-  /** Nova services the extension host talks to. */
+  /** Veylora services the extension host talks to. */
   host?: HostHooks
   /** Extra or overriding `MainThread*` handlers. */
   handlers?: MainThreadHandlers
@@ -378,16 +378,16 @@ export class ExtHostRuntime {
     return {
       version: options.version ?? '1.150.0',
       quality: options.quality ?? 'stable',
-      commit: options.commit ?? 'nova',
+      commit: options.commit ?? 'veylora',
       date: new Date().toISOString(),
       parentPid: 0,
       environment: {
         isExtensionDevelopmentDebug: false,
-        appName: options.appName ?? 'Nova Code',
+        appName: options.appName ?? 'Veylora',
         appHost: 'desktop',
         appLanguage: 'en',
         isExtensionTelemetryLoggingOnly: true,
-        appUriScheme: options.appUriScheme ?? 'nova',
+        appUriScheme: options.appUriScheme ?? 'veylora',
         globalStorageHome: URI.file(path.join(storageHome.fsPath, 'global')),
         workspaceStorageHome: URI.file(
           options.workspaceStorageHome ?? path.join(storageHome.fsPath, 'workspace'),
@@ -401,10 +401,10 @@ export class ExtHostRuntime {
         myExtensions: descriptions.map((description) => description.identifier),
       },
       telemetryInfo: {
-        sessionId: 'nova-session',
-        machineId: 'nova-machine',
+        sessionId: 'veylora-session',
+        machineId: 'veylora-machine',
         sqmId: '',
-        devDeviceId: 'nova-device',
+        devDeviceId: 'veylora-device',
         firstSessionDate: new Date(0).toISOString(),
       },
       logLevel: options.logLevel ?? LogLevel.Info,
@@ -513,7 +513,7 @@ class RuntimeExtensionService extends AbstractExtHostExtensionService {
 
   protected async _beforeAlmostReadyToRunExtensions(): Promise<void> {}
 
-  /** Nova's host is local-only, so `env` is the host process environment. */
+  /** Veylora's host is local-only, so `env` is the host process environment. */
   async $setRemoteEnvironment(env: { [key: string]: string | null }): Promise<void> {
     if (!this._initData.remote.isRemote) return
     for (const [key, value] of Object.entries(env)) {

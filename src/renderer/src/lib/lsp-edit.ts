@@ -36,7 +36,7 @@ export function uriToPath(uri: string | undefined): string | null {
     const url = new URL(uri)
     let pathname = decodeURIComponent(url.pathname)
     if (/^\/[a-zA-Z]:/.test(pathname)) pathname = pathname.slice(1)
-    return window.nova.platform === 'win32' ? pathname.replace(/\//g, '\\') : pathname
+    return window.veylora.platform === 'win32' ? pathname.replace(/\//g, '\\') : pathname
   } catch {
     return null
   }

@@ -1,8 +1,32 @@
-# Nova Code
+# Veylora
 
-A desktop code editor built on Monaco, with a real VS Code extension host.
+Veylora is a fast, local-first desktop code editor built on Monaco, xterm.js and
+node-pty, with a real VS Code extension host. It runs on Electron and reuses
+VS Code's own MIT-licensed sources for functionality that VS Code already has.
 
-## Quick start (فعالسازی سریع)
+## Features
+
+- **Editing**: Monaco editor, syntax highlighting and TextMate grammars,
+  breadcrumbs, minimap, multi-cursor, code folding, find/replace, merge-conflict
+  resolution and local file history.
+- **Navigation**: quick open, command palette, go to symbol and line, workspace
+  search, outline and breadcrumbs.
+- **Source control**: status, staging, diffs, commit, branches, fetch, pull,
+  push, stash and commit history through Git.
+- **Terminal**: integrated terminal with multiple profiles and shells.
+- **Debugging**: launch configurations, breakpoints (line, conditional,
+  function, hit count), call stack, scopes, variables and evaluate through the
+  Debug Adapter Protocol.
+- **Language support**: built-in language server management with diagnostics,
+  completion, hover, go to definition, references, rename and code actions.
+- **Extensions**: install from Open VSX or a `.vsix` file, and enable the
+  vendored VS Code extension host for full compatibility.
+- **AI assistant**: connect a local Ollama model or any OpenAI-compatible
+  endpoint for explain, refactor and test generation.
+- **Tasks, tests and settings**: task runner, test explorer, user and workspace
+  settings, keybindings, snippets and four built-in themes.
+
+## Quick start
 
 ```bash
 npm install
@@ -13,10 +37,10 @@ Installable build (Windows x64, one-click installer, no admin rights):
 
 ```bash
 npm run dist
-# → release/Nova-Code-<version>-setup.exe
+# → release/Veylora-<version>-setup.exe
 ```
 
-The installer is per-user (`%LOCALAPPDATA%\Programs\Nova Code`), creates desktop
+The installer is per-user (`%LOCALAPPDATA%\Programs\Veylora`), creates desktop
 and start-menu shortcuts, and starts the app when it finishes. Nothing needs to
 be installed on the target machine besides the setup file.
 
@@ -34,10 +58,10 @@ Packaging needs no Visual Studio / build tools: the only native dependency
 | `npm run typecheck` | Typecheck main, preload and renderer |
 | `npm run icon` | Regenerate `build/icon.png` / `build/icon.ico` |
 | `npm run vendor:probe-exthost` | Boot the vendored VS Code extension host and run an extension |
-| `npm run vendor:probe-runtime` | Same through Nova's own host runtime |
+| `npm run vendor:probe-runtime` | Same through Veylora's own host runtime |
 | `npm run vendor:sync -- <tag>` | Re-pin the vendored VS Code sources |
 
-## Where things live
+## Architecture
 
 ```
 src/main        Electron main process: services (fs, git, lsp, debug, terminal, extensions…)
@@ -51,9 +75,14 @@ out             Build output (packaged)
 release         Installer output
 ```
 
-Nova follows one rule: **functionality VS Code already has is copied from VS
+Each main-process capability is an isolated service in `src/main/services` and
+is exposed to the UI through one typed API (`src/shared/api.ts`). The renderer
+is split by feature into stores (`stores/`), libraries (`lib/`), editor setup
+(`monaco/`) and view components (`components/`).
+
+Veylora follows one rule: **functionality VS Code already has is copied from VS
 Code**, not re-implemented. `vendor/vscode/README.md` lists what is vendored and
-why. Nova-only behaviour is written in `src/`.
+why. Veylora-only behaviour is written in `src/`.
 
 ## Extensions
 
@@ -64,11 +93,11 @@ why. Nova-only behaviour is written in `src/`.
 
 ## Troubleshooting
 
-- Logs: `%APPDATA%\Nova Code\logs\main.log` (rotated at 2 MB). Startup timings
+- Logs: `%APPDATA%\Veylora\logs\main.log` (rotated at 2 MB). Startup timings
   (`[timing] window shown in … ms`, `renderer loaded in … ms`) are written there.
 - A renderer crash reloads the window once instead of leaving a dead window.
 - Window state (size, position, maximized) is restored from the last session.
-- `nova .` / `nova <folder>` opens that folder; a second launch reuses the
+- `veylora .` / `veylora <folder>` opens that folder; a second launch reuses the
   running window instead of starting a second copy.
 
 ## Performance notes

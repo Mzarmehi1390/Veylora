@@ -72,7 +72,7 @@ export function TabBar() {
             {
               label: 'Reveal in File Explorer',
               icon: 'codicon-go-to-file',
-              action: () => void window.nova.fs.reveal(path),
+              action: () => void window.veylora.fs.reveal(path),
             },
           ]
         : []),

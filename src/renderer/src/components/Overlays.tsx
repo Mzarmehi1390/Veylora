@@ -59,7 +59,7 @@ const SHORTCUTS: { group: string; items: [string, string][] }[] = [
       ['Source Control', 'Ctrl+Shift+G'],
       ['Run', 'Ctrl+Shift+D'],
       ['Extensions', 'Ctrl+Shift+X'],
-      ['Nova AI', 'Ctrl+Shift+A'],
+      ['Veylora AI', 'Ctrl+Shift+A'],
       ['Problems', 'Ctrl+Shift+M'],
       ['Zen Mode', 'Ctrl+K Z'],
       ['Full Screen', 'F11'],
@@ -141,16 +141,16 @@ export function AboutDialog() {
   const close = useUiStore((state) => state.closeAbout)
   const [info, setInfo] = useState<AppInfo | null>(null)
   useEffect(() => {
-    if (open && !info) void window.nova.app.info().then(setInfo)
+    if (open && !info) void window.veylora.app.info().then(setInfo)
   }, [open, info])
   if (!open) return null
   return (
     <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && close()}>
       <div className="modal fade-in" style={{ width: 430 }}>
         <div className="modal-body" style={{ alignItems: 'center', textAlign: 'center', padding: 28 }}>
-          <div className="welcome-logo" style={{ width: 64, height: 64, marginBottom: 6 }}>N</div>
+          <div className="welcome-logo" style={{ width: 64, height: 64, marginBottom: 6 }}>V</div>
           <div style={{ fontSize: 22, fontWeight: 700 }}>
-            Nova <span style={{ color: 'var(--accent-strong)' }}>Code</span>
+            Vey<span style={{ color: 'var(--accent-strong)' }}>lora</span>
           </div>
           <div className="muted" style={{ fontSize: 12 }}>
             Version {info?.version ?? '0.1.0'} · Professional desktop code editor

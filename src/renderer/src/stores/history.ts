@@ -27,7 +27,7 @@ export const useHistoryStore = create<HistoryState>((set, get) => ({
     }
     if (!silent) set({ loading: true })
     try {
-      const entries = await window.nova.history.list(path)
+      const entries = await window.veylora.history.list(path)
       set({ path, entries, loading: false })
     } catch (error) {
       if (!silent) {
@@ -43,14 +43,14 @@ export const useHistoryStore = create<HistoryState>((set, get) => ({
   async remove(id) {
     const path = get().path
     if (!path) return
-    await window.nova.history.delete(path, id).catch(() => undefined)
+    await window.veylora.history.delete(path, id).catch(() => undefined)
     set({ entries: get().entries.filter((entry) => entry.id !== id) })
   },
 
   async clear() {
     const path = get().path
     if (!path) return
-    await window.nova.history.clear(path).catch(() => undefined)
+    await window.veylora.history.clear(path).catch(() => undefined)
     set({ entries: [] })
   },
 
@@ -58,7 +58,7 @@ export const useHistoryStore = create<HistoryState>((set, get) => ({
     const path = get().path
     if (!path) return false
     try {
-      const content = await window.nova.history.restore(path, id)
+      const content = await window.veylora.history.restore(path, id)
       setModelContent(path, content, true)
       markSaved(path)
       useFilesStore.getState().markDirty(path, false)
@@ -78,7 +78,7 @@ export const useHistoryStore = create<HistoryState>((set, get) => ({
     const path = get().path
     if (!path) return
     try {
-      const original = await window.nova.history.read(path, id)
+      const original = await window.veylora.history.read(path, id)
       const entry = get().entries.find((item) => item.id === id)
       const label = entry ? `Local History — ${formatWhen(entry.timestamp)}` : 'Local History'
       await useFilesStore.getState().openTextDiff(path, original, label)

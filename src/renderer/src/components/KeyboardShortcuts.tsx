@@ -16,7 +16,7 @@ function isBindable(combo: string): boolean {
 
 function prettyCombo(combo: string): string {
   if (!combo) return 'Unbound'
-  return combo.replace(/Meta/g, window.nova.platform === 'darwin' ? 'Cmd' : 'Win')
+  return combo.replace(/Meta/g, window.veylora.platform === 'darwin' ? 'Cmd' : 'Win')
 }
 
 function isModifierOnly(key: string): boolean {
@@ -38,8 +38,8 @@ export function KeyboardShortcuts({ onError }: { onError?: (message: string | nu
 
   useEffect(() => {
     const refresh = (): void => setCommands(getCommands())
-    window.addEventListener('nova:commands-changed', refresh)
-    return () => window.removeEventListener('nova:commands-changed', refresh)
+    window.addEventListener('veylora:commands-changed', refresh)
+    return () => window.removeEventListener('veylora:commands-changed', refresh)
   }, [])
 
   useEffect(() => {

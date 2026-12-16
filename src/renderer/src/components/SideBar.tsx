@@ -18,7 +18,7 @@ const TITLES: Partial<Record<BuiltinSidebarView, string>> = {
   scm: 'Source Control',
   run: 'Run and Scripts',
   extensions: 'Extensions',
-  ai: 'Nova AI',
+  ai: 'Veylora AI',
   settings: 'Settings',
 }
 
@@ -45,7 +45,7 @@ export function SideBar({ width }: { width: number }) {
             <button
               className="icon-btn"
               title="Open Extensions Folder"
-              onClick={() => void window.nova.extensions.openFolder()}
+              onClick={() => void window.veylora.extensions.openFolder()}
             >
               <Icon name="codicon-folder-opened" size={14} />
             </button>

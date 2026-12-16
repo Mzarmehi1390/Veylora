@@ -1,9 +1,9 @@
 /**
  * The workbench half of the extension host protocol.
  *
- * Every `MainThread*` method an extension can reach is a hook into Nova. The
+ * Every `MainThread*` method an extension can reach is a hook into Veylora. The
  * handlers are deliberately thin: they convert protocol DTOs into plain values,
- * call the matching Nova service and return what upstream code expects. VS Code
+ * call the matching Veylora service and return what upstream code expects. VS Code
  * does the same in `workbench/services/extensions/electron-browser/*`.
  */
 import Severity from 'vs/base/common/severity'
@@ -18,7 +18,7 @@ import type {
 } from 'vs/workbench/api/common/extHost.protocol'
 import type { MainThreadHandlers } from './main-thread'
 
-/** A text document as Nova's workbench sees it. */
+/** A text document as Veylora's workbench sees it. */
 export interface HostDocument {
   uri: URI
   content: string

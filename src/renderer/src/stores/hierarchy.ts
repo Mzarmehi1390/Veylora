@@ -158,7 +158,7 @@ async function childrenFor(
 ): Promise<HierarchyNode[]> {
   if (!node.path || !node.item) return []
   const method = methodFor(kind, direction)
-  const result = await window.nova.lsp
+  const result = await window.veylora.lsp
     .request({
       language: languageFor(node, fallbackLanguage),
       method,
@@ -222,7 +222,7 @@ export const useHierarchyStore = create<HierarchyState>()((set, get) => {
       trigger: { path: target, line, column },
     })
     const method = kind === 'call' ? 'textDocument/prepareCallHierarchy' : 'textDocument/prepareTypeHierarchy'
-    const result = await window.nova.lsp
+    const result = await window.veylora.lsp
       .request({
         language: model.getLanguageId(),
         method,

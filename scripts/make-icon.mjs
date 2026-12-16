@@ -1,8 +1,8 @@
 /**
- * Generates Nova's application icon without any external tooling.
+ * Generates Veylora's application icon without any external tooling.
  *
  * Writes `build/icon.png` (256 px) and `build/icon.ico` (16–256 px, PNG entries)
- * from a tiny rasterizer: a rounded gradient tile with an "N" glyph, drawn with
+ * from a tiny rasterizer: a rounded indigo tile with a "V" glyph, drawn with
  * 4× supersampling so the edges stay clean at every size.
  *
  * Run with `npm run icon`.
@@ -49,11 +49,11 @@ function render(size) {
   const radius = width * 0.22
 
   // Glyph box and stroke width, in supersampled pixels.
-  const left = width * 0.3
-  const right = width * 0.7
-  const top = width * 0.26
+  const left = width * 0.28
+  const right = width * 0.72
+  const top = width * 0.27
   const bottom = width * 0.74
-  const halfStroke = width * 0.058
+  const halfStroke = width * 0.062
 
   const buffer = new Float64Array(width * width * 4)
 
@@ -63,26 +63,26 @@ function render(size) {
       const cy = y + 0.5
       const offset = (y * width + x) * 4
 
-      // Tile: dark navy gradient, one pixel of feathering on the edge.
+      // Tile: indigo-to-violet gradient, one pixel of feathering on the edge.
       const tile = clamp01(0.5 - roundedRectDistance(cx, cy, width, radius))
       if (tile <= 0) continue
       const gradient = (cx + cy) / (2 * width)
-      let r = mix(16, 28, gradient)
-      let g = mix(20, 44, gradient)
-      let b = mix(31, 82, gradient)
+      let r = mix(24, 62, gradient)
+      let g = mix(18, 40, gradient)
+      let b = mix(52, 148, gradient)
       let a = tile
 
-      // Glyph: left stem, diagonal, right stem with rounded caps.
+      // Glyph: two diagonals meeting at the bottom point, rounded caps.
+      const center = width * 0.5
       const glyph = Math.min(
-        segmentDistance(cx, cy, left, bottom, left, top),
-        segmentDistance(cx, cy, left, top, right, bottom),
-        segmentDistance(cx, cy, right, bottom, right, top),
+        segmentDistance(cx, cy, left, top, center, bottom),
+        segmentDistance(cx, cy, right, top, center, bottom),
       )
       const ink = clamp01(0.5 + (halfStroke - glyph))
       if (ink > 0) {
         const shade = cy / width
-        r = mix(r, mix(255, 160, shade), ink)
-        g = mix(g, mix(255, 200, shade), ink)
+        r = mix(r, mix(255, 214, shade), ink)
+        g = mix(g, mix(240, 196, shade), ink)
         b = mix(b, 255, ink)
       }
 

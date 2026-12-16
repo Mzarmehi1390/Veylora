@@ -1,7 +1,7 @@
 /**
  * The message channel the extension host and the workbench talk over.
  *
- * VS Code's own host uses a socket / MessagePort; Nova starts in-process, so a
+ * VS Code's own host uses a socket / MessagePort; Veylora starts in-process, so a
  * pair of emitters is enough. `IMessagePassingProtocol` and `RPCProtocol` are
  * upstream code and stay unchanged either way.
  */

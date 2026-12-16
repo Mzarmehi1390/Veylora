@@ -33,10 +33,10 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
 
   async init() {
     try {
-      const boot = await window.nova.workspace.bootstrap()
+      const boot = await window.veylora.workspace.bootstrap()
       useSettingsStore.getState().hydrate(boot.settings)
       set({ recent: boot.recentFolders, lastFolder: boot.lastFolder })
-      if (boot.lastFolder && (await window.nova.fs.exists(boot.lastFolder).catch(() => false))) {
+      if (boot.lastFolder && (await window.veylora.fs.exists(boot.lastFolder).catch(() => false))) {
         await get().open(boot.lastFolder)
       }
     } catch (error) {
@@ -49,7 +49,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   async open(path) {
     set({ loading: true })
     try {
-      const info = await window.nova.workspace.open(path)
+      const info = await window.veylora.workspace.open(path)
       if (!info) return false
       if (get().root !== info.root) {
         useFilesStore.getState().reset()
@@ -68,18 +68,18 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   },
 
   async close() {
-    await window.nova.workspace.close()
+    await window.veylora.workspace.close()
     useFilesStore.getState().reset()
     set({ root: null, name: '', fileIndex: [], indexReady: false })
   },
 
   async refreshRecent() {
-    const recent = await window.nova.workspace.recent()
+    const recent = await window.veylora.workspace.recent()
     set({ recent })
   },
 
   async removeRecent(path) {
-    await window.nova.workspace.removeRecent(path)
+    await window.veylora.workspace.removeRecent(path)
     await get().refreshRecent()
   },
 
@@ -89,7 +89,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
       return
     }
     try {
-      const fileIndex = await window.nova.workspace.listFiles()
+      const fileIndex = await window.veylora.workspace.listFiles()
       if (get().root) set({ fileIndex, indexReady: true })
     } catch {
       set({ indexReady: true })

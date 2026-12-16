@@ -51,7 +51,7 @@ export function ExtensionTreeView({ viewId, emptyText }: { viewId: string; empty
     setLoading(true)
     setError(null)
     try {
-      const result = await window.nova.extensions.treeChildren(viewId)
+      const result = await window.veylora.extensions.treeChildren(viewId)
       setRoots(result.items.map(toNode))
       if (result.message) setError(result.message)
     } catch (cause) {
@@ -63,7 +63,7 @@ export function ExtensionTreeView({ viewId, emptyText }: { viewId: string; empty
 
   useEffect(() => {
     let cancelled = false
-    void window.nova.extensions
+    void window.veylora.extensions
       .activateView(viewId)
       .then(() => {
         if (!cancelled) return loadRoots()
@@ -72,7 +72,7 @@ export function ExtensionTreeView({ viewId, emptyText }: { viewId: string; empty
       .catch(() => undefined)
     return () => {
       cancelled = true
-      window.nova.extensions.webviewDisposed(viewId)
+      window.veylora.extensions.webviewDisposed(viewId)
     }
   }, [viewId, loadRoots])
 
@@ -94,7 +94,7 @@ export function ExtensionTreeView({ viewId, emptyText }: { viewId: string; empty
       }
       setRoots((current) => updateNode(current, node.navId!, { loading: true, expanded: true }))
       try {
-        const result = await window.nova.extensions.treeChildren(viewId, node.navId)
+        const result = await window.veylora.extensions.treeChildren(viewId, node.navId)
         setRoots((current) =>
           updateNode(current, node.navId!, {
             children: result.items.map(toNode),
@@ -116,7 +116,7 @@ export function ExtensionTreeView({ viewId, emptyText }: { viewId: string; empty
         if (getCommand(node.command.command)) {
           await runCommand(node.command.command)
         } else {
-          await window.nova.extensions.executeCommand(node.command.command, node.command.arguments)
+          await window.veylora.extensions.executeCommand(node.command.command, node.command.arguments)
         }
         return
       }
@@ -135,7 +135,7 @@ export function ExtensionTreeView({ viewId, emptyText }: { viewId: string; empty
           label: 'Run Command',
           icon: 'codicon-play',
           action: async () => {
-            await window.nova.extensions.executeCommand(node.command!.command, node.command!.arguments)
+            await window.veylora.extensions.executeCommand(node.command!.command, node.command!.arguments)
           },
         })
         items.push({ separator: true })

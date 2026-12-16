@@ -1,5 +1,5 @@
 /**
- * Probe for Nova's own extension host runtime (`src/main/services/exthost`).
+ * Probe for Veylora's own extension host runtime (`src/main/services/exthost`).
  *
  * The other probe (`probe-ext-host.mjs`) proves the vendored upstream host can
  * boot when a harness wires it by hand. This one proves the code that actually
@@ -19,7 +19,7 @@ import { build } from 'rolldown'
 
 const root = path.resolve(import.meta.dirname, '..')
 const buildRoot = path.join(root, 'vendor', 'vscode', 'build')
-const workDir = path.join(os.tmpdir(), 'nova-exthost-runtime')
+const workDir = path.join(os.tmpdir(), 'veylora-exthost-runtime')
 const bundleFile = path.join(workDir, 'runtime.mjs')
 
 let failures = 0
@@ -99,7 +99,7 @@ exports.activate = function activate(context) {
     const document = await vscode.workspace.openTextDocument(vscode.Uri.joinPath(folder.uri, 'sample.txt'));
     const answer = await vscode.window.showInformationMessage('probe message', 'Yes', 'No');
     return {
-      message: 'hello from nova runtime',
+      message: 'hello from veylora runtime',
       folders: (vscode.workspace.workspaceFolders || []).map((f) => f.name),
       configured: vscode.workspace.getConfiguration('probe').get('setting'),
       apiVersion: vscode.version,
@@ -166,7 +166,7 @@ await runtime.activateByEvent('onCommand:probe.hello.index')
 check('command registered', runtime.registeredCommands.includes('probe.hello.index'), runtime.registeredCommands.join(','))
 
 const result = await runtime.executeCommand('probe.hello.index')
-check('command executed', result?.message === 'hello from nova runtime', JSON.stringify(result))
+check('command executed', result?.message === 'hello from veylora runtime', JSON.stringify(result))
 check('workspace folder visible', result?.folders?.includes(path.basename(workspaceDir)), JSON.stringify(result?.folders))
 check('api version', typeof result?.apiVersion === 'string', String(result?.apiVersion))
 check('global state starts empty', result?.previousRuns === 0, String(result?.previousRuns))

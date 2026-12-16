@@ -46,7 +46,7 @@ export function App() {
     const disposeSnippets = initUserSnippets()
     const disposeTests = initTestsRuntime()
     registerMergeConflictSupport()
-    logOutput('Nova Code is ready. Open a folder to get started.')
+    logOutput('Veylora is ready. Open a folder to get started.')
     return () => {
       disposeTests()
       disposeSnippets()
@@ -59,9 +59,9 @@ export function App() {
   }, [])
 
   useEffect(() => {
-    // A folder given on the command line (`nova .`) opens on startup. It is
+    // A folder given on the command line (`veylora .`) opens on startup. It is
     // pulled instead of pushed so the message cannot arrive before React mounts.
-    void window.nova.app
+    void window.veylora.app
       .takeLaunchFolder()
       .then((folder) => {
         if (folder) void openFolder(folder)
@@ -70,7 +70,7 @@ export function App() {
   }, [])
 
   useEffect(() => {
-    return window.nova.app.onMenuCommand((action) => {
+    return window.veylora.app.onMenuCommand((action) => {
       if (action.startsWith('open-folder:')) {
         void openFolder(action.slice('open-folder:'.length))
       }
@@ -78,7 +78,7 @@ export function App() {
   }, [])
 
   useEffect(() => {
-    const unsubscribe = window.nova.fs.onChanged((paths) => {
+    const unsubscribe = window.veylora.fs.onChanged((paths) => {
       void applyExternalChanges(paths)
       if (indexTimer.current) clearTimeout(indexTimer.current)
       indexTimer.current = setTimeout(() => {
@@ -192,7 +192,7 @@ async function applyExternalChanges(paths: string[]): Promise<void> {
   for (const tab of files.tabs) {
     if (tab.kind !== 'text' || tab.dirty || tab.path.startsWith('untitled:')) continue
     if (!paths.some((path) => samePath(path, tab.path))) continue
-    const file = await window.nova.fs.readFile(tab.path).catch(() => null)
+    const file = await window.veylora.fs.readFile(tab.path).catch(() => null)
     if (!file || file.binary || file.tooLarge) continue
     setModelContent(tab.path, file.content, true)
     markSaved(tab.path)

@@ -79,7 +79,7 @@ export interface TaskProblem {
   source?: string
 }
 
-export type ThemeId = 'nova-dark' | 'nova-midnight' | 'nova-light' | 'nova-contrast'
+export type ThemeId = 'veylora-dark' | 'veylora-midnight' | 'veylora-light' | 'veylora-contrast'
 
 export type AutoSaveMode = 'off' | 'afterDelay' | 'onFocusChange'
 
@@ -320,7 +320,7 @@ export interface TerminalProfile {
   label: string
   shell: string
   args?: string[]
-  /** True for the shell Nova picks automatically when no profile is chosen. */
+  /** True for the shell Veylora picks automatically when no profile is chosen. */
   isDefault?: boolean
 }
 
@@ -597,7 +597,7 @@ export type DebugRequest = 'launch' | 'attach'
 
 /**
  * A launch configuration compatible with VS Code's `.vscode/launch.json`
- * schema. Nova currently executes `node`/`pwa-node` configurations through the
+ * schema. Veylora currently executes `node`/`pwa-node` configurations through the
  * built-in inspector based debugger.
  */
 export interface DebugLaunchConfig {

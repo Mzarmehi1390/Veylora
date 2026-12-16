@@ -7,7 +7,7 @@ import { create } from 'zustand'
  * Stored in localStorage so overrides survive restarts without needing the
  * main process. The same structure maps cleanly onto `keybindings.json`.
  */
-const STORAGE_KEY = 'nova.keybindings'
+const STORAGE_KEY = 'veylora.keybindings'
 
 function loadOverrides(): Record<string, string> {
   try {

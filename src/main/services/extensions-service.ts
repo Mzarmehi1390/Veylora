@@ -24,12 +24,12 @@ const OPEN_VSX = 'https://open-vsx.org'
 
 const BUILTINS: ExtensionInfo[] = [
   {
-    id: 'nova.editor',
+    id: 'veylora.editor',
     name: 'Monaco Editor Core',
     displayName: 'Monaco Editor Core',
     version: '0.58.0',
     description: 'The editor that powers VS Code: IntelliSense, multi-cursor, find/replace, folding, snippets and more.',
-    publisher: 'Nova',
+    publisher: 'Veylora',
     builtin: true,
     enabled: true,
     source: 'builtin',
@@ -37,12 +37,12 @@ const BUILTINS: ExtensionInfo[] = [
     categories: ['Editor'],
   },
   {
-    id: 'nova.typescript',
+    id: 'veylora.typescript',
     name: 'TypeScript & JavaScript',
     displayName: 'TypeScript & JavaScript',
     version: '5.9',
     description: 'Rich language support with diagnostics, completions, refactors, JSX and project-wide IntelliSense.',
-    publisher: 'Nova',
+    publisher: 'Veylora',
     builtin: true,
     enabled: true,
     source: 'builtin',
@@ -50,12 +50,12 @@ const BUILTINS: ExtensionInfo[] = [
     categories: ['Languages'],
   },
   {
-    id: 'nova.explorer',
+    id: 'veylora.explorer',
     name: 'File Explorer',
     displayName: 'File Explorer',
     version: '1.0.0',
     description: 'Fast workspace tree with create, rename, delete, reveal, drag-and-drop and live file watching.',
-    publisher: 'Nova',
+    publisher: 'Veylora',
     builtin: true,
     enabled: true,
     source: 'builtin',
@@ -63,12 +63,12 @@ const BUILTINS: ExtensionInfo[] = [
     categories: ['Workbench'],
   },
   {
-    id: 'nova.search',
+    id: 'veylora.search',
     name: 'Workspace Search',
     displayName: 'Workspace Search',
     version: '1.0.0',
     description: 'Search and replace across files with regex, case, whole-word, include and exclude patterns.',
-    publisher: 'Nova',
+    publisher: 'Veylora',
     builtin: true,
     enabled: true,
     source: 'builtin',
@@ -76,12 +76,12 @@ const BUILTINS: ExtensionInfo[] = [
     categories: ['Workbench'],
   },
   {
-    id: 'nova.git',
+    id: 'veylora.git',
     name: 'Source Control (Git)',
     displayName: 'Source Control (Git)',
     version: '1.0.0',
     description: 'Stage, unstage, discard, commit, diff and switch branches without leaving the editor.',
-    publisher: 'Nova',
+    publisher: 'Veylora',
     builtin: true,
     enabled: true,
     source: 'builtin',
@@ -89,12 +89,12 @@ const BUILTINS: ExtensionInfo[] = [
     categories: ['Source Control'],
   },
   {
-    id: 'nova.terminal',
+    id: 'veylora.terminal',
     name: 'Integrated Terminal',
     displayName: 'Integrated Terminal',
     version: '1.0.0',
     description: 'A real PTY-powered terminal with multiple sessions, Unicode and true color support.',
-    publisher: 'Nova',
+    publisher: 'Veylora',
     builtin: true,
     enabled: true,
     source: 'builtin',
@@ -102,12 +102,12 @@ const BUILTINS: ExtensionInfo[] = [
     categories: ['Workbench'],
   },
   {
-    id: 'nova.run',
+    id: 'veylora.run',
     name: 'Run & Scripts',
     displayName: 'Run & Scripts',
     version: '1.0.0',
     description: 'Run the active file or any package.json script instantly with smart language detection.',
-    publisher: 'Nova',
+    publisher: 'Veylora',
     builtin: true,
     enabled: true,
     source: 'builtin',
@@ -115,12 +115,12 @@ const BUILTINS: ExtensionInfo[] = [
     categories: ['Debugging'],
   },
   {
-    id: 'nova.themes',
-    name: 'Nova Themes',
-    displayName: 'Nova Themes',
+    id: 'veylora.themes',
+    name: 'Veylora Themes',
+    displayName: 'Veylora Themes',
     version: '1.0.0',
-    description: 'Four hand-tuned color themes: Nova Dark, Midnight, Light and High Contrast.',
-    publisher: 'Nova',
+    description: 'Four hand-tuned color themes: Veylora Dark, Midnight, Light and High Contrast.',
+    publisher: 'Veylora',
     builtin: true,
     enabled: true,
     source: 'builtin',
@@ -128,12 +128,12 @@ const BUILTINS: ExtensionInfo[] = [
     categories: ['Themes'],
   },
   {
-    id: 'nova.ai',
-    name: 'Nova AI Assistant',
-    displayName: 'Nova AI Assistant',
+    id: 'veylora.ai',
+    name: 'Veylora AI Assistant',
+    displayName: 'Veylora AI Assistant',
     version: '1.0.0',
     description: 'Chat with a local Ollama model or any OpenAI-compatible endpoint. Explain, refactor and generate code.',
-    publisher: 'Nova',
+    publisher: 'Veylora',
     builtin: true,
     enabled: true,
     source: 'builtin',
@@ -141,12 +141,12 @@ const BUILTINS: ExtensionInfo[] = [
     categories: ['AI'],
   },
   {
-    id: 'nova.markdown',
+    id: 'veylora.markdown',
     name: 'Markdown Preview',
     displayName: 'Markdown Preview',
     version: '1.0.0',
     description: 'Live markdown preview with GitHub-flavored styling inside the workbench.',
-    publisher: 'Nova',
+    publisher: 'Veylora',
     builtin: true,
     enabled: true,
     source: 'builtin',
@@ -154,13 +154,13 @@ const BUILTINS: ExtensionInfo[] = [
     categories: ['Languages'],
   },
   {
-    id: 'nova.extensions',
+    id: 'veylora.extensions',
     name: 'VS Code Extension Host',
     displayName: 'VS Code Extension Host',
     version: '1.0.0',
     description:
       'Install VS Code extensions from Open VSX or .vsix files. Supports themes, snippets, languages, commands, diagnostics and language providers.',
-    publisher: 'Nova',
+    publisher: 'Veylora',
     builtin: true,
     enabled: true,
     source: 'builtin',
@@ -243,7 +243,7 @@ export class ExtensionsService {
    * Runs the real VS Code extension host with the installed extensions.
    *
    * This is the migration path away from the built-in host: the `vscode` API,
-   * activation and module loading are upstream code, Nova only supplies the
+   * activation and module loading are upstream code, Veylora only supplies the
    * workbench hooks below.
    */
   private async startNativeHost(): Promise<void> {
@@ -325,7 +325,7 @@ export class ExtensionsService {
           enabled: !this.disabled.has(id),
           dir: extensionRoot,
           manifest,
-          installedAt: Number(manifest.__novaInstalledAt ?? Date.now()),
+          installedAt: Number(manifest.__veyloraInstalledAt ?? Date.now()),
         }
         this.installed.set(id, extension)
       } catch {
@@ -594,7 +594,7 @@ export class ExtensionsService {
     const fileResponse = await fetch(download.startsWith('http') ? download : `${OPEN_VSX}${download}`)
     if (!fileResponse.ok) throw new Error(`Unable to download ${id} (HTTP ${fileResponse.status}).`)
     const buffer = Buffer.from(await fileResponse.arrayBuffer())
-    const temp = path.join(app.getPath('temp'), `nova-${namespace}-${name}-${Date.now()}.vsix`)
+    const temp = path.join(app.getPath('temp'), `veylora-${namespace}-${name}-${Date.now()}.vsix`)
     await fs.writeFile(temp, buffer)
     try {
       const extension = await this.installVsixPath(temp)
@@ -654,7 +654,7 @@ export class ExtensionsService {
       await fs.mkdir(path.dirname(destination), { recursive: true })
       await fs.writeFile(destination, entry.data)
     }
-    manifest.__novaInstalledAt = Date.now()
+    manifest.__veyloraInstalledAt = Date.now()
     await fs.writeFile(path.join(targetDir, 'package.json'), JSON.stringify(manifest, null, 2), 'utf8')
     for (const [installedId, extension] of this.installed) {
       if (installedId === id && path.resolve(extension.dir) !== path.resolve(targetDir)) {
@@ -775,7 +775,7 @@ export class ExtensionsService {
     this.host.webviewDisposedByRenderer(id)
   }
 
-  /** Resolves a `nova-webview://ext/<extensionId>/<path>` request to a file on disk. */
+  /** Resolves a `veylora-webview://ext/<extensionId>/<path>` request to a file on disk. */
   resolveWebviewResource(extensionId: string, relativePath: string): string | null {
     const extension = this.installed.get(extensionId)
     if (!extension) return null

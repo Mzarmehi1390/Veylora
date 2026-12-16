@@ -1,9 +1,9 @@
 {
-  "name": "nova-code",
+  "name": "veylora",
   "version": "1.0.0",
-  "description": "Nova Code — a fast, professional desktop code editor built on Monaco",
+  "description": "Veylora — a fast, professional desktop code editor built on Monaco",
   "main": "./out/main/index.js",
-  "author": "Nova",
+  "author": "Veylora",
   "license": "MIT",
   "private": true,
   "scripts": {

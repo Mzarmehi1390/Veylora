@@ -33,10 +33,10 @@ const DEFS: Def[] = [
     desc: 'The workbench and editor color theme.',
     kind: 'select',
     options: [
-      { value: 'nova-dark', label: 'Nova Dark' },
-      { value: 'nova-midnight', label: 'Nova Midnight' },
-      { value: 'nova-light', label: 'Nova Light' },
-      { value: 'nova-contrast', label: 'Nova High Contrast' },
+      { value: 'veylora-dark', label: 'Veylora Dark' },
+      { value: 'veylora-midnight', label: 'Veylora Midnight' },
+      { value: 'veylora-light', label: 'Veylora Light' },
+      { value: 'veylora-contrast', label: 'Veylora High Contrast' },
     ],
   },
   {
@@ -361,7 +361,7 @@ export function SettingsView() {
 
         {aiVisible ? (
           <section className="settings-group">
-            <h2>Nova AI</h2>
+            <h2>Veylora AI</h2>
             <Row label="Provider" desc="Choose a local Ollama server or any OpenAI-compatible endpoint.">
               <select
                 className="select-input"

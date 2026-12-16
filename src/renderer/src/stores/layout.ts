@@ -87,6 +87,6 @@ export const useLayoutStore = create<LayoutState>()(
         set({ zenMode: !get().zenMode })
       },
     }),
-    { name: 'nova-layout' },
+    { name: 'veylora-layout' },
   ),
 )

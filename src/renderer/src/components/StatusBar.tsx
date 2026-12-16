@@ -84,7 +84,7 @@ export function StatusBar() {
             key={item.id}
             className="status-item"
             title={item.tooltip ?? item.text}
-            onClick={() => item.command && void window.nova.extensions.executeCommand(item.command)}
+            onClick={() => item.command && void window.veylora.extensions.executeCommand(item.command)}
           >
             {item.text}
           </button>
@@ -110,13 +110,13 @@ export function StatusBar() {
             key={item.id}
             className="status-item"
             title={item.tooltip ?? item.text}
-            onClick={() => item.command && void window.nova.extensions.executeCommand(item.command)}
+            onClick={() => item.command && void window.veylora.extensions.executeCommand(item.command)}
           >
             {item.text}
           </button>
         ))}
 
-      <button className="status-item" title="Nova AI" onClick={() => setSidebarView('ai')}>
+      <button className="status-item" title="Veylora AI" onClick={() => setSidebarView('ai')}>
         <span className={`status-dot`} style={ai.provider === 'none' ? { background: 'var(--text-faint)', boxShadow: 'none' } : undefined} />
         {ai.provider === 'none' ? 'AI off' : ai.model}
       </button>

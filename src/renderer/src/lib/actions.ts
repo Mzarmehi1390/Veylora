@@ -30,7 +30,7 @@ export async function closeFolder(): Promise<void> {
 }
 
 export async function openFileDialog(): Promise<void> {
-  const path = await window.nova.dialog.openFile()
+  const path = await window.veylora.dialog.openFile()
   if (path) {
     await useFilesStore.getState().open(path)
     useLayoutStore.getState().setSidebarView('explorer')
@@ -79,7 +79,7 @@ export async function savePath(path: string): Promise<boolean> {
   if (isUntitledPath(path)) {
     const workspaceRoot = useWorkspaceStore.getState().root
     const extension = tab.language === 'plaintext' ? 'txt' : tab.language
-    const savePath = await window.nova.dialog.saveFile({
+    const savePath = await window.veylora.dialog.saveFile({
       defaultPath: workspaceRoot ? joinPath(workspaceRoot, tab.name) : tab.name,
       filters: [
         { name: 'All Files', extensions: ['*'] },
@@ -91,7 +91,7 @@ export async function savePath(path: string): Promise<boolean> {
   }
 
   try {
-    const result = await window.nova.fs.writeFile(targetPath, content, { eol: tab.eol, bom: tab.bom })
+    const result = await window.veylora.fs.writeFile(targetPath, content, { eol: tab.eol, bom: tab.bom })
     if (targetPath !== path) {
       files.replacePath(path, targetPath, {
         eol: tab.eol,
@@ -124,12 +124,12 @@ export async function saveAs(): Promise<boolean> {
   const tab = useFilesStore.getState().tabs.find((item) => item.path === active)
   if (!tab) return true
   if (isUntitledPath(active)) return savePath(active)
-  const target = await window.nova.dialog.saveFile({ defaultPath: active })
+  const target = await window.veylora.dialog.saveFile({ defaultPath: active })
   if (!target) return false
   const model = getModel(active)
   if (!model) return false
   try {
-    const result = await window.nova.fs.writeFile(target, model.getValue(), { eol: tab.eol, bom: tab.bom })
+    const result = await window.veylora.fs.writeFile(target, model.getValue(), { eol: tab.eol, bom: tab.bom })
     useFilesStore.getState().replacePath(active, target, {
       eol: tab.eol,
       bom: tab.bom,
@@ -162,7 +162,7 @@ export async function closeTab(path: string): Promise<void> {
   const tab = useFilesStore.getState().tabs.find((item) => item.path === path)
   if (!tab) return
   if (tab.dirty) {
-    const response = await window.nova.dialog.message({
+    const response = await window.veylora.dialog.message({
       type: 'warning',
       title: 'Unsaved Changes',
       message: `Do you want to save the changes you made to ${tab.name}?`,
@@ -194,9 +194,9 @@ export async function createEntry(parentDir: string, name: string, isDirectory: 
   const target = joinPath(parentDir, name)
   try {
     if (isDirectory) {
-      await window.nova.fs.createDir(target)
+      await window.veylora.fs.createDir(target)
     } else {
-      await window.nova.fs.createFile(target)
+      await window.veylora.fs.createFile(target)
       await useFilesStore.getState().open(target)
     }
     void useWorkspaceStore.getState().refreshIndex()
@@ -211,7 +211,7 @@ export async function moveEntryToDir(source: string, targetDir: string): Promise
   const target = joinPath(targetDir, basename(source))
   if (source === target) return true
   try {
-    await window.nova.fs.rename(source, target)
+    await window.veylora.fs.rename(source, target)
     useFilesStore.getState().movePathPrefix(source, target)
     void useWorkspaceStore.getState().refreshIndex()
     return true
@@ -227,7 +227,7 @@ export async function renameEntry(path: string, newName: string): Promise<boolea
   const target = joinPath(dirname(path), name)
   if (target === path) return true
   try {
-    await window.nova.fs.rename(path, target)
+    await window.veylora.fs.rename(path, target)
     useFilesStore.getState().movePathPrefix(path, target)
     void useWorkspaceStore.getState().refreshIndex()
     return true
@@ -242,7 +242,7 @@ export async function deleteEntry(path: string): Promise<boolean> {
   const affected = files.tabs.filter((tab) => isInside(path, tab.path))
   for (const tab of affected) {
     if (!tab.dirty) continue
-    const response = await window.nova.dialog.message({
+    const response = await window.veylora.dialog.message({
       type: 'warning',
       title: 'Unsaved Changes',
       message: `${tab.name} has unsaved changes.`,
@@ -255,7 +255,7 @@ export async function deleteEntry(path: string): Promise<boolean> {
     if (response === 0 && !(await savePath(tab.path))) return false
   }
 
-  const confirmed = await window.nova.dialog.message({
+  const confirmed = await window.veylora.dialog.message({
     type: 'warning',
     title: 'Delete',
     message: `Are you sure you want to delete ${basename(path)}?`,
@@ -267,7 +267,7 @@ export async function deleteEntry(path: string): Promise<boolean> {
   if (confirmed !== 0) return false
 
   try {
-    await window.nova.fs.delete(path)
+    await window.veylora.fs.delete(path)
     for (const tab of affected) files.close(tab.path)
     void useWorkspaceStore.getState().refreshIndex()
     void useGitStore.getState().refresh()
@@ -293,7 +293,7 @@ export function runInTerminal(cwd: string, command: string, title?: string): voi
     if (!id) return
     logOutput(`${title ? `${title} · ` : ''}$ ${command}`, 'command')
     setTimeout(() => {
-      window.nova.terminal.write(id, `${command}\r`)
+      window.veylora.terminal.write(id, `${command}\r`)
     }, 120)
   })()
 }
@@ -378,13 +378,13 @@ export async function openSettingsJson(target: 'user' | 'workspace' = 'user'): P
       notify.info('Open a folder to edit workspace settings.', 'Settings')
       return
     }
-    await window.nova.fs.createDir(joinPath(root, '.vscode')).catch(() => undefined)
+    await window.veylora.fs.createDir(joinPath(root, '.vscode')).catch(() => undefined)
     file = joinPath(joinPath(root, '.vscode'), 'settings.json')
-    if (!(await window.nova.fs.exists(file).catch(() => false))) {
-      await window.nova.fs.createFile(file, '{}\n').catch(() => undefined)
+    if (!(await window.veylora.fs.exists(file).catch(() => false))) {
+      await window.veylora.fs.createFile(file, '{}\n').catch(() => undefined)
     }
   } else {
-    const userData = await window.nova.app.getPath('userData')
+    const userData = await window.veylora.app.getPath('userData')
     file = joinPath(userData, 'settings.json')
   }
   if (file) await useFilesStore.getState().open(file)
@@ -398,7 +398,7 @@ export function closeFolderView(): void {
 async function confirmSaveAll(): Promise<boolean> {
   const dirty = useFilesStore.getState().tabs.filter((tab) => tab.dirty)
   if (dirty.length === 0) return true
-  const response = await window.nova.dialog.message({
+  const response = await window.veylora.dialog.message({
     type: 'warning',
     title: 'Unsaved Changes',
     message: `${dirty.length} file${dirty.length === 1 ? ' has' : 's have'} unsaved changes.`,

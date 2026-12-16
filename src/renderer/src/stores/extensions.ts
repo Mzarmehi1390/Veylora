@@ -42,8 +42,8 @@ export const useExtensionsStore = create<ExtensionsState>((set, get) => ({
     set({ loading: true, error: null })
     try {
       const [items, contributions] = await Promise.all([
-        window.nova.extensions.list(),
-        window.nova.extensions.contributions(),
+        window.veylora.extensions.list(),
+        window.veylora.extensions.contributions(),
       ])
       set({ items, contributions, loading: false, initialized: true })
     } catch (error) {
@@ -57,7 +57,7 @@ export const useExtensionsStore = create<ExtensionsState>((set, get) => ({
 
   async loadContributions() {
     try {
-      const contributions = await window.nova.extensions.contributions()
+      const contributions = await window.veylora.extensions.contributions()
       set({ contributions })
       return contributions
     } catch {
@@ -68,7 +68,7 @@ export const useExtensionsStore = create<ExtensionsState>((set, get) => ({
   async search(query) {
     set({ query, searching: true, error: null })
     try {
-      const marketplace = await window.nova.extensions.search(query)
+      const marketplace = await window.veylora.extensions.search(query)
       set({ marketplace, searching: false })
     } catch (error) {
       set({
@@ -85,7 +85,7 @@ export const useExtensionsStore = create<ExtensionsState>((set, get) => ({
   async install(id) {
     set((state) => ({ busy: { ...state.busy, [id]: 'Installing…' } }))
     try {
-      const extension = await window.nova.extensions.install(id)
+      const extension = await window.veylora.extensions.install(id)
       notify.success(`Installed ${extension.displayName ?? extension.name}.`, 'Extensions')
       await get().load()
       set((state) => {
@@ -109,7 +109,7 @@ export const useExtensionsStore = create<ExtensionsState>((set, get) => ({
   async installVsix() {
     set((state) => ({ busy: { ...state.busy, vsix: 'Opening…' } }))
     try {
-      const extension = await window.nova.extensions.installVsix()
+      const extension = await window.veylora.extensions.installVsix()
       if (extension) {
         notify.success(`Installed ${extension.displayName ?? extension.name}.`, 'Extensions')
         await get().load()
@@ -130,7 +130,7 @@ export const useExtensionsStore = create<ExtensionsState>((set, get) => ({
   async uninstall(id) {
     set((state) => ({ busy: { ...state.busy, [id]: 'Uninstalling…' } }))
     try {
-      await window.nova.extensions.uninstall(id)
+      await window.veylora.extensions.uninstall(id)
       notify.info('Extension uninstalled.', 'Extensions')
       await get().load()
     } catch (error) {
@@ -147,7 +147,7 @@ export const useExtensionsStore = create<ExtensionsState>((set, get) => ({
   async toggle(id, enabled) {
     set((state) => ({ busy: { ...state.busy, [id]: enabled ? 'Enabling…' : 'Disabling…' } }))
     try {
-      await window.nova.extensions.setEnabled(id, enabled)
+      await window.veylora.extensions.setEnabled(id, enabled)
       await get().load()
     } catch (error) {
       notify.error(error instanceof Error ? error.message : String(error), 'Extensions')

@@ -1,11 +1,11 @@
 /**
  * Vendor script: copies real VS Code source files into `vendor/vscode`.
  *
- * Nova does not re-implement what VS Code already publishes under MIT. Files
+ * Veylora does not re-implement what VS Code already publishes under MIT. Files
  * reachable from the roots in WHITELIST are downloaded verbatim from the pinned
- * VS Code tag, compiled by `npm run vendor:build`, and imported by Nova as
+ * VS Code tag, compiled by `npm run vendor:build`, and imported by Veylora as
  * normal modules (`import ... from 'vs/...'`). Only code that does not exist in
- * VS Code (Nova-specific features) is written by hand inside `src/`.
+ * VS Code (Veylora-specific features) is written by hand inside `src/`.
  *
  * How it works:
  *  1. List the tag's repository tree through the GitHub API (cached).
@@ -30,12 +30,12 @@ const tag = process.argv[2] ?? DEFAULT_TAG
 const root = path.resolve(import.meta.dirname, '..')
 const vendorRoot = path.join(root, 'vendor', 'vscode')
 const sourceRoot = path.join(vendorRoot, 'src')
-const cacheRoot = path.join(os.tmpdir(), 'nova-vscode-src')
+const cacheRoot = path.join(os.tmpdir(), 'veylora-vscode-src')
 const filesRoot = path.join(cacheRoot, `${tag}.files`)
 
 /**
  * Root directories and files copied from VS Code. Transitive relative imports
- * are pulled in automatically; this list only names the entry points Nova
+ * are pulled in automatically; this list only names the entry points Veylora
  * consumes directly.
  */
 const WHITELIST = [
@@ -74,7 +74,7 @@ const WHITELIST = [
   'src/vs/platform/userDataProfile/common',
   'src/vs/platform/workspace/common',
   // Extension host: the real `vscode` API implementation (`extHost.*`) and the
-  // RPC protocol extensions run against, replacing Nova's hand-written shim.
+  // RPC protocol extensions run against, replacing Veylora's hand-written shim.
   'src/vs/workbench/api/common',
   // Node side of the extension host: services that only exist in a Node
   // process (file system provider, terminal, task, debug, search, storage),
@@ -96,7 +96,7 @@ const EXTRA_FILES = [
 
 /**
  * Asserted one-line transforms for upstream code that does not typecheck
- * against the npm typings Nova resolves (upstream pins its own lockfile).
+ * against the npm typings Veylora resolves (upstream pins its own lockfile).
  * Each patch must find its exact snippet, so re-pinning fails loudly instead
  * of silently dropping the fix.
  */
@@ -135,7 +135,7 @@ async function fetchWithRetry(url, { as = 'text', attempts = 4, headers = {} } =
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     try {
       const response = await fetch(url, {
-        headers: { 'user-agent': 'nova-code-vendor', accept: 'application/vnd.github+json', ...headers },
+        headers: { 'user-agent': 'veylora-vendor', accept: 'application/vnd.github+json', ...headers },
       })
       if (response.status === 404) return null
       if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`)

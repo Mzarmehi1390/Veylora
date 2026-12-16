@@ -394,8 +394,8 @@ export class DapSession {
     const response = await this.request<{ [key: string]: unknown }>(
       'initialize',
       {
-        clientID: 'nova-code',
-        clientName: 'Nova Code',
+        clientID: 'veylora',
+        clientName: 'Veylora',
         adapterID: this.config.type,
         locale: 'en-US',
         linesStartAt1: true,
@@ -604,7 +604,7 @@ export class DapSession {
       request_seq: message.seq,
       command: message.command,
       success: false,
-      message: `Nova Code does not support the "${message.command}" reverse request.`,
+      message: `Veylora does not support the "${message.command}" reverse request.`,
     })
   }
 

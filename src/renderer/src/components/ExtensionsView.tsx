@@ -96,7 +96,7 @@ export function ExtensionsView() {
             <button className="icon-btn" title="Refresh" onClick={() => void load()}>
               <Icon name="codicon-refresh" size={14} />
             </button>
-            <button className="icon-btn" title="Open Extensions Folder" onClick={() => void window.nova.extensions.openFolder()}>
+            <button className="icon-btn" title="Open Extensions Folder" onClick={() => void window.veylora.extensions.openFolder()}>
               <Icon name="codicon-folder-opened" size={14} />
             </button>
           </div>

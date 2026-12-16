@@ -25,7 +25,7 @@ export function replaceSelection(text: string): void {
   if (!editor) return
   const selection = editor.getSelection()
   if (!selection) return
-  editor.executeEdits('nova-ai', [{ range: selection, text, forceMoveMarkers: true }])
+  editor.executeEdits('veylora-ai', [{ range: selection, text, forceMoveMarkers: true }])
   editor.pushUndoStop()
   editor.focus()
 }

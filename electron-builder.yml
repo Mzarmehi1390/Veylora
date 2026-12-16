@@ -4,9 +4,9 @@
 # `src/` are build inputs, never part of the installer. Production
 # `dependencies` are included automatically; everything the renderer needs is
 # already bundled by Vite, so only main-process modules stay in `dependencies`.
-appId: com.novacode.app
-productName: Nova Code
-copyright: Copyright © 2026 Nova
+appId: com.veylora.app
+productName: Veylora
+copyright: Copyright © 2026 Veylora
 
 directories:
   output: release
@@ -52,15 +52,18 @@ win:
 nsis:
   # One click, per-user (no admin prompt), installed under %LOCALAPPDATA%.
   oneClick: true
+  # Forces the install folder and shortcut names to "Veylora" instead of the
+  # lowercase npm package name.
+  include: build/installer.nsh
   perMachine: false
   allowElevation: false
   allowToChangeInstallationDirectory: false
   createDesktopShortcut: always
   createStartMenuShortcut: true
-  shortcutName: Nova Code
+  shortcutName: Veylora
   runAfterFinish: true
   deleteAppDataOnUninstall: false
   installerIcon: build/icon.ico
   uninstallerIcon: build/icon.ico
   installerHeaderIcon: build/icon.ico
-  artifactName: Nova-Code-${version}-setup.${ext}
+  artifactName: Veylora-${version}-setup.${ext}

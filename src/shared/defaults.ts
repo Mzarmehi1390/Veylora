@@ -1,7 +1,7 @@
 import type { Settings } from './types'
 
 export const DEFAULT_SETTINGS: Settings = {
-  theme: 'nova-dark',
+  theme: 'veylora-dark',
   extensionTheme: '',
   fontSize: 14,
   fontFamily: "'Cascadia Code', 'JetBrains Mono', 'Fira Code', Consolas, 'Courier New', monospace",

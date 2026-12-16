@@ -478,7 +478,7 @@ export class TasksService {
         cwd: task.cwd,
         shell: task.type !== 'process',
         windowsHide: true,
-        env: { ...process.env, FORCE_COLOR: '1', NOVA_TASK: task.label },
+        env: { ...process.env, FORCE_COLOR: '1', VEYLORA_TASK: task.label },
       })
     } catch (error) {
       this.send({ type: 'output', runId, taskId: task.id, text: `${String(error)}\r\n` })

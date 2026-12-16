@@ -842,14 +842,14 @@ export class ExtensionHost {
     const base = extension?.extensionPath ?? this.root ?? process.cwd()
     const relative = isInside(base, absolute) ? path.relative(base, absolute) : path.basename(absolute)
     const encoded = relative.split(/[\\/]/).filter(Boolean).map((part) => encodeURIComponent(part)).join('/')
-    return `nova-webview://ext/${encodeURIComponent(extensionId)}/${encoded}`
+    return `veylora-webview://ext/${encodeURIComponent(extensionId)}/${encoded}`
   }
 
   asWebviewUri(extensionId: string, target: unknown): unknown {
-    const url = this.extensionResourceUrl(extensionId, target) ?? `nova-webview://ext/${encodeURIComponent(extensionId)}/`
+    const url = this.extensionResourceUrl(extensionId, target) ?? `veylora-webview://ext/${encodeURIComponent(extensionId)}/`
     const urlValue = new URL(url)
     return {
-      scheme: 'nova-webview',
+      scheme: 'veylora-webview',
       authority: urlValue.host,
       path: decodeURIComponent(urlValue.pathname),
       query: '',
@@ -857,7 +857,7 @@ export class ExtensionHost {
       fsPath: uriPath(target) ?? '',
       with: (change: Record<string, string | undefined>) => ({
         ...urlValue,
-        scheme: change.scheme ?? 'nova-webview',
+        scheme: change.scheme ?? 'veylora-webview',
         path: change.path ?? urlValue.pathname,
         toString: () => url,
       }),
@@ -879,7 +879,7 @@ export class ExtensionHost {
     const webview: Record<string, unknown> = {
       options: { ...options },
       get cspSource() {
-        return 'nova-webview: data: blob: https:'
+        return 'veylora-webview: data: blob: https:'
       },
       postMessage: async (message: unknown) => {
         this.sendWebview({ kind: 'panel:post', id, message })
@@ -976,7 +976,7 @@ export class ExtensionHost {
     const webview: Record<string, unknown> = {
       options: {},
       get cspSource() {
-        return 'nova-webview: data: blob: https:'
+        return 'veylora-webview: data: blob: https:'
       },
       postMessage: async (message: unknown) => {
         this.sendWebview({ kind: 'view:post', id: viewId, message })
@@ -1280,7 +1280,7 @@ export class ExtensionHost {
     }
     if (isBuiltinCommand(id)) return this.executeBuiltin(id, args)
     const extension = this.extensions.find((item) => item.id === 'unknown') ?? null
-    return this.request('executeCommand', { command: id, args }, extension?.id ?? 'nova')
+    return this.request('executeCommand', { command: id, args }, extension?.id ?? 'veylora')
   }
 
   private async executeBuiltin(id: string, args: unknown[]): Promise<unknown> {
@@ -1289,20 +1289,20 @@ export class ExtensionHost {
       const target = args[0]
       const targetPath = uriPath(target)
       if (targetPath) {
-        await this.request('openPath', { path: targetPath }, 'nova')
+        await this.request('openPath', { path: targetPath }, 'veylora')
       }
       return undefined
     }
     if (id === 'vscode.diff') {
       const targetPath = uriPath(args[1]) ?? uriPath(args[0])
-      if (targetPath) await this.request('openPath', { path: targetPath }, 'nova')
+      if (targetPath) await this.request('openPath', { path: targetPath }, 'veylora')
       return undefined
     }
     if (id === 'vscode.openFolder') {
       const targetPath = uriPath(args[0])
-      return this.request('executeCommand', { command: 'file.openFolder', args: targetPath ? [targetPath] : [] }, 'nova')
+      return this.request('executeCommand', { command: 'file.openFolder', args: targetPath ? [targetPath] : [] }, 'veylora')
     }
-    return this.request('executeCommand', { command: id, args }, 'nova')
+    return this.request('executeCommand', { command: id, args }, 'veylora')
   }
 
   notifyFromRenderer(event: { type: 'save' | 'change' | 'active' | 'close'; path?: string; languageId?: string; text?: string }): void {
@@ -1684,7 +1684,7 @@ export class ExtensionHost {
           delete: (range: RangeLike) => edits.push(toEdit(range, '')),
           setEndOfLine: () => undefined,
         })
-        const applied = await host.request('applyEdits', { path: document.fileName, edits }, host.extensionIdForDocument(document) ?? 'nova')
+        const applied = await host.request('applyEdits', { path: document.fileName, edits }, host.extensionIdForDocument(document) ?? 'veylora')
         if (applied) {
           document.content = applyEditsToText(document.content, edits)
           document.version += 1
@@ -1702,11 +1702,11 @@ export class ExtensionHost {
             endLine: range.end.line,
             endColumn: range.end.character,
           },
-          host.extensionIdForDocument(document) ?? 'nova',
+          host.extensionIdForDocument(document) ?? 'veylora',
         )
       },
       show: () => {
-        void host.request('openPath', { path: document.fileName }, host.extensionIdForDocument(document) ?? 'nova')
+        void host.request('openPath', { path: document.fileName }, host.extensionIdForDocument(document) ?? 'veylora')
       },
       hide: () => undefined,
       setDecorations: () => undefined,
@@ -1778,11 +1778,11 @@ export class ExtensionHost {
     }
     if (!this.genericApi) {
       this.genericApi = this.createApi({
-        id: 'nova.host',
-        displayName: 'Nova Code',
+        id: 'veylora.host',
+        displayName: 'Veylora',
         description: '',
         version: app.getVersion(),
-        publisher: 'Nova',
+        publisher: 'Veylora',
         extensionPath: app.getAppPath(),
         activationEvents: [],
         contributes: {},
@@ -1794,7 +1794,7 @@ export class ExtensionHost {
 
   private createApi(extension: HostedExtension): Record<string, unknown> {
     const host = this
-    const isGeneric = extension.id === 'nova.host'
+    const isGeneric = extension.id === 'veylora.host'
 
     class Uri {
       scheme: string
@@ -2651,7 +2651,7 @@ export class ExtensionHost {
       OverviewRulerLane: { Left: 1, Center: 2, Right: 4, Full: 7 },
       DecorationRangeBehavior: { OpenOpen: 0, ClosedClosed: 1, OpenClosed: 2, ClosedOpen: 3 },
       env: {
-        appName: 'Nova Code',
+        appName: 'Veylora',
         appRoot: extension.extensionPath,
         appHost: 'desktop',
         language: 'en',
@@ -2660,7 +2660,7 @@ export class ExtensionHost {
         isNewAppInstall: false,
         isTelemetryEnabled: false,
         onDidChangeTelemetryEnabled: () => ({ dispose: () => undefined }),
-        uriScheme: 'nova',
+        uriScheme: 'veylora',
         remoteName: undefined,
         uiKind: 1,
         clipboard: {
@@ -3888,7 +3888,7 @@ function UriFromPath(filePath: string): unknown {
 }
 
 function machineId(): string {
-  return crypto.createHash('sha256').update(`${app.getPath('userData')}|nova`).digest('hex')
+  return crypto.createHash('sha256').update(`${app.getPath('userData')}|veylora`).digest('hex')
 }
 
 function isInside(parent: string, child: string): boolean {

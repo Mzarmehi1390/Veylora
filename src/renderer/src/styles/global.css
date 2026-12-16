@@ -13,7 +13,7 @@
   color-scheme: dark;
 }
 
-[data-theme='nova-dark'] {
+[data-theme='veylora-dark'] {
   --bg-root: #0b0d12;
   --bg-titlebar: #0b0d12;
   --bg-activity: #0c0e14;
@@ -46,7 +46,7 @@
   color-scheme: dark;
 }
 
-[data-theme='nova-midnight'] {
+[data-theme='veylora-midnight'] {
   --bg-root: #071018;
   --bg-titlebar: #071018;
   --bg-activity: #08121b;
@@ -79,7 +79,7 @@
   color-scheme: dark;
 }
 
-[data-theme='nova-light'] {
+[data-theme='veylora-light'] {
   --bg-root: #eef0f4;
   --bg-titlebar: #f7f8fa;
   --bg-activity: #f2f3f6;
@@ -112,7 +112,7 @@
   color-scheme: light;
 }
 
-[data-theme='nova-contrast'] {
+[data-theme='veylora-contrast'] {
   --bg-root: #000000;
   --bg-titlebar: #000000;
   --bg-activity: #000000;

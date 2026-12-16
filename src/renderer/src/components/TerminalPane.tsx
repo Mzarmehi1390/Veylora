@@ -131,7 +131,7 @@ function TerminalInstance({ id, active }: { id: string; active: boolean }) {
     })
     const fit = new FitAddon()
     terminal.loadAddon(fit)
-    terminal.loadAddon(new WebLinksAddon((_event, url) => void window.nova.app.openExternal(url)))
+    terminal.loadAddon(new WebLinksAddon((_event, url) => void window.veylora.app.openExternal(url)))
     terminal.registerLinkProvider(createPathLinkProvider(terminal))
     terminal.open(host)
     terminalRef.current = terminal
@@ -140,15 +140,15 @@ function TerminalInstance({ id, active }: { id: string; active: boolean }) {
     const fitNow = (): void => {
       try {
         fit.fit()
-        window.nova.terminal.resize(id, terminal.cols, terminal.rows)
+        window.veylora.terminal.resize(id, terminal.cols, terminal.rows)
       } catch {
         /* The panel may be hidden or have zero size. */
       }
     }
 
-    const dataSub = terminal.onData((data) => window.nova.terminal.write(id, data))
+    const dataSub = terminal.onData((data) => window.veylora.terminal.write(id, data))
     const replay = terminalReplayBuffer(id)
-    const receive = window.nova.terminal.onData((sessionId, data) => {
+    const receive = window.veylora.terminal.onData((sessionId, data) => {
       if (sessionId === id) terminal.write(data)
     })
     if (replay) terminal.write(replay)
@@ -186,7 +186,7 @@ function TerminalInstance({ id, active }: { id: string; active: boolean }) {
     const timer = setTimeout(() => {
       try {
         fit?.fit()
-        if (terminal) window.nova.terminal.resize(id, terminal.cols, terminal.rows)
+        if (terminal) window.veylora.terminal.resize(id, terminal.cols, terminal.rows)
         terminal?.focus()
       } catch {
         /* Ignore transient layout errors. */
@@ -305,12 +305,12 @@ async function openTerminalPath(link: PathLink): Promise<void> {
   const isAbsolute = /^[A-Za-z]:[\\/]/.test(link.path) || /^[\\/]/.test(link.path) || link.path.startsWith('\\\\')
   const target = isAbsolute || !base ? link.path : joinPath(base, link.path)
 
-  const exists = await window.nova.fs.exists(target).catch(() => false)
+  const exists = await window.veylora.fs.exists(target).catch(() => false)
   if (!exists) {
     notify.info(`Could not find "${link.path}" from the terminal output.`, 'Terminal')
     return
   }
-  const stat = await window.nova.fs.stat(target).catch(() => null)
+  const stat = await window.veylora.fs.stat(target).catch(() => null)
   if (stat?.isDirectory) {
     notify.info(`"${link.path}" is a folder.`, 'Terminal')
     return

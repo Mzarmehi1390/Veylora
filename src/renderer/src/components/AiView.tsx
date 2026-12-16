@@ -45,7 +45,7 @@ export function AiView() {
     <div className="ai-view">
       <div className="ai-header">
         <Icon name="codicon-sparkle" style={{ color: 'var(--accent-strong)' }} />
-        <span>Nova AI</span>
+        <span>Veylora AI</span>
         <button
           className="model"
           title="AI settings"
@@ -72,7 +72,7 @@ export function AiView() {
               </>
             ) : (
               <>
-                Connect a local Ollama model or any OpenAI-compatible endpoint to unlock Nova AI.
+                Connect a local Ollama model or any OpenAI-compatible endpoint to unlock Veylora AI.
                 <div style={{ height: 12 }} />
                 <button
                   className="btn small primary"
@@ -104,7 +104,7 @@ export function AiView() {
           <textarea
             ref={inputRef}
             className="ai-input"
-            placeholder={configured ? 'Ask Nova about your code…' : 'Configure an AI provider in Settings first'}
+            placeholder={configured ? 'Ask Veylora about your code…' : 'Configure an AI provider in Settings first'}
             value={input}
             spellCheck={false}
             onChange={(event) => setInput(event.target.value)}

@@ -78,12 +78,12 @@ export function getCommand(id: string): Command | undefined {
 
 export function registerDynamicCommand(command: Command): void {
   registry.set(command.id, command)
-  window.dispatchEvent(new Event('nova:commands-changed'))
+  window.dispatchEvent(new Event('veylora:commands-changed'))
 }
 
 export function unregisterCommand(id: string): void {
   registry.delete(id)
-  window.dispatchEvent(new Event('nova:commands-changed'))
+  window.dispatchEvent(new Event('veylora:commands-changed'))
 }
 
 export async function runCommand(id: string): Promise<void> {
@@ -191,7 +191,7 @@ async function workspaceSymbolQuickItems(query: string): Promise<QuickPickItem[]
   const collected: { name: string; detail?: string; path: string; line: number; column: number; kind?: number }[] = []
 
   try {
-    const extensionResult = (await window.nova.extensions.provideLanguage({
+    const extensionResult = (await window.veylora.extensions.provideLanguage({
       kind: 'workspaceSymbol',
       languageId: model.getLanguageId(),
       path: model.uri.fsPath,
@@ -218,7 +218,7 @@ async function workspaceSymbolQuickItems(query: string): Promise<QuickPickItem[]
   }
 
   try {
-    const lspResult = (await window.nova.lsp.request({
+    const lspResult = (await window.veylora.lsp.request({
       language: model.getLanguageId(),
       method: 'workspace/symbol',
       path: model.uri.fsPath,
@@ -348,10 +348,10 @@ export async function pickTheme(): Promise<void> {
   const current = useSettingsStore.getState().settings.theme
   const extensionTheme = useSettingsStore.getState().settings.extensionTheme
   const themes: { id: string; label: string; description: string }[] = [
-    { id: 'nova-dark', label: 'Nova Dark', description: 'Deep charcoal with violet accents' },
-    { id: 'nova-midnight', label: 'Nova Midnight', description: 'Ocean blue on midnight navy' },
-    { id: 'nova-light', label: 'Nova Light', description: 'Clean paper-like light theme' },
-    { id: 'nova-contrast', label: 'Nova High Contrast', description: 'Maximum contrast black and gold' },
+    { id: 'veylora-dark', label: 'Veylora Dark', description: 'Deep charcoal with violet accents' },
+    { id: 'veylora-midnight', label: 'Veylora Midnight', description: 'Ocean blue on midnight navy' },
+    { id: 'veylora-light', label: 'Veylora Light', description: 'Clean paper-like light theme' },
+    { id: 'veylora-contrast', label: 'Veylora High Contrast', description: 'Maximum contrast black and gold' },
   ]
   const extensionThemes = useExtensionsStore.getState().contributions?.themes ?? []
   useUiStore.getState().openQuickPick({
@@ -430,7 +430,7 @@ export async function pickBranch(): Promise<void> {
     return
   }
   try {
-    const listing = await window.nova.git.branchListing()
+    const listing = await window.veylora.git.branchListing()
     useUiStore.getState().openQuickPick({
       placeholder: 'Select a branch to check out',
       items: [
@@ -476,7 +476,7 @@ export async function createBranch(): Promise<void> {
 }
 
 export async function deleteBranch(): Promise<void> {
-  const listing = await window.nova.git.branchListing().catch(() => null)
+  const listing = await window.veylora.git.branchListing().catch(() => null)
   if (!listing) return
   const candidates = listing.local.filter((branch) => branch !== listing.current)
   if (candidates.length === 0) {
@@ -514,7 +514,7 @@ export async function stashChanges(): Promise<void> {
 }
 
 export async function manageStashes(): Promise<void> {
-  const stashes = await window.nova.git.stashList().catch(() => [])
+  const stashes = await window.veylora.git.stashList().catch(() => [])
   if (stashes.length === 0) {
     notify.info('There are no stashed changes.', 'Source Control')
     return
@@ -575,7 +575,7 @@ export async function showGitHistory(): Promise<void> {
     notify.info('This workspace is not a Git repository.', 'Source Control')
     return
   }
-  const log = await window.nova.git.log(50).catch(() => [])
+  const log = await window.veylora.git.log(50).catch(() => [])
   if (log.length === 0) {
     notify.info('No commits have been made yet.', 'Source Control')
     return
@@ -594,7 +594,7 @@ export async function showGitHistory(): Promise<void> {
 }
 
 export async function openCommit(hash: string, shortHash: string, message: string): Promise<void> {
-  const details = await window.nova.git.commitDetails(hash).catch(() => null)
+  const details = await window.veylora.git.commitDetails(hash).catch(() => null)
   if (!details) {
     notify.error(`Unable to load commit ${shortHash}.`, 'Source Control')
     return
@@ -645,7 +645,7 @@ export async function openCommit(hash: string, shortHash: string, message: strin
 }
 
 export async function mergeBranch(): Promise<void> {
-  const listing = await window.nova.git.branchListing().catch(() => null)
+  const listing = await window.veylora.git.branchListing().catch(() => null)
   if (!listing) return
   const candidates = listing.local.filter((branch) => branch !== listing.current)
   if (candidates.length === 0) {
@@ -667,7 +667,7 @@ export async function pickNpmScript(): Promise<void> {
   const root = useWorkspaceStore.getState().root
   if (!root) return
   try {
-    const raw = await window.nova.fs.readFile(joinPath(root, 'package.json'))
+    const raw = await window.veylora.fs.readFile(joinPath(root, 'package.json'))
     const parsed = JSON.parse(raw.content) as { scripts?: Record<string, string> }
     const scripts = Object.entries(parsed.scripts ?? {})
     if (scripts.length === 0) {
@@ -813,7 +813,7 @@ function clearTerminal(): void {
   if (!id) return
   const session = useTerminalStore.getState().sessions.find((item) => item.id === id)
   const isPowerShell = /pwsh|powershell/i.test(session?.shell ?? '')
-  window.nova.terminal.write(id, isPowerShell ? 'Clear-Host\r' : 'clear\r')
+  window.veylora.terminal.write(id, isPowerShell ? 'Clear-Host\r' : 'clear\r')
 }
 
 function killTerminal(): void {
@@ -862,7 +862,7 @@ function insertSnippet(): void {
       description: snippet.description ?? snippet.name,
       icon: 'codicon-symbol-snippet',
       group: 'Workspace Snippets',
-      run: () => editor.trigger('nova', 'editor.action.insertSnippet', { snippet: snippet.body }),
+      run: () => editor.trigger('veylora', 'editor.action.insertSnippet', { snippet: snippet.body }),
     })
   }
   const contributions = useExtensionsStore.getState().contributions?.snippets ?? []
@@ -877,7 +877,7 @@ function insertSnippet(): void {
         description: snippet.description ?? name,
         icon: 'codicon-symbol-snippet',
         group: 'Extension Snippets',
-        run: () => editor.trigger('nova', 'editor.action.insertSnippet', { snippet: body }),
+        run: () => editor.trigger('veylora', 'editor.action.insertSnippet', { snippet: body }),
       })
     }
   }
@@ -1036,7 +1036,7 @@ function registerCore(): void {
   register({ id: 'view.scm', title: 'Show Source Control', category: 'View', icon: 'codicon-source-control', keybinding: 'Ctrl+Shift+G', run: () => useLayoutStore.getState().toggleSidebar('scm') })
   register({ id: 'view.run', title: 'Show Run and Scripts', category: 'View', icon: 'codicon-run', keybinding: 'Ctrl+Shift+D', run: () => useLayoutStore.getState().toggleSidebar('run') })
   register({ id: 'view.extensions', title: 'Show Extensions', category: 'View', icon: 'codicon-extensions', keybinding: 'Ctrl+Shift+X', run: () => useLayoutStore.getState().toggleSidebar('extensions') })
-  register({ id: 'view.ai', title: 'Show Nova AI', category: 'View', icon: 'codicon-sparkle', keybinding: 'Ctrl+Shift+A', run: () => useLayoutStore.getState().toggleSidebar('ai') })
+  register({ id: 'view.ai', title: 'Show Veylora AI', category: 'View', icon: 'codicon-sparkle', keybinding: 'Ctrl+Shift+A', run: () => useLayoutStore.getState().toggleSidebar('ai') })
   register({ id: 'view.settings', title: 'Show Settings', category: 'View', icon: 'codicon-settings-gear', keybinding: 'Ctrl+,', run: () => useLayoutStore.getState().toggleSidebar('settings') })
   register({ id: 'view.toggleSidebar', title: 'Toggle Primary Side Bar', category: 'View', icon: 'codicon-layout-sidebar-left', keybinding: 'Ctrl+B', run: () => useLayoutStore.getState().toggleSidebar() })
   register({ id: 'view.togglePanel', title: 'Toggle Panel', category: 'View', icon: 'codicon-layout-panel', keybinding: 'Ctrl+J', run: () => useLayoutStore.getState().togglePanel() })
@@ -1107,10 +1107,10 @@ function registerCore(): void {
   register({ id: 'view.problems', title: 'Show Problems', category: 'View', icon: 'codicon-warning', keybinding: 'Ctrl+Shift+M', run: () => useLayoutStore.getState().setPanelTab('problems') })
   register({ id: 'view.output', title: 'Show Output', category: 'View', icon: 'codicon-output', run: () => useLayoutStore.getState().setPanelTab('output') })
   register({ id: 'view.zenMode', title: 'Toggle Zen Mode', category: 'View', icon: 'codicon-screen-full', keybinding: 'Ctrl+K Z', run: () => useLayoutStore.getState().toggleZen() })
-  register({ id: 'view.fullscreen', title: 'Toggle Full Screen', category: 'View', icon: 'codicon-screen-full', keybinding: 'F11', run: async () => { const current = await window.nova.window.isFullScreen(); await window.nova.window.setFullScreen(!current) } })
-  register({ id: 'view.zoomIn', title: 'Zoom In', category: 'View', icon: 'codicon-zoom-in', keybinding: 'Ctrl+=', run: () => window.nova.window.zoom(0.5) })
-  register({ id: 'view.zoomOut', title: 'Zoom Out', category: 'View', icon: 'codicon-zoom-out', keybinding: 'Ctrl+-', run: () => window.nova.window.zoom(-0.5) })
-  register({ id: 'view.zoomReset', title: 'Reset Zoom', category: 'View', icon: 'codicon-zoom-out', keybinding: 'Ctrl+0', run: () => window.nova.window.resetZoom() })
+  register({ id: 'view.fullscreen', title: 'Toggle Full Screen', category: 'View', icon: 'codicon-screen-full', keybinding: 'F11', run: async () => { const current = await window.veylora.window.isFullScreen(); await window.veylora.window.setFullScreen(!current) } })
+  register({ id: 'view.zoomIn', title: 'Zoom In', category: 'View', icon: 'codicon-zoom-in', keybinding: 'Ctrl+=', run: () => window.veylora.window.zoom(0.5) })
+  register({ id: 'view.zoomOut', title: 'Zoom Out', category: 'View', icon: 'codicon-zoom-out', keybinding: 'Ctrl+-', run: () => window.veylora.window.zoom(-0.5) })
+  register({ id: 'view.zoomReset', title: 'Reset Zoom', category: 'View', icon: 'codicon-zoom-out', keybinding: 'Ctrl+0', run: () => window.veylora.window.resetZoom() })
   register({ id: 'view.theme', title: 'Color Theme', category: 'Preferences', icon: 'codicon-color-mode', keybinding: 'Ctrl+K Ctrl+T', run: pickTheme })
   register({ id: 'view.toggleWordWrap', title: 'Toggle Word Wrap', category: 'View', icon: 'codicon-word-wrap', keybinding: 'Alt+Z', run: () => useSettingsStore.getState().update({ wordWrap: !useSettingsStore.getState().settings.wordWrap }) })
 
@@ -1383,11 +1383,11 @@ function registerCore(): void {
   register({ id: 'git.history', title: 'View Commit History…', category: 'Source Control', icon: 'codicon-history', run: showGitHistory })
   register({ id: 'git.init', title: 'Initialize Repository', category: 'Source Control', icon: 'codicon-repo', run: async () => { await useGitStore.getState().init() } })
 
-  register({ id: 'ai.focus', title: 'Focus Nova AI', category: 'Nova AI', icon: 'codicon-sparkle', run: () => useLayoutStore.getState().setSidebarView('ai') })
-  register({ id: 'ai.explain', title: 'Explain Selection with AI', category: 'Nova AI', icon: 'codicon-comment-discussion', run: () => { useLayoutStore.getState().setSidebarView('ai'); useAiStore.getState().explainSelection() } })
-  register({ id: 'ai.refactor', title: 'Refactor Selection with AI', category: 'Nova AI', icon: 'codicon-wand', run: () => { useLayoutStore.getState().setSidebarView('ai'); useAiStore.getState().refactorSelection() } })
-  register({ id: 'ai.tests', title: 'Generate Tests with AI', category: 'Nova AI', icon: 'codicon-beaker', run: () => { useLayoutStore.getState().setSidebarView('ai'); useAiStore.getState().generateTests() } })
-  register({ id: 'ai.clear', title: 'Clear AI Conversation', category: 'Nova AI', icon: 'codicon-clear-all', run: () => useAiStore.getState().clear() })
+  register({ id: 'ai.focus', title: 'Focus Veylora AI', category: 'Veylora AI', icon: 'codicon-sparkle', run: () => useLayoutStore.getState().setSidebarView('ai') })
+  register({ id: 'ai.explain', title: 'Explain Selection with AI', category: 'Veylora AI', icon: 'codicon-comment-discussion', run: () => { useLayoutStore.getState().setSidebarView('ai'); useAiStore.getState().explainSelection() } })
+  register({ id: 'ai.refactor', title: 'Refactor Selection with AI', category: 'Veylora AI', icon: 'codicon-wand', run: () => { useLayoutStore.getState().setSidebarView('ai'); useAiStore.getState().refactorSelection() } })
+  register({ id: 'ai.tests', title: 'Generate Tests with AI', category: 'Veylora AI', icon: 'codicon-beaker', run: () => { useLayoutStore.getState().setSidebarView('ai'); useAiStore.getState().generateTests() } })
+  register({ id: 'ai.clear', title: 'Clear AI Conversation', category: 'Veylora AI', icon: 'codicon-clear-all', run: () => useAiStore.getState().clear() })
 
   register({ id: 'language.change', title: 'Change Language Mode', category: 'Preferences', icon: 'codicon-code', run: pickLanguage })
   register({ id: 'language.indentation', title: 'Change Indentation', category: 'Preferences', icon: 'codicon-symbol-parameter', run: pickIndentation })
@@ -1401,7 +1401,7 @@ function registerCore(): void {
     icon: 'codicon-keyboard',
     run: () => useLayoutStore.getState().setSidebarView('settings'),
   })
-  register({ id: 'help.about', title: 'About Nova Code', category: 'Help', icon: 'codicon-info', run: () => useUiStore.getState().openAbout() })
+  register({ id: 'help.about', title: 'About Veylora', category: 'Help', icon: 'codicon-info', run: () => useUiStore.getState().openAbout() })
   register({ id: 'help.reload', title: 'Reload Window', category: 'Help', icon: 'codicon-refresh', run: () => window.location.reload() })
 }
 

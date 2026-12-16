@@ -30,7 +30,7 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
   async loadProfiles() {
     if (get().profilesLoaded) return get().profiles
     try {
-      const profiles = await window.nova.terminal.profiles()
+      const profiles = await window.veylora.terminal.profiles()
       set({ profiles, profilesLoaded: true })
       return profiles
     } catch {
@@ -53,7 +53,7 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
     if (get().creating) return get().activeId
     set({ creating: true })
     try {
-      const info = await window.nova.terminal.create({
+      const info = await window.veylora.terminal.create({
         cwd,
         cols: 100,
         rows: 30,
@@ -80,7 +80,7 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
   },
 
   close(id) {
-    window.nova.terminal.kill(id)
+    window.veylora.terminal.kill(id)
     terminalBuffers.delete(id)
     const next = get().sessions.filter((session) => session.id !== id)
     const activeId = get().activeId === id ? (next[next.length - 1]?.id ?? null) : get().activeId
@@ -121,7 +121,7 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
   },
 
   clearAll() {
-    for (const session of get().sessions) window.nova.terminal.kill(session.id)
+    for (const session of get().sessions) window.veylora.terminal.kill(session.id)
     terminalBuffers.clear()
     set({ sessions: [], activeId: null, splitId: null })
   },
@@ -150,12 +150,12 @@ export function terminalReplayBuffer(id: string): string {
   return terminalBuffers.get(id) ?? ''
 }
 
-window.nova.terminal.onData((id, data) => {
+window.veylora.terminal.onData((id, data) => {
   const next = (terminalBuffers.get(id) ?? '') + data
   terminalBuffers.set(id, next.length > MAX_REPLAY ? next.slice(-MAX_REPLAY) : next)
 })
 
-window.nova.terminal.onExit((id) => {
+window.veylora.terminal.onExit((id) => {
   terminalBuffers.delete(id)
   const state = useTerminalStore.getState()
   if (!state.sessions.some((session) => session.id === id)) return

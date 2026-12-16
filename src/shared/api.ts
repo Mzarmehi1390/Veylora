@@ -64,7 +64,7 @@ export interface SaveFileOptions {
   filters?: { name: string; extensions: string[] }[]
 }
 
-export interface NovaApi {
+export interface VeyloraApi {
   platform: string
   app: {
     info(): Promise<AppInfo>
@@ -73,7 +73,7 @@ export interface NovaApi {
     showItemInFolder(path: string): Promise<void>
     quit(): Promise<void>
     relaunch(): Promise<void>
-    /** Folder passed on the command line (`nova .`), returned once. */
+    /** Folder passed on the command line (`veylora .`), returned once. */
     takeLaunchFolder(): Promise<string | null>
     onMenuCommand(cb: (action: string) => void): Unsubscribe
   }

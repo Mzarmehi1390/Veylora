@@ -2,7 +2,7 @@
  * Compiles the vendored VS Code sources into `vendor/vscode/build`.
  *
  * Why a separate project instead of adding the files to the app tsconfig:
- *  - upstream code is compiled with relaxed settings, and Nova runs `tsc`
+ *  - upstream code is compiled with relaxed settings, and Veylora runs `tsc`
  *    under `strict`; mixing both would either fail or force `any` everywhere;
  *  - the build emits `.js` + `.d.ts`, so app code consumes typed declarations
  *    and `skipLibCheck` applies instead of typechecking ~200 upstream files on
@@ -99,7 +99,7 @@ try {
   execFileSync(process.execPath, args, { stdio: 'inherit', cwd: vendorRoot })
 } catch (error) {
   // `noEmitOnError` is false on purpose: emitted `.d.ts` files are useful even
-  // when upstream has a diagnostic under Nova's compiler version.
+  // when upstream has a diagnostic under Veylora's compiler version.
   console.error('vendor build reported errors (output was still emitted)')
   process.exitCode = 1
   void error

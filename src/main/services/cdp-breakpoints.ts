@@ -2,7 +2,7 @@ import type { DebugBreakpoint } from '../../shared/types'
 
 /**
  * Chrome DevTools Protocol breakpoints only support a boolean `condition`.
- * Nova therefore compiles richer VS Code breakpoint features (hit counts and
+ * Veylora therefore compiles richer VS Code breakpoint features (hit counts and
  * logpoints) into equivalent JavaScript expressions:
  *
  * - hit counts use a per-breakpoint counter stored on `globalThis`;
@@ -58,7 +58,7 @@ function hitConditionExpression(breakpoint: DebugBreakpoint): string | null {
   if (!Number.isFinite(value) || value < 0) return null
 
   const key = JSON.stringify(`${breakpoint.path}:${breakpoint.line}:${breakpoint.column ?? 0}`)
-  const store = `(globalThis.__novaBreakpointHits = globalThis.__novaBreakpointHits || {})`
+  const store = `(globalThis.__veyloraBreakpointHits = globalThis.__veyloraBreakpointHits || {})`
   const increment = `(${store}[${key}] = (${store}[${key}] || 0) + 1)`
   const count = `${store}[${key}]`
 

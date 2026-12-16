@@ -42,7 +42,7 @@ export function Breadcrumbs() {
   const activate = (segment: Segment): void => {
     if (segment.isDirectory) {
       useLayoutStore.getState().setSidebarView('explorer')
-      if (!segment.path.startsWith('untitled:')) void window.nova.fs.reveal(segment.path)
+      if (!segment.path.startsWith('untitled:')) void window.veylora.fs.reveal(segment.path)
       return
     }
     if (!segment.path.startsWith('untitled:')) void useFilesStore.getState().open(segment.path)
