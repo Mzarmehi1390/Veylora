@@ -37,6 +37,7 @@ export const DEFAULT_SETTINGS: Settings = {
     model: 'qwen2.5-coder:7b',
     apiKey: '',
     temperature: 0.2,
+    inlineCompletions: true,
   },
   lsp: {
     enabled: true,

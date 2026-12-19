@@ -211,6 +211,8 @@ export function registerIpc(context: IpcContext): void {
 
   ipcMain.handle('git:status', () => git.status())
   ipcMain.handle('git:diff', (_event, target: string, staged?: boolean) => git.diff(target, staged))
+  ipcMain.handle('git:blame', (_event, target: string) => git.blame(target))
+  ipcMain.handle('git:staged-diff', () => git.stagedDiff())
   ipcMain.handle('git:stage', (_event, paths: string[]) => git.stage(paths))
   ipcMain.handle('git:unstage', (_event, paths: string[]) => git.unstage(paths))
   ipcMain.handle('git:discard', (_event, paths: string[]) => git.discard(paths))

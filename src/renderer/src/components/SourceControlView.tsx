@@ -6,6 +6,8 @@ import { fileVisual } from '../lib/file-icons'
 import { basename, dirname, relativePath } from '../lib/path'
 import { useFilesStore } from '../stores/files'
 import { useGitStore } from '../stores/git'
+import { useSettingsStore } from '../stores/settings'
+import { notify } from '../stores/notifications'
 import { useUiStore, confirmDialog, type ContextItem } from '../stores/ui'
 import { useWorkspaceStore } from '../stores/workspace'
 import { Icon } from './Icon'
@@ -28,6 +30,7 @@ export function SourceControlView() {
   const log = useGitStore((state) => state.log)
   const root = useWorkspaceStore((state) => state.root)
   const [message, setMessage] = useState('')
+  const [generatingMessage, setGeneratingMessage] = useState(false)
   const [stagedOpen, setStagedOpen] = useState(true)
   const [changesOpen, setChangesOpen] = useState(true)
   const [stashesOpen, setStashesOpen] = useState(true)
@@ -44,6 +47,61 @@ export function SourceControlView() {
     if (!message.trim()) return
     const ok = await useGitStore.getState().commit(message.trim())
     if (ok) setMessage('')
+  }
+
+  const generateCommitMessage = async (): Promise<void> => {
+    const settings = useSettingsStore.getState().settings
+    if (settings.ai.provider === 'none') {
+      notify.warning('Configure an AI provider in Settings first.', 'Veylora AI')
+      return
+    }
+    const stagedChanges = (status?.changes ?? []).filter((change) => change.staged)
+    if (stagedChanges.length === 0) {
+      notify.info('Stage changes before generating a commit message.', 'Veylora AI')
+      return
+    }
+    setGeneratingMessage(true)
+    const diff = await window.veylora.git.stagedDiff().catch(() => '')
+    if (!diff.trim()) {
+      notify.info('No staged diff to summarize.', 'Veylora AI')
+      setGeneratingMessage(false)
+      return
+    }
+    const id = `commitmsg_${Date.now()}`
+    let buffer = ''
+    const cleanup = (): void => {
+      unsubChunk()
+      unsubDone()
+      unsubError()
+    }
+    const unsubChunk = window.veylora.ai.onChunk((rid, chunk) => {
+      if (rid !== id) return
+      buffer += chunk
+      setMessage(buffer.trim())
+    })
+    const unsubDone = window.veylora.ai.onDone((rid) => {
+      if (rid !== id) return
+      cleanup()
+      setGeneratingMessage(false)
+      setMessage(buffer.trim())
+    })
+    const unsubError = window.veylora.ai.onError((rid, errorMessage) => {
+      if (rid !== id) return
+      cleanup()
+      setGeneratingMessage(false)
+      notify.error(errorMessage, 'Veylora AI')
+    })
+    window.veylora.ai.start({
+      id,
+      messages: [
+        {
+          role: 'system',
+          content:
+            'You write concise Git commit messages. Reply with only the commit message, no explanation, no quotes. Use conventional commits format (type: subject). Keep the subject under 72 characters.',
+        },
+        { role: 'user', content: `Write a commit message for this staged diff:\n\n${diff}` },
+      ],
+    })
   }
 
   const discard = async (change: GitChange): Promise<void> => {
@@ -386,15 +444,27 @@ export function SourceControlView() {
             }
           }}
         />
-        <button
-          className="btn primary block"
-          disabled={committing || !message.trim() || staged.length === 0}
+        <div style={{ display: 'flex', gap: 6, alignItems: 'stretch' }}>
+          <button
+            className="icon-btn"
+            title="Generate commit message with AI"
+            disabled={generatingMessage || committing || staged.length === 0 || useSettingsStore.getState().settings.ai.provider === 'none'}
+            onClick={() => void generateCommitMessage()}
+            style={{ flex: 'none', width: 32, height: 'auto', borderRadius: 6, border: '1px solid var(--border-strong)' }}
+          >
+            <Icon name={generatingMessage ? 'codicon-loading' : 'codicon-sparkle'} className={generatingMessage ? 'spin' : ''} size={14} />
+          </button>
+          <button
+            className="btn primary"
+            style={{ flex: 1 }}
+            disabled={committing || !message.trim() || staged.length === 0}
           title={staged.length === 0 ? 'Stage changes before committing' : 'Commit staged changes (Ctrl+Enter)'}
           onClick={() => void commit()}
         >
           <Icon name={committing ? 'codicon-loading' : 'codicon-check'} className={committing ? 'spin' : ''} />
           Commit
         </button>
+      </div>
       </div>
     </div>
   )

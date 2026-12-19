@@ -78,6 +78,8 @@ const api: VeyloraApi = {
   git: {
     status: () => ipcRenderer.invoke('git:status'),
     diff: (target, staged) => ipcRenderer.invoke('git:diff', target, staged),
+    blame: (target) => ipcRenderer.invoke('git:blame', target),
+    stagedDiff: () => ipcRenderer.invoke('git:staged-diff'),
     stage: (paths) => ipcRenderer.invoke('git:stage', paths),
     unstage: (paths) => ipcRenderer.invoke('git:unstage', paths),
     discard: (paths) => ipcRenderer.invoke('git:discard', paths),

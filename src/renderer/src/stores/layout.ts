@@ -17,6 +17,7 @@ interface LayoutState {
   splitRatio: number
   zenMode: boolean
   showActivity: boolean
+  markdownPreview: boolean
   setSidebarView(view: SidebarView): void
   toggleSidebar(view?: SidebarView): void
   setSidebarWidth(width: number): void
@@ -28,6 +29,7 @@ interface LayoutState {
   toggleSplitDirection(): void
   setSplitRatio(ratio: number): void
   toggleZen(): void
+  toggleMarkdownPreview(): void
 }
 
 export const useLayoutStore = create<LayoutState>()(
@@ -43,6 +45,7 @@ export const useLayoutStore = create<LayoutState>()(
       splitRatio: 0.5,
       zenMode: false,
       showActivity: true,
+      markdownPreview: false,
       setSidebarView(view) {
         set({ sidebarView: view, sidebarVisible: true })
       },
@@ -85,6 +88,9 @@ export const useLayoutStore = create<LayoutState>()(
       },
       toggleZen() {
         set({ zenMode: !get().zenMode })
+      },
+      toggleMarkdownPreview() {
+        set({ markdownPreview: !get().markdownPreview })
       },
     }),
     { name: 'veylora-layout' },

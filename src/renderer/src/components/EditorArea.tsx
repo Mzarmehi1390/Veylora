@@ -11,6 +11,7 @@ import { Breadcrumbs } from './Breadcrumbs'
 import { DiffView } from './DiffView'
 import { Icon } from './Icon'
 import { MonacoEditor } from './MonacoEditor'
+import { MarkdownPreview } from './MarkdownPreview'
 import { TabBar } from './TabBar'
 import { WebviewHost } from './WebviewHost'
 import { Welcome } from './Welcome'
@@ -25,6 +26,7 @@ export function EditorArea() {
   const sideTab = tabs.find((item) => item.path === splitPath)
   const diff = useFilesStore((state) => state.diff)
   const breadcrumbs = useSettingsStore((state) => state.settings.breadcrumbs)
+  const markdownPreview = useLayoutStore((state) => state.markdownPreview)
   const splitDirection = useLayoutStore((state) => state.splitDirection)
   const splitRatio = useLayoutStore((state) => state.splitRatio)
   const setSplitRatio = useLayoutStore((state) => state.setSplitRatio)
@@ -75,8 +77,10 @@ export function EditorArea() {
               className="editor-group primary"
               style={{ flex: showSplit ? `0 0 ${(splitRatio * 100).toFixed(2)}%` : '1 1 0%' }}
             >
-              {mainTab?.kind === 'text' ? (
+              {mainTab?.kind === 'text' && !(markdownPreview && /\.md$/i.test(mainPath ?? '')) ? (
                 <MonacoEditor path={mainPath} pane="main" />
+              ) : markdownPreview && /\.md$/i.test(mainPath ?? '') ? (
+                <MarkdownPreview />
               ) : (
                 <div className="editor-group-empty">
                   <Icon name="codicon-layout" size={22} />

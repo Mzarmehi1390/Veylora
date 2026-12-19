@@ -147,6 +147,20 @@ export class GitService {
     }
   }
 
+  async stagedDiff(): Promise<string> {
+    if (!this.root) return ''
+    const result = await git(['diff', '--cached', '--no-color'], this.root).catch(() => null)
+    let text = result?.stdout ?? ''
+    // Fall back to cached stat + names when the diff is empty but changes are staged.
+    if (!text.trim()) {
+      const stat = await git(['diff', '--cached', '--stat'], this.root).catch(() => null)
+      text = stat?.stdout ?? ''
+    }
+    const MAX = 24000
+    if (text.length > MAX) text = `${text.slice(0, MAX)}\n…(truncated)…`
+    return text
+  }
+
   async commit(message: string): Promise<{ ok: boolean; output: string }> {
     if (!this.root) throw new Error('No workspace open')
     try {
@@ -359,6 +373,48 @@ export class GitService {
           parents: (parents ?? '').split(' ').filter(Boolean),
         }
       })
+  }
+
+  async blame(filePath: string): Promise<{ line: number; hash: string; shortHash: string; author: string; date: string; summary: string }[]> {
+    if (!this.root) return []
+    const rel = this.relative(filePath)
+    const result = await git(['blame', '--porcelain', '--', rel], this.root).catch(() => null)
+    if (!result?.stdout) return []
+    const entries: { line: number; hash: string; shortHash: string; author: string; date: string; summary: string }[] = []
+    const lines = result.stdout.split('\n')
+    let i = 0
+    while (i < lines.length) {
+      const header = lines[i]
+      const match = header.match(/^([0-9a-f]{40}) (\d+) (\d+)(?: (\d+))?$/)
+      if (!match) {
+        i += 1
+        continue
+      }
+      const hash = match[1]
+      const finalLine = Number(match[3])
+      i += 1
+      let author = ''
+      let authorTime = 0
+      let summary = ''
+      while (i < lines.length && !lines[i].startsWith('\t')) {
+        const field = lines[i]
+        if (field.startsWith('author ')) author = field.slice(7)
+        else if (field.startsWith('author-time ')) authorTime = Number(field.slice(12)) || 0
+        else if (field.startsWith('summary ')) summary = field.slice(8)
+        i += 1
+      }
+      // Skip the tab-prefixed content line.
+      i += 1
+      entries.push({
+        line: finalLine,
+        hash,
+        shortHash: hash.slice(0, 7),
+        author,
+        date: authorTime ? new Date(authorTime * 1000).toISOString().slice(0, 10) : '',
+        summary,
+      })
+    }
+    return entries
   }
 
   relative(filePath: string): string {

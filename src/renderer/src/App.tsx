@@ -6,6 +6,8 @@ import { initExtensionRuntime } from './lib/extension-runtime'
 import { initLspRuntime } from './lib/lsp-runtime'
 import { initDebugRuntime } from './lib/debug-runtime'
 import { initUserSnippets } from './lib/user-snippets'
+import { registerAiInlineCompletions } from './lib/ai-inline-completions'
+import './lib/extra-commands'
 import { initTestsRuntime } from './stores/tests'
 import { initWebviewRuntime } from './lib/webview-runtime'
 import { registerMergeConflictSupport } from './lib/merge-conflicts'
@@ -44,12 +46,14 @@ export function App() {
     const disposeLsp = initLspRuntime()
     const disposeDebug = initDebugRuntime()
     const disposeSnippets = initUserSnippets()
+    const disposeInline = registerAiInlineCompletions()
     const disposeTests = initTestsRuntime()
     registerMergeConflictSupport()
     logOutput('Veylora is ready. Open a folder to get started.')
     return () => {
       disposeTests()
       disposeSnippets()
+      disposeInline.dispose()
       disposeDebug()
       disposeLsp()
       disposeWebviews()

@@ -89,6 +89,7 @@ export interface AiSettings {
   model: string
   apiKey: string
   temperature: number
+  inlineCompletions: boolean
 }
 
 export interface Settings {

@@ -134,6 +134,8 @@ export interface VeyloraApi {
   git: {
     status(): Promise<GitStatus>
     diff(path: string, staged?: boolean): Promise<GitDiff>
+    blame(path: string): Promise<{ line: number; hash: string; shortHash: string; author: string; date: string; summary: string }[]>
+    stagedDiff(): Promise<string>
     stage(paths: string[]): Promise<void>
     unstage(paths: string[]): Promise<void>
     discard(paths: string[]): Promise<void>
