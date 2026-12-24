@@ -1,0 +1,360 @@
+/**
+ * The Tauri bridge.
+ *
+ * Installs `window.veylora` with the same typed `VeyloraApi` the rest of the
+ * renderer already talks to. The shell features (window controls, dialogs,
+ * settings, workspace and file access) are served by the Rust core; services
+ * that have not been ported to Rust yet resolve to empty results or report
+ * `… is not available yet in this build.` until their milestone lands.
+ */
+import { invoke } from '@tauri-apps/api/core'
+import { listen } from '@tauri-apps/api/event'
+import type { MessageDialogOptions, VeyloraApi } from '@shared/api'
+import type { ExtensionContributionBundle, GitBranchListing, GitStatus } from '@shared/types'
+
+function subscribe<T>(event: string, callback: (payload: T) => void): () => void {
+  let disposed = false
+  let unlisten: (() => void) | null = null
+  void listen<T>(event, (message) => callback(message.payload))
+    .then((off) => {
+      if (disposed) off()
+      else unlisten = off
+    })
+    .catch(() => undefined)
+  return () => {
+    disposed = true
+    unlisten?.()
+  }
+}
+
+function fire(command: string, args?: Record<string, unknown>): void {
+  void invoke(command, args).catch(() => undefined)
+}
+
+function notAvailable(feature: string): Promise<never> {
+  return Promise.reject(new Error(`${feature} is not available yet in this build.`))
+}
+
+function detectPlatform(): string {
+  const agent = navigator.userAgent
+  if (/Windows/i.test(agent)) return 'win32'
+  if (/Macintosh|Mac OS X/i.test(agent)) return 'darwin'
+  return 'linux'
+}
+
+/** Modal for `dialog.message`: returns the index of the pressed button. */
+function showMessageDialog(options: MessageDialogOptions): Promise<number> {
+  const buttons = options.buttons && options.buttons.length > 0 ? options.buttons : ['OK']
+  const defaultId = Math.min(Math.max(options.defaultId ?? 0, 0), buttons.length - 1)
+  const cancelId = Math.min(Math.max(options.cancelId ?? defaultId, 0), buttons.length - 1)
+  return new Promise((resolve) => {
+    const backdrop = document.createElement('div')
+    backdrop.className = 'modal-backdrop'
+    const dialog = document.createElement('div')
+    dialog.className = 'modal fade-in'
+    dialog.setAttribute('role', 'dialog')
+    dialog.setAttribute('aria-modal', 'true')
+    const header = document.createElement('div')
+    header.className = 'modal-header'
+    header.textContent = options.title
+    const body = document.createElement('div')
+    body.className = 'modal-body'
+    const message = document.createElement('p')
+    message.textContent = options.message
+    body.appendChild(message)
+    if (options.detail) {
+      const detail = document.createElement('p')
+      detail.className = 'faint'
+      detail.style.fontSize = '12px'
+      detail.textContent = options.detail
+      body.appendChild(detail)
+    }
+    const footer = document.createElement('div')
+    footer.className = 'modal-footer'
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        event.stopPropagation()
+        close(cancelId)
+      } else if (event.key === 'Enter') {
+        event.preventDefault()
+        event.stopPropagation()
+        close(defaultId)
+      }
+    }
+    const close = (index: number): void => {
+      document.removeEventListener('keydown', onKey, true)
+      backdrop.remove()
+      resolve(index)
+    }
+    buttons.forEach((label, index) => {
+      const button = document.createElement('button')
+      button.className = `btn ${index === defaultId ? 'primary' : 'ghost'}`
+      button.textContent = label
+      button.addEventListener('click', () => close(index))
+      footer.appendChild(button)
+    })
+    backdrop.addEventListener('mousedown', (event) => {
+      if (event.target === backdrop) close(cancelId)
+    })
+    document.addEventListener('keydown', onKey, true)
+    dialog.append(header, body, footer)
+    backdrop.appendChild(dialog)
+    document.body.appendChild(backdrop)
+    const target = footer.children[defaultId] as HTMLElement | undefined
+    target?.focus()
+  })
+}
+
+const EMPTY_CONTRIBUTIONS: ExtensionContributionBundle = {
+  commands: [],
+  languages: [],
+  themes: [],
+  snippets: [],
+  grammars: [],
+  keybindings: [],
+  configuration: {},
+  views: [],
+  viewContainers: [],
+  menus: [],
+}
+
+const EMPTY_GIT_STATUS: GitStatus = { isRepo: false, branch: null, ahead: 0, behind: 0, changes: [] }
+const EMPTY_BRANCHES: GitBranchListing = { current: null, local: [], remote: [] }
+const GIT_UNAVAILABLE: { ok: boolean; output: string } = {
+  ok: false,
+  output: 'Source control is not available yet in this build.',
+}
+
+const aiChunkListeners = new Set<(id: string, text: string) => void>()
+const aiDoneListeners = new Set<(id: string) => void>()
+const aiErrorListeners = new Set<(id: string, message: string) => void>()
+
+const noop = (): void => undefined
+const unsubscribeNone = (): (() => void) => noop
+
+const api: VeyloraApi = {
+  platform: detectPlatform(),
+
+  app: {
+    info: () => invoke('app_info'),
+    getPath: (name) => invoke<string>('app_get_path', { name }),
+    openExternal: (url) => invoke<void>('app_open_external', { url }),
+    showItemInFolder: (path) => invoke<void>('app_show_item_in_folder', { path }),
+    quit: () => fire('app_quit'),
+    relaunch: () => fire('app_relaunch'),
+    takeLaunchFolder: () => invoke<string | null>('app_take_launch_folder'),
+    onMenuCommand: (cb) => subscribe<string>('menu:command', cb),
+  },
+
+  window: {
+    minimize: () => fire('window_minimize'),
+    toggleMaximize: () => fire('window_toggle_maximize'),
+    close: () => fire('window_close'),
+    isMaximized: () => invoke<boolean>('window_is_maximized'),
+    onMaximizeChange: (cb) => subscribe<boolean>('window:maximize-changed', cb),
+    onFocusChange: (cb) => subscribe<boolean>('window:focus-changed', cb),
+    setFullScreen: (value) => invoke<boolean>('window_set_fullscreen', { value }),
+    isFullScreen: () => invoke<boolean>('window_is_fullscreen'),
+    zoom: (delta) => invoke<number>('window_zoom', { delta }),
+    resetZoom: () => fire('window_reset_zoom'),
+  },
+
+  dialog: {
+    openFolder: () => invoke<string | null>('dialog_open_folder'),
+    openFile: () => invoke<string | null>('dialog_open_file'),
+    saveFile: (options) => invoke<string | null>('dialog_save_file', { options: options ?? null }),
+    message: (options) => showMessageDialog(options),
+  },
+
+  workspace: {
+    bootstrap: () => invoke('workspace_bootstrap'),
+    open: (path) => invoke('workspace_open', { folderPath: path ?? null }),
+    close: () => invoke<void>('workspace_close'),
+    getRoot: () => invoke<string | null>('workspace_get_root'),
+    recent: () => invoke('workspace_recent'),
+    removeRecent: (path) => invoke<void>('workspace_remove_recent', { folderPath: path }),
+    listFiles: () => invoke<string[]>('workspace_list_files'),
+    onChanged: (cb) => subscribe<string | null>('workspace:changed', cb),
+  },
+
+  fs: {
+    readDir: (path) => invoke('fs_read_dir', { path }),
+    readFile: (path) => invoke('fs_read_file', { path }),
+    readBinary: (path) => invoke('fs_read_binary', { path }),
+    writeFile: (path, content, options) =>
+      invoke('fs_write_file', { path, content, options: options ?? null }),
+    createFile: (path, content) => invoke<void>('fs_create_file', { path, content: content ?? null }),
+    createDir: (path) => invoke<void>('fs_create_dir', { path }),
+    rename: (from, to) => invoke<void>('fs_rename', { from, to }),
+    delete: (path) => invoke<void>('fs_delete', { path }),
+    exists: (path) => invoke<boolean>('fs_exists', { path }),
+    stat: (path) => invoke('fs_stat', { path }),
+    copyPath: (path) => fire('fs_copy_path', { path }),
+    reveal: (path) => fire('fs_reveal', { path }),
+    onChanged: (cb) => subscribe<string[]>('fs:changed', cb),
+  },
+
+  history: {
+    list: () => Promise.resolve([]),
+    read: () => notAvailable('Local history'),
+    restore: () => notAvailable('Local history'),
+    delete: () => Promise.resolve(),
+    clear: () => Promise.resolve(),
+  },
+
+  search: {
+    search: () => notAvailable('Workspace search'),
+    replaceAll: () => notAvailable('Workspace search'),
+  },
+
+  git: {
+    status: () => Promise.resolve(EMPTY_GIT_STATUS),
+    diff: (path) => Promise.resolve({ path, original: '', modified: '', language: 'plaintext' }),
+    blame: () => Promise.resolve([]),
+    stagedDiff: () => Promise.resolve(''),
+    stage: () => Promise.resolve(),
+    unstage: () => Promise.resolve(),
+    discard: () => Promise.resolve(),
+    commit: () => Promise.resolve(GIT_UNAVAILABLE),
+    branches: () => Promise.resolve({ current: null, all: [] }),
+    checkout: () => Promise.resolve(),
+    checkoutRemote: () => Promise.resolve(GIT_UNAVAILABLE),
+    init: () => Promise.resolve(),
+    log: () => Promise.resolve([]),
+    branchListing: () => Promise.resolve(EMPTY_BRANCHES),
+    createBranch: () => Promise.resolve(GIT_UNAVAILABLE),
+    deleteBranch: () => Promise.resolve(GIT_UNAVAILABLE),
+    renameBranch: () => Promise.resolve(GIT_UNAVAILABLE),
+    merge: () => Promise.resolve(GIT_UNAVAILABLE),
+    fetch: () => Promise.resolve(GIT_UNAVAILABLE),
+    pull: () => Promise.resolve(GIT_UNAVAILABLE),
+    push: () => Promise.resolve(GIT_UNAVAILABLE),
+    stash: () => Promise.resolve(GIT_UNAVAILABLE),
+    stashList: () => Promise.resolve([]),
+    stashApply: () => Promise.resolve(GIT_UNAVAILABLE),
+    stashPop: () => Promise.resolve(GIT_UNAVAILABLE),
+    stashDrop: () => Promise.resolve(GIT_UNAVAILABLE),
+    commitDetails: () => Promise.resolve(null),
+    commitFileDiff: (hash, path) =>
+      Promise.resolve({ path, original: '', modified: '', language: 'plaintext' }),
+    onChanged: () => unsubscribeNone(),
+  },
+
+  terminal: {
+    create: () => notAvailable('The terminal'),
+    profiles: () => Promise.resolve([]),
+    write: noop,
+    resize: noop,
+    kill: noop,
+    onData: () => unsubscribeNone(),
+    onExit: () => unsubscribeNone(),
+  },
+
+  settings: {
+    get: () => invoke('settings_get'),
+    update: (patch, target) => invoke('settings_update', { patch, target: target ?? null }),
+    scope: () => invoke('settings_scope'),
+    reloadWorkspace: () => invoke('settings_reload_workspace'),
+    onChanged: (cb) => subscribe('settings:changed', cb),
+    openFile: (target) => invoke<boolean>('settings_open_file', { target: target ?? null }),
+  },
+
+  ai: {
+    start: (request) => {
+      setTimeout(() => {
+        for (const listener of aiErrorListeners) {
+          listener(request.id, 'AI requests are not available yet in this build.')
+        }
+      }, 0)
+    },
+    abort: noop,
+    onChunk: (cb) => {
+      aiChunkListeners.add(cb)
+      return () => aiChunkListeners.delete(cb)
+    },
+    onDone: (cb) => {
+      aiDoneListeners.add(cb)
+      return () => aiDoneListeners.delete(cb)
+    },
+    onError: (cb) => {
+      aiErrorListeners.add(cb)
+      return () => aiErrorListeners.delete(cb)
+    },
+  },
+
+  lsp: {
+    ensure: () => Promise.resolve(false),
+    request: () => Promise.resolve(null),
+    notify: () => Promise.resolve(),
+    status: () => Promise.resolve([]),
+    languages: () => Promise.resolve([]),
+    restart: () => Promise.resolve(false),
+    onDiagnostics: () => unsubscribeNone(),
+    onStatus: () => unsubscribeNone(),
+  },
+
+  tasks: {
+    list: () => Promise.resolve([]),
+    run: () => Promise.resolve(null),
+    runLabel: () => Promise.resolve(null),
+    terminate: noop,
+    running: () => Promise.resolve([]),
+    onEvent: () => unsubscribeNone(),
+  },
+
+  debug: {
+    start: () => notAvailable('Debugging'),
+    stop: () => Promise.resolve(),
+    restart: () => notAvailable('Debugging'),
+    continue: () => Promise.resolve(),
+    pause: () => Promise.resolve(),
+    step: () => Promise.resolve(),
+    setBreakpoints: () => Promise.resolve([]),
+    setFunctionBreakpoints: () => Promise.resolve(),
+    setExceptionBreakpoints: () => Promise.resolve(),
+    scopes: () => Promise.resolve([]),
+    variables: () => Promise.resolve([]),
+    evaluate: () => Promise.resolve({ ok: false, value: 'Debugging is not available yet in this build.' }),
+    session: () => Promise.resolve(null),
+    onEvent: () => unsubscribeNone(),
+  },
+
+  extensions: {
+    list: () => Promise.resolve([]),
+    contributions: () => Promise.resolve(EMPTY_CONTRIBUTIONS),
+    search: () => Promise.resolve([]),
+    install: () => notAvailable('Extensions'),
+    installVsix: () => notAvailable('Extensions'),
+    uninstall: () => notAvailable('Extensions'),
+    setEnabled: () => notAvailable('Extensions'),
+    openFolder: () => Promise.resolve(),
+    reload: () => Promise.resolve(),
+    activateAll: () => Promise.resolve(),
+    activateForLanguage: () => Promise.resolve(),
+    executeCommand: () => Promise.resolve(undefined),
+    provideLanguage: () => Promise.resolve(null),
+    activateView: () => Promise.resolve(),
+    treeChildren: () => Promise.resolve({ items: [] }),
+    resolveWebviewView: () => Promise.resolve(null),
+    webviewMessage: noop,
+    webviewDisposed: noop,
+    notify: noop,
+    onEvent: () => unsubscribeNone(),
+    onRequest: () => unsubscribeNone(),
+    onWebview: () => unsubscribeNone(),
+    respond: noop,
+  },
+
+  tests: {
+    snapshot: () => Promise.resolve([]),
+    activate: () => Promise.resolve(),
+    run: () => Promise.resolve(null),
+    resolve: () => Promise.resolve(),
+    refresh: () => Promise.resolve(),
+    cancel: noop,
+    onEvent: () => unsubscribeNone(),
+  },
+}
+
+window.veylora = api

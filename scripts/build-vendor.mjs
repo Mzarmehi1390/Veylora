@@ -132,7 +132,6 @@ copyJs(path.join(vendorRoot, 'src'))
 if (copied > 0) console.log(`vendor build: copied ${copied} prebuilt .js files`)
 
 // The emitted files are ES modules; declaring that next to them lets Node and
-// Electron import the build directly (the project itself stays CommonJS for the
-// electron-vite main bundle).
+// the probe scripts import the build directly.
 fs.writeFileSync(path.join(outDir, 'package.json'), `${JSON.stringify({ type: 'module' }, null, 2)}\n`)
 fs.writeFileSync(stampPath, `${JSON.stringify({ fingerprint: fingerprintNow, at: new Date().toISOString() }, null, 2)}\n`)

@@ -34,7 +34,7 @@ export function Welcome() {
             </div>
           </div>
         </div>
-        <div className="welcome-sub">A fast, local-first desktop editor built on Monaco, xterm.js and node-pty.</div>
+        <div className="welcome-sub">A fast, local-first desktop editor built on Monaco, Tauri and Rust.</div>
 
         <div className="welcome-actions">
           <button className="btn primary" onClick={() => void newUntitledFile()}>
@@ -112,8 +112,8 @@ export function Welcome() {
 
         <div className="welcome-footer">
           <span>Version {info?.version ?? '0.1.0'}</span>
-          <span>Electron {info?.electron ?? ''}</span>
-          <span>Node {info?.node ?? ''}</span>
+          <span>Tauri {info?.tauri ?? ''}</span>
+          <span>WebView {info?.webview ?? ''}</span>
           <span className="grow" />
           <span>Zero telemetry · Local-first</span>
         </div>

@@ -1,0 +1,772 @@
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Mutex;
+
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use tauri::webview::{NewWindowResponse, PageLoadEvent};
+use tauri::{AppHandle, Emitter, Manager, State, WebviewWindow, WindowEvent};
+use tauri_plugin_clipboard_manager::ClipboardExt;
+use tauri_plugin_dialog::DialogExt;
+use tauri_plugin_opener::OpenerExt;
+
+use crate::fs_ops::{self, BinaryResult, FileEntry, FileStat, ReadFileResult, WriteResult};
+use crate::json_store::write_json;
+use crate::settings::{SettingsScopeInfo, SettingsStore};
+use crate::state::AppState;
+use crate::window_state::{self, WindowState};
+use crate::workspace::{RecentFolder, WorkspaceInfo, WorkspaceStore};
+
+const WINDOW_LABEL: &str = "main";
+const BACKGROUND: tauri::window::Color = tauri::window::Color(11, 13, 18, 255);
+
+/* -------------------------------------------------------------------------- */
+/* Bootstrap                                                                  */
+/* -------------------------------------------------------------------------- */
+
+pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
+    let user_data = app.path().config_dir()?.join("Veylora");
+    std::fs::create_dir_all(&user_data)?;
+
+    let window_state_file = user_data.join("window-state.json");
+    let mut state = window_state::load(&window_state_file);
+    window_state::ensure_on_screen(app.handle(), &mut state);
+
+    let workspace = WorkspaceStore::load(&user_data);
+    let settings = SettingsStore::load(&user_data);
+    let launch_folder = parse_workspace_argument(
+        std::env::args().skip(1),
+        &std::env::current_dir().unwrap_or_default(),
+    );
+
+    let width = state.width;
+    let height = state.height;
+    let position_x = state.x;
+    let position_y = state.y;
+    let maximized = state.maximized;
+
+    app.manage(AppState {
+        user_data,
+        window_state_file,
+        window_state: Mutex::new(state),
+        last_maximized: AtomicBool::new(maximized),
+        workspace: Mutex::new(workspace),
+        settings: Mutex::new(settings),
+        launch_folder: Mutex::new(launch_folder),
+        zoom_level: Mutex::new(0.0),
+    });
+
+    create_main_window(app, width, height, position_x, position_y, maximized)?;
+    Ok(())
+}
+
+fn create_main_window(
+    app: &tauri::App,
+    width: f64,
+    height: f64,
+    position_x: Option<f64>,
+    position_y: Option<f64>,
+    maximized: bool,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let handle = app.handle().clone();
+    let mut builder = tauri::WebviewWindowBuilder::new(
+        app,
+        WINDOW_LABEL,
+        tauri::WebviewUrl::App("index.html".into()),
+    )
+    .title("Veylora")
+    .inner_size(width, height)
+    .min_inner_size(760.0, 480.0)
+    .decorations(false)
+    .visible(false)
+    .background_color(BACKGROUND)
+    .enable_clipboard_access()
+    .zoom_hotkeys_enabled(false)
+    .browser_accelerator_keys(false);
+
+    if let (Some(x), Some(y)) = (position_x, position_y) {
+        builder = builder.position(x, y);
+    }
+    if maximized {
+        builder = builder.maximized(true);
+    }
+
+    let opener_handle = handle.clone();
+    let window = builder
+        .on_page_load(move |window, payload| {
+            if matches!(payload.event(), PageLoadEvent::Finished) {
+                let _ = window.show();
+                if !maximized {
+                    let _ = window.set_focus();
+                }
+            }
+        })
+        .on_new_window(move |url, _features| {
+            if matches!(url.scheme(), "http" | "https") {
+                let _ = opener_handle.opener().open_url(url.as_str(), None::<&str>);
+            }
+            NewWindowResponse::Deny
+        })
+        .on_navigation(|url| {
+            url.scheme() == "tauri"
+                || url.host_str() == Some("tauri.localhost")
+                || (cfg!(dev) && matches!(url.host_str(), Some("localhost") | Some("127.0.0.1")))
+        })
+        .build()?;
+
+    let window_handle = handle.clone();
+    window.on_window_event(move |event| match event {
+        WindowEvent::Resized(_) | WindowEvent::ScaleFactorChanged { .. } => {
+            let state = window_handle.state::<AppState>();
+            if let Some(win) = window_handle.get_webview_window(WINDOW_LABEL) {
+                let is_maximized = win.is_maximized().unwrap_or(false);
+                let previous = state.last_maximized.swap(is_maximized, Ordering::SeqCst);
+                if previous != is_maximized {
+                    let _ = window_handle.emit("window:maximize-changed", is_maximized);
+                }
+            }
+            schedule_window_state_save(&window_handle);
+        }
+        WindowEvent::Moved(_) => schedule_window_state_save(&window_handle),
+        WindowEvent::Focused(focused) => {
+            let _ = window_handle.emit("window:focus-changed", *focused);
+        }
+        WindowEvent::CloseRequested { .. } => save_window_state(&window_handle),
+        _ => {}
+    });
+
+    Ok(())
+}
+
+fn schedule_window_state_save(handle: &AppHandle) {
+    let handle = handle.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(400));
+        save_window_state(&handle);
+    });
+}
+
+fn save_window_state(handle: &AppHandle) {
+    let Some(window) = handle.get_webview_window(WINDOW_LABEL) else {
+        return;
+    };
+    let state = handle.state::<AppState>();
+    let snapshot = window_state::capture(&window, &state.window_state);
+    let value = serde_json::to_value(&snapshot).unwrap_or(Value::Null);
+    let _ = write_json(&state.window_state_file, &value);
+}
+
+/**
+ * Finds the workspace folder an invocation asks for (`veylora .`,
+ * `veylora C:\src`, or a shortcut with a folder argument).
+ */
+pub fn parse_workspace_argument<I: IntoIterator<Item = String>>(
+    args: I,
+    cwd: &Path,
+) -> Option<String> {
+    for argument in args {
+        if argument.is_empty() || argument.starts_with('-') {
+            continue;
+        }
+        if argument.to_ascii_lowercase().ends_with(".exe") {
+            continue;
+        }
+        let candidate = PathBuf::from(&argument);
+        let resolved = if candidate.is_absolute() {
+            candidate
+        } else {
+            cwd.join(candidate)
+        };
+        if resolved.is_dir() {
+            let absolute = std::path::absolute(&resolved).unwrap_or(resolved);
+            return Some(absolute.to_string_lossy().to_string());
+        }
+    }
+    None
+}
+
+pub fn handle_second_instance(app: &AppHandle, args: Vec<String>, cwd: String) {
+    if let Some(window) = app.get_webview_window(WINDOW_LABEL) {
+        let _ = window.unminimize();
+        let _ = window.show();
+        let _ = window.set_focus();
+    }
+    let folder = parse_workspace_argument(args.into_iter().skip(1), Path::new(&cwd));
+    if let Some(folder) = folder {
+        let _ = app.emit("menu:command", format!("open-folder:{folder}"));
+    }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Helpers                                                                    */
+/* -------------------------------------------------------------------------- */
+
+fn main_window(app: &AppHandle) -> Result<WebviewWindow, String> {
+    app.get_webview_window(WINDOW_LABEL)
+        .ok_or_else(|| "The main window is not open.".to_string())
+}
+
+pub fn platform_name() -> &'static str {
+    if cfg!(target_os = "windows") {
+        "win32"
+    } else if cfg!(target_os = "macos") {
+        "darwin"
+    } else {
+        "linux"
+    }
+}
+
+fn home_dir(app: &AppHandle) -> String {
+    app.path()
+        .home_dir()
+        .map(|path| path.to_string_lossy().to_string())
+        .unwrap_or_default()
+}
+
+fn emit_settings(app: &AppHandle, settings: &Value) {
+    let _ = app.emit("settings:changed", settings);
+}
+
+fn emit_workspace(app: &AppHandle, root: Option<&str>) {
+    let _ = app.emit("workspace:changed", root);
+}
+
+fn lock_error(context: &str) -> String {
+    format!("{context} is unavailable.")
+}
+
+fn file_path_string(path: Option<tauri_plugin_dialog::FilePath>) -> Option<String> {
+    let path = path?;
+    match path {
+        tauri_plugin_dialog::FilePath::Path(value) => Some(value.to_string_lossy().to_string()),
+        tauri_plugin_dialog::FilePath::Url(url) => url
+            .to_file_path()
+            .ok()
+            .map(|value| value.to_string_lossy().to_string()),
+    }
+}
+
+/* -------------------------------------------------------------------------- */
+/* App                                                                        */
+/* -------------------------------------------------------------------------- */
+
+#[derive(Serialize)]
+struct AppInfo {
+    version: String,
+    tauri: String,
+    webview: String,
+    platform: String,
+    home: String,
+}
+
+#[tauri::command]
+pub fn app_info(app: AppHandle) -> AppInfo {
+    AppInfo {
+        version: app.package_info().version.to_string(),
+        tauri: tauri::VERSION.to_string(),
+        webview: tauri::webview_version().unwrap_or_default(),
+        platform: platform_name().to_string(),
+        home: home_dir(&app),
+    }
+}
+
+#[tauri::command]
+pub fn app_get_path(app: AppHandle, name: String) -> String {
+    let paths = app.path();
+    let resolved = match name.as_str() {
+        "home" => paths.home_dir().ok(),
+        "userData" => Some(app.state::<AppState>().user_data.clone()),
+        "logs" => Some(app.state::<AppState>().user_data.join("logs")),
+        "desktop" => paths.desktop_dir().ok(),
+        "documents" => paths.document_dir().ok(),
+        _ => paths.home_dir().ok(),
+    };
+    resolved
+        .or_else(|| paths.home_dir().ok())
+        .map(|path| path.to_string_lossy().to_string())
+        .unwrap_or_default()
+}
+
+#[tauri::command]
+pub fn app_open_external(app: AppHandle, url: String) {
+    let lower = url.to_ascii_lowercase();
+    if lower.starts_with("http://") || lower.starts_with("https://") || lower.starts_with("mailto:") {
+        let _ = app.opener().open_url(url, None::<&str>);
+    }
+}
+
+#[tauri::command]
+pub fn app_show_item_in_folder(app: AppHandle, path: String) {
+    let _ = app.opener().reveal_item_in_dir(path);
+}
+
+#[tauri::command]
+pub fn app_take_launch_folder(state: State<'_, AppState>) -> Option<String> {
+    match state.launch_folder.lock() {
+        Ok(mut slot) => slot.take(),
+        Err(poisoned) => poisoned.into_inner().take(),
+    }
+}
+
+#[tauri::command]
+pub fn app_quit(app: AppHandle) {
+    app.exit(0);
+}
+
+#[tauri::command]
+pub fn app_relaunch(app: AppHandle) {
+    app.restart();
+}
+
+/* -------------------------------------------------------------------------- */
+/* Window controls                                                            */
+/* -------------------------------------------------------------------------- */
+
+#[tauri::command]
+pub fn window_minimize(app: AppHandle) -> Result<(), String> {
+    main_window(&app)?.minimize().map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn window_toggle_maximize(app: AppHandle) -> Result<(), String> {
+    let window = main_window(&app)?;
+    let result = if window.is_maximized().unwrap_or(false) {
+        window.unmaximize()
+    } else {
+        window.maximize()
+    };
+    result.map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn window_close(app: AppHandle) -> Result<(), String> {
+    main_window(&app)?.close().map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn window_is_maximized(app: AppHandle) -> bool {
+    main_window(&app)
+        .map(|window| window.is_maximized().unwrap_or(false))
+        .unwrap_or(false)
+}
+
+#[tauri::command]
+pub fn window_set_fullscreen(app: AppHandle, value: bool) -> bool {
+    let Ok(window) = main_window(&app) else {
+        return false;
+    };
+    let _ = window.set_fullscreen(value);
+    window.is_fullscreen().unwrap_or(false)
+}
+
+#[tauri::command]
+pub fn window_is_fullscreen(app: AppHandle) -> bool {
+    main_window(&app)
+        .map(|window| window.is_fullscreen().unwrap_or(false))
+        .unwrap_or(false)
+}
+
+#[tauri::command]
+pub fn window_zoom(app: AppHandle, state: State<'_, AppState>, delta: f64) -> f64 {
+    let mut level = match state.zoom_level.lock() {
+        Ok(guard) => guard,
+        Err(poisoned) => poisoned.into_inner(),
+    };
+    *level = (*level + delta).clamp(-3.0, 5.0);
+    if let Ok(window) = main_window(&app) {
+        let _ = window.set_zoom(1.2f64.powf(*level));
+    }
+    *level
+}
+
+#[tauri::command]
+pub fn window_reset_zoom(app: AppHandle, state: State<'_, AppState>) {
+    if let Ok(mut level) = state.zoom_level.lock() {
+        *level = 0.0;
+    }
+    if let Ok(window) = main_window(&app) {
+        let _ = window.set_zoom(1.0);
+    }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Dialogs (native file pickers; message boxes are rendered by the bridge)    */
+/* -------------------------------------------------------------------------- */
+
+#[tauri::command]
+pub async fn dialog_open_folder(app: AppHandle) -> Option<String> {
+    let picked = app
+        .dialog()
+        .file()
+        .set_title("Open Folder")
+        .blocking_pick_folder();
+    file_path_string(picked)
+}
+
+#[tauri::command]
+pub async fn dialog_open_file(app: AppHandle) -> Option<String> {
+    let picked = app
+        .dialog()
+        .file()
+        .set_title("Open File")
+        .blocking_pick_file();
+    file_path_string(picked)
+}
+
+#[derive(Deserialize, Default)]
+#[serde(rename_all = "camelCase", default)]
+pub struct SaveFileOptions {
+    default_path: Option<String>,
+    filters: Option<Vec<SaveFilter>>,
+}
+
+#[derive(Deserialize)]
+pub struct SaveFilter {
+    name: String,
+    extensions: Vec<String>,
+}
+
+#[tauri::command]
+pub async fn dialog_save_file(app: AppHandle, options: Option<SaveFileOptions>) -> Option<String> {
+    let mut dialog = app.dialog().file();
+    if let Some(options) = options {
+        if let Some(default_path) = options.default_path {
+            let path = PathBuf::from(default_path);
+            if let Some(parent) = path.parent() {
+                if !parent.as_os_str().is_empty() {
+                    dialog = dialog.set_directory(parent);
+                }
+            }
+            if let Some(name) = path.file_name() {
+                dialog = dialog.set_file_name(name.to_string_lossy().to_string());
+            }
+        }
+        if let Some(filters) = options.filters {
+            for filter in filters {
+                let extensions: Vec<&str> =
+                    filter.extensions.iter().map(|value| value.as_str()).collect();
+                dialog = dialog.add_filter(filter.name, &extensions);
+            }
+        }
+    }
+    file_path_string(dialog.blocking_save_file())
+}
+
+/* -------------------------------------------------------------------------- */
+/* Workspace                                                                  */
+/* -------------------------------------------------------------------------- */
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Bootstrap {
+    recent_folders: Vec<RecentFolder>,
+    last_folder: Option<String>,
+    settings: Value,
+    version: String,
+    platform: String,
+    home: String,
+}
+
+#[tauri::command]
+pub async fn workspace_bootstrap(
+    app: AppHandle,
+    state: State<'_, AppState>,
+) -> Result<Bootstrap, String> {
+    let (recent_folders, last_folder) = {
+        let workspace = state
+            .workspace
+            .lock()
+            .map_err(|_| lock_error("Workspace state"))?;
+        (workspace.recent(), workspace.last_folder())
+    };
+    let settings = {
+        let store = state
+            .settings
+            .lock()
+            .map_err(|_| lock_error("Settings"))?;
+        store.get()
+    };
+    Ok(Bootstrap {
+        recent_folders,
+        last_folder,
+        settings,
+        version: app.package_info().version.to_string(),
+        platform: platform_name().to_string(),
+        home: home_dir(&app),
+    })
+}
+
+#[tauri::command]
+pub async fn workspace_open(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    folder_path: Option<String>,
+) -> Result<Option<WorkspaceInfo>, String> {
+    let target = match folder_path {
+        Some(path) => path,
+        None => {
+            let picked = app
+                .dialog()
+                .file()
+                .set_title("Open Folder")
+                .blocking_pick_folder();
+            match file_path_string(picked) {
+                Some(path) => path,
+                None => return Ok(None),
+            }
+        }
+    };
+
+    let info = {
+        let mut workspace = state
+            .workspace
+            .lock()
+            .map_err(|_| lock_error("Workspace state"))?;
+        workspace.open(&target)?
+    };
+    emit_workspace(&app, Some(&info.root));
+
+    let settings = {
+        let mut store = state
+            .settings
+            .lock()
+            .map_err(|_| lock_error("Settings"))?;
+        store.set_workspace_root(Some(info.root.clone()));
+        store.get()
+    };
+    emit_settings(&app, &settings);
+    Ok(Some(info))
+}
+
+#[tauri::command]
+pub async fn workspace_close(app: AppHandle, state: State<'_, AppState>) -> Result<(), String> {
+    {
+        let mut workspace = state
+            .workspace
+            .lock()
+            .map_err(|_| lock_error("Workspace state"))?;
+        workspace.close();
+    }
+    emit_workspace(&app, None);
+
+    let settings = {
+        let mut store = state
+            .settings
+            .lock()
+            .map_err(|_| lock_error("Settings"))?;
+        store.set_workspace_root(None);
+        store.get()
+    };
+    emit_settings(&app, &settings);
+    Ok(())
+}
+
+#[tauri::command]
+pub fn workspace_get_root(state: State<'_, AppState>) -> Option<String> {
+    match state.workspace.lock() {
+        Ok(workspace) => workspace.root(),
+        Err(poisoned) => poisoned.into_inner().root(),
+    }
+}
+
+#[tauri::command]
+pub fn workspace_recent(state: State<'_, AppState>) -> Vec<RecentFolder> {
+    match state.workspace.lock() {
+        Ok(workspace) => workspace.recent(),
+        Err(poisoned) => poisoned.into_inner().recent(),
+    }
+}
+
+#[tauri::command]
+pub async fn workspace_remove_recent(
+    state: State<'_, AppState>,
+    folder_path: String,
+) -> Result<(), String> {
+    let mut workspace = state
+        .workspace
+        .lock()
+        .map_err(|_| lock_error("Workspace state"))?;
+    workspace.remove_recent(&folder_path)
+}
+
+#[tauri::command]
+pub async fn workspace_list_files(state: State<'_, AppState>) -> Result<Vec<String>, String> {
+    let root = {
+        let workspace = state
+            .workspace
+            .lock()
+            .map_err(|_| lock_error("Workspace state"))?;
+        workspace.root()
+    };
+    let Some(root) = root else {
+        return Ok(Vec::new());
+    };
+    Ok(fs_ops::list_files(&root))
+}
+
+/* -------------------------------------------------------------------------- */
+/* File system                                                                */
+/* -------------------------------------------------------------------------- */
+
+#[derive(Deserialize, Default)]
+#[serde(default)]
+pub struct WriteOptions {
+    eol: Option<String>,
+    bom: Option<bool>,
+}
+
+#[tauri::command]
+pub async fn fs_read_dir(path: String) -> Result<Vec<FileEntry>, String> {
+    fs_ops::read_dir(&path)
+}
+
+#[tauri::command]
+pub async fn fs_read_file(path: String) -> Result<ReadFileResult, String> {
+    fs_ops::read_file(&path)
+}
+
+#[tauri::command]
+pub async fn fs_read_binary(path: String) -> Result<BinaryResult, String> {
+    fs_ops::read_binary(&path)
+}
+
+#[tauri::command]
+pub async fn fs_write_file(
+    path: String,
+    content: String,
+    options: Option<WriteOptions>,
+) -> Result<WriteResult, String> {
+    let (eol, bom) = match options {
+        Some(options) => (options.eol, options.bom),
+        None => (None, None),
+    };
+    fs_ops::write_file(&path, &content, eol.as_deref(), bom)
+}
+
+#[tauri::command]
+pub async fn fs_create_file(path: String, content: Option<String>) -> Result<(), String> {
+    fs_ops::create_file(&path, &content.unwrap_or_default())
+}
+
+#[tauri::command]
+pub async fn fs_create_dir(path: String) -> Result<(), String> {
+    fs_ops::create_dir(&path)
+}
+
+#[tauri::command]
+pub async fn fs_rename(from: String, to: String) -> Result<(), String> {
+    fs_ops::rename(&from, &to)
+}
+
+#[tauri::command]
+pub async fn fs_delete(path: String) -> Result<(), String> {
+    fs_ops::delete(&path)
+}
+
+#[tauri::command]
+pub async fn fs_exists(path: String) -> bool {
+    fs_ops::exists(&path)
+}
+
+#[tauri::command]
+pub async fn fs_stat(path: String) -> Result<FileStat, String> {
+    fs_ops::stat(&path)
+}
+
+#[tauri::command]
+pub fn fs_copy_path(app: AppHandle, path: String) -> Result<(), String> {
+    app.clipboard()
+        .write_text(path)
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn fs_reveal(app: AppHandle, path: String) {
+    let _ = app.opener().reveal_item_in_dir(path);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Settings                                                                   */
+/* -------------------------------------------------------------------------- */
+
+#[tauri::command]
+pub async fn settings_get(state: State<'_, AppState>) -> Result<Value, String> {
+    let store = state
+        .settings
+        .lock()
+        .map_err(|_| lock_error("Settings"))?;
+    Ok(store.get())
+}
+
+#[tauri::command]
+pub async fn settings_update(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    patch: Value,
+    target: Option<String>,
+) -> Result<Value, String> {
+    let target = target.unwrap_or_else(|| "user".to_string());
+    let settings = {
+        let mut store = state
+            .settings
+            .lock()
+            .map_err(|_| lock_error("Settings"))?;
+        store.update(&patch, &target)?
+    };
+    emit_settings(&app, &settings);
+    Ok(settings)
+}
+
+#[tauri::command]
+pub async fn settings_scope(state: State<'_, AppState>) -> Result<SettingsScopeInfo, String> {
+    let store = state
+        .settings
+        .lock()
+        .map_err(|_| lock_error("Settings"))?;
+    Ok(store.scope())
+}
+
+#[tauri::command]
+pub async fn settings_reload_workspace(
+    app: AppHandle,
+    state: State<'_, AppState>,
+) -> Result<Value, String> {
+    let settings = {
+        let mut store = state
+            .settings
+            .lock()
+            .map_err(|_| lock_error("Settings"))?;
+        store.reload_workspace()
+    };
+    emit_settings(&app, &settings);
+    Ok(settings)
+}
+
+#[tauri::command]
+pub async fn settings_open_file(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    target: Option<String>,
+) -> Result<bool, String> {
+    let scope = {
+        let store = state
+            .settings
+            .lock()
+            .map_err(|_| lock_error("Settings"))?;
+        store.scope()
+    };
+    let workspace_target = target.as_deref() == Some("workspace");
+    let file = if workspace_target {
+        match scope.workspace_path {
+            Some(path) => path,
+            None => return Ok(false),
+        }
+    } else {
+        scope.user_path
+    };
+    let path = PathBuf::from(&file);
+    if let Some(parent) = path.parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    Ok(app.opener().open_path(file, None::<&str>).is_ok())
+}

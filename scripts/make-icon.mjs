@@ -2,8 +2,9 @@
  * Generates Veylora's application icon without any external tooling.
  *
  * Writes `build/icon.png` (256 px) and `build/icon.ico` (16–256 px, PNG entries)
- * from a tiny rasterizer: a rounded indigo tile with a "V" glyph, drawn with
- * 4× supersampling so the edges stay clean at every size.
+ * and the Tauri bundle icons under `src-tauri/icons/` from a tiny rasterizer:
+ * a rounded indigo tile with a "V" glyph, drawn with 4× supersampling so the
+ * edges stay clean at every size.
  *
  * Run with `npm run icon`.
  */
@@ -197,8 +198,20 @@ fs.mkdirSync(buildDir, { recursive: true })
 const images = SIZES.map((size) => ({ size, data: encodePng(render(size), size) }))
 
 const png = images.find((image) => image.size === 256)
+const ico = encodeIco(images)
 fs.writeFileSync(path.join(buildDir, 'icon.png'), png.data)
-fs.writeFileSync(path.join(buildDir, 'icon.ico'), encodeIco(images))
+fs.writeFileSync(path.join(buildDir, 'icon.ico'), ico)
+
+// Tauri reads its bundle icons from src-tauri/icons.
+const tauriIconsDir = path.join(root, 'src-tauri', 'icons')
+fs.mkdirSync(tauriIconsDir, { recursive: true })
+const imageFor = (size) => images.find((image) => image.size === size).data
+fs.writeFileSync(path.join(tauriIconsDir, '32x32.png'), imageFor(32))
+fs.writeFileSync(path.join(tauriIconsDir, '128x128.png'), imageFor(128))
+fs.writeFileSync(path.join(tauriIconsDir, '128x128@2x.png'), png.data)
+fs.writeFileSync(path.join(tauriIconsDir, 'icon.png'), png.data)
+fs.writeFileSync(path.join(tauriIconsDir, 'icon.ico'), ico)
+
 console.log(
-  `icon: ${path.join(buildDir, 'icon.png')} (${png.data.length} bytes), ${path.join(buildDir, 'icon.ico')} (${SIZES.join(', ')} px)`,
+  `icon: ${path.join(buildDir, 'icon.png')} (${png.data.length} bytes), ${path.join(buildDir, 'icon.ico')} (${SIZES.join(', ')} px), tauri icons in ${tauriIconsDir}`,
 )

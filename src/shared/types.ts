@@ -757,9 +757,8 @@ export interface MenuItem {
 
 export interface AppInfo {
   version: string
-  electron: string
-  chrome: string
-  node: string
+  tauri: string
+  webview: string
   platform: string
   home: string
 }

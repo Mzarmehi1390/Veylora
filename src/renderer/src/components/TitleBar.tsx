@@ -177,11 +177,7 @@ export function TitleBar() {
     <header
       className="titlebar"
       ref={barRef}
-      onDoubleClick={(event) => {
-        const target = event.target as HTMLElement
-        if (target.closest('.no-drag')) return
-        window.veylora.window.toggleMaximize()
-      }}
+      data-tauri-drag-region="deep"
     >
       <div className="titlebar-left">
         <div className="app-mark">N</div>

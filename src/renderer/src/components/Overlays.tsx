@@ -158,14 +158,13 @@ export function AboutDialog() {
           <div style={{ height: 10 }} />
           <table style={{ fontSize: 11.5, color: 'var(--text-dim)', borderSpacing: '8px 4px', textAlign: 'left' }}>
             <tbody>
-              <tr><td className="faint">Electron</td><td>{info?.electron ?? '—'}</td></tr>
-              <tr><td className="faint">Chromium</td><td>{info?.chrome ?? '—'}</td></tr>
-              <tr><td className="faint">Node.js</td><td>{info?.node ?? '—'}</td></tr>
+              <tr><td className="faint">Tauri</td><td>{info?.tauri ?? '—'}</td></tr>
+              <tr><td className="faint">WebView</td><td>{info?.webview ?? '—'}</td></tr>
               <tr><td className="faint">Platform</td><td>{info?.platform ?? '—'}</td></tr>
             </tbody>
           </table>
           <div className="muted" style={{ fontSize: 11, lineHeight: 1.6, marginTop: 8 }}>
-            Built on Monaco, xterm.js and node-pty. Local-first, zero telemetry.
+            Built on Monaco, Tauri and a Rust core. Local-first, zero telemetry.
           </div>
         </div>
         <div className="modal-footer" style={{ justifyContent: 'center' }}>

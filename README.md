@@ -1,8 +1,8 @@
 # Veylora
 
-Veylora is a fast, local-first desktop code editor built on Monaco, xterm.js and
-node-pty, with a real VS Code extension host. It runs on Electron and reuses
-VS Code's own MIT-licensed sources for functionality that VS Code already has.
+Veylora is a fast, local-first desktop code editor built on Monaco with a Tauri 2
+shell and a Rust main process, plus a real VS Code extension host. It reuses VS
+Code's own MIT-licensed sources for functionality that VS Code already has.
 
 ## Features
 
@@ -30,33 +30,33 @@ VS Code's own MIT-licensed sources for functionality that VS Code already has.
 
 ```bash
 npm install
-npm run dev          # development, hot reload
+npm run dev          # development, hot reload (needs the Rust toolchain)
 ```
 
 Installable build (Windows x64, one-click installer, no admin rights):
 
 ```bash
 npm run dist
-# → release/Veylora-<version>-setup.exe
+# → src-tauri/target/release/bundle/nsis/Veylora_<version>_x64-setup.exe
 ```
 
-The installer is per-user (`%LOCALAPPDATA%\Programs\Veylora`), creates desktop
-and start-menu shortcuts, and starts the app when it finishes. Nothing needs to
-be installed on the target machine besides the setup file.
+The installer is per-user, creates desktop and start-menu shortcuts, and starts
+the app when it finishes. The shell is Tauri 2 and renders the editor in the
+system WebView (WebView2 on Windows); no Chromium or Node runtime is bundled.
 
-Packaging needs no Visual Studio / build tools: the only native dependency
-(`node-pty`) ships N-API prebuilds that are used as-is.
+Packaging needs the Rust toolchain and Node.js; the renderer bundle is built by
+Vite before Cargo compiles the app.
 
 ## Commands
 
 | Command | Purpose |
 | --- | --- |
-| `npm run dev` | Run the editor with hot reload |
-| `npm run build` | Build app + vendored VS Code sources into `out/` |
-| `npm run dist` | Build and produce the Windows installer |
-| `npm run dist:fast` | Unpacked app in `release/win-unpacked` (no installer, fastest) |
-| `npm run typecheck` | Typecheck main, preload and renderer |
-| `npm run icon` | Regenerate `build/icon.png` / `build/icon.ico` |
+| `npm run dev` | Run the editor with hot reload (`tauri dev`) |
+| `npm run build` | Build the app without an installer (`tauri build --no-bundle`) |
+| `npm run dist` | Build the Windows NSIS installer from the Tauri bundle |
+| `npm run typecheck` | Typecheck the renderer and shared code |
+| `npm run icon` | Regenerate `build/icon.*` and `src-tauri/icons/*` |
+| `npm run tauri -- <args>` | Run the Tauri CLI directly |
 | `npm run vendor:probe-exthost` | Boot the vendored VS Code extension host and run an extension |
 | `npm run vendor:probe-runtime` | Same through Veylora's own host runtime |
 | `npm run vendor:sync -- <tag>` | Re-pin the vendored VS Code sources |
@@ -64,21 +64,21 @@ Packaging needs no Visual Studio / build tools: the only native dependency
 ## Architecture
 
 ```
-src/main        Electron main process: services (fs, git, lsp, debug, terminal, extensions…)
-src/preload     Typed IPC bridge
-src/renderer    React UI + Monaco + extension runtime
-src/shared      Types shared by all three
+src-tauri       Rust core (Tauri 2): window, dialogs, settings, workspace and file access
+src/renderer    React UI + Monaco; lib/veylora-api.ts is the typed bridge to the Rust core
+src/shared      Types shared between the bridge and the UI
+src/main        Legacy Electron main process (services are ported to src-tauri step by step)
 vendor/vscode   VS Code sources copied from upstream (MIT) and built to vendor/vscode/build
 scripts         Vendoring, vendor build, icon generation, probes
 build           App icon (generated)
-out             Build output (packaged)
-release         Installer output
+out             Build output (renderer bundle)
 ```
 
-Each main-process capability is an isolated service in `src/main/services` and
-is exposed to the UI through one typed API (`src/shared/api.ts`). The renderer
-is split by feature into stores (`stores/`), libraries (`lib/`), editor setup
-(`monaco/`) and view components (`components/`).
+Each Rust capability lives in `src-tauri/src` and is exposed to the UI as a
+Tauri command or event; the renderer bridge in `src/renderer/src/lib/veylora-api.ts`
+keeps the same typed `VeyloraApi` (`src/shared/api.ts`) the UI already uses. The
+renderer is split by feature into stores (`stores/`), libraries (`lib/`), editor
+setup (`monaco/`) and view components (`components/`).
 
 Veylora follows one rule: **functionality VS Code already has is copied from VS
 Code**, not re-implemented. `vendor/vscode/README.md` lists what is vendored and
@@ -93,22 +93,19 @@ why. Veylora-only behaviour is written in `src/`.
 
 ## Troubleshooting
 
-- Logs: `%APPDATA%\Veylora\logs\main.log` (rotated at 2 MB). Startup timings
-  (`[timing] window shown in … ms`, `renderer loaded in … ms`) are written there.
-- A renderer crash reloads the window once instead of leaving a dead window.
-- Window state (size, position, maximized) is restored from the last session.
-- `veylora .` / `veylora <folder>` opens that folder; a second launch reuses the
+- `veylora .` / `veylora <folder>` opens that folder; a second launch focuses the
   running window instead of starting a second copy.
+- Window state (size, position, maximized) is restored from the last session
+  (`%APPDATA%\Veylora\window-state.json`, next to `settings.json` and
+  `workspace-state.json`).
 
 ## Performance notes
 
-- The window is shown as soon as Chromium can paint it; the extension host,
-  file index and everything else start afterwards, off the critical path.
-- The renderer bundle is compiled once by V8 and reused through its code cache
-  on later launches.
+- The shell is Tauri 2 with the system WebView: no Chromium and no Node runtime
+  are bundled, so startup and idle memory stay far below an Electron app.
+- The window is shown as soon as the page finishes loading; settings, workspace
+  state and the window restore are read before the window is created.
 - Monaco language definitions are loaded per language, on demand, not up front.
-- The installer carries one locale (`en-US`) and only the runtime part of
-  `node-pty`; build inputs, sources and other platforms' binaries are pruned.
 
 ## License
 
