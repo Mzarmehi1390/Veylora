@@ -251,7 +251,7 @@ fn file_path_string(path: Option<tauri_plugin_dialog::FilePath>) -> Option<Strin
 /* -------------------------------------------------------------------------- */
 
 #[derive(Serialize)]
-struct AppInfo {
+pub struct AppInfo {
     version: String,
     tauri: String,
     webview: String,
@@ -458,7 +458,7 @@ pub async fn dialog_save_file(app: AppHandle, options: Option<SaveFileOptions>) 
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
-struct Bootstrap {
+pub struct Bootstrap {
     recent_folders: Vec<RecentFolder>,
     last_folder: Option<String>,
     settings: Value,
