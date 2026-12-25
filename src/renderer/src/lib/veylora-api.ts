@@ -13,6 +13,11 @@ import type { MessageDialogOptions, VeyloraApi } from '@shared/api'
 import type {
   ExtensionContributionBundle,
   GitBranchListing,
+  GitCommitDetails,
+  GitDiff,
+  GitLogEntry,
+  GitOperationResult,
+  GitStashEntry,
   GitStatus,
   TerminalCreateOptions,
   TerminalInfo,
@@ -124,13 +129,6 @@ const EMPTY_CONTRIBUTIONS: ExtensionContributionBundle = {
   views: [],
   viewContainers: [],
   menus: [],
-}
-
-const EMPTY_GIT_STATUS: GitStatus = { isRepo: false, branch: null, ahead: 0, behind: 0, changes: [] }
-const EMPTY_BRANCHES: GitBranchListing = { current: null, local: [], remote: [] }
-const GIT_UNAVAILABLE: { ok: boolean; output: string } = {
-  ok: false,
-  output: 'Source control is not available yet in this build.',
 }
 
 const aiChunkListeners = new Set<(id: string, text: string) => void>()
@@ -260,36 +258,44 @@ const api: VeyloraApi = {
   },
 
   git: {
-    status: () => Promise.resolve(EMPTY_GIT_STATUS),
-    diff: (path) => Promise.resolve({ path, original: '', modified: '', language: 'plaintext' }),
-    blame: () => Promise.resolve([]),
-    stagedDiff: () => Promise.resolve(''),
-    stage: () => Promise.resolve(),
-    unstage: () => Promise.resolve(),
-    discard: () => Promise.resolve(),
-    commit: () => Promise.resolve(GIT_UNAVAILABLE),
-    branches: () => Promise.resolve({ current: null, all: [] }),
-    checkout: () => Promise.resolve(),
-    checkoutRemote: () => Promise.resolve(GIT_UNAVAILABLE),
-    init: () => Promise.resolve(),
-    log: () => Promise.resolve([]),
-    branchListing: () => Promise.resolve(EMPTY_BRANCHES),
-    createBranch: () => Promise.resolve(GIT_UNAVAILABLE),
-    deleteBranch: () => Promise.resolve(GIT_UNAVAILABLE),
-    renameBranch: () => Promise.resolve(GIT_UNAVAILABLE),
-    merge: () => Promise.resolve(GIT_UNAVAILABLE),
-    fetch: () => Promise.resolve(GIT_UNAVAILABLE),
-    pull: () => Promise.resolve(GIT_UNAVAILABLE),
-    push: () => Promise.resolve(GIT_UNAVAILABLE),
-    stash: () => Promise.resolve(GIT_UNAVAILABLE),
-    stashList: () => Promise.resolve([]),
-    stashApply: () => Promise.resolve(GIT_UNAVAILABLE),
-    stashPop: () => Promise.resolve(GIT_UNAVAILABLE),
-    stashDrop: () => Promise.resolve(GIT_UNAVAILABLE),
-    commitDetails: () => Promise.resolve(null),
-    commitFileDiff: (hash, path) =>
-      Promise.resolve({ path, original: '', modified: '', language: 'plaintext' }),
-    onChanged: () => unsubscribeNone(),
+    status: () => invoke<GitStatus>('git_status'),
+    diff: (path, staged) => invoke<GitDiff>('git_diff', { path, staged: staged ?? false }),
+    blame: (path) =>
+      invoke<
+        { line: number; hash: string; shortHash: string; author: string; date: string; summary: string }[]
+      >('git_blame', { path }),
+    stagedDiff: () => invoke<string>('git_staged_diff'),
+    stage: (paths) => invoke<void>('git_stage', { paths }),
+    unstage: (paths) => invoke<void>('git_unstage', { paths }),
+    discard: (paths) => invoke<void>('git_discard', { paths }),
+    commit: (message) => invoke<GitOperationResult>('git_commit', { message }),
+    branches: () => invoke<{ current: string | null; all: string[] }>('git_branches'),
+    checkout: (branch) => invoke<void>('git_checkout', { branch }),
+    checkoutRemote: (branch) =>
+      invoke<GitOperationResult>('git_checkout_remote', { branch }),
+    init: () => invoke<void>('git_init'),
+    log: (limit) => invoke<GitLogEntry[]>('git_log', { limit: limit ?? null }),
+    branchListing: () => invoke<GitBranchListing>('git_branch_listing'),
+    createBranch: (name, checkout) =>
+      invoke<GitOperationResult>('git_create_branch', { name, checkout: checkout ?? true }),
+    deleteBranch: (name, force) =>
+      invoke<GitOperationResult>('git_delete_branch', { name, force: force ?? false }),
+    renameBranch: (from, to) => invoke<GitOperationResult>('git_rename_branch', { from, to }),
+    merge: (branch) => invoke<GitOperationResult>('git_merge', { branch }),
+    fetch: () => invoke<GitOperationResult>('git_fetch'),
+    pull: () => invoke<GitOperationResult>('git_pull'),
+    push: (setUpstream) =>
+      invoke<GitOperationResult>('git_push', { setUpstream: setUpstream ?? false }),
+    stash: (message) =>
+      invoke<GitOperationResult>('git_stash', { message: message ?? null }),
+    stashList: () => invoke<GitStashEntry[]>('git_stash_list'),
+    stashApply: (index) => invoke<GitOperationResult>('git_stash_apply', { index }),
+    stashPop: (index) => invoke<GitOperationResult>('git_stash_pop', { index }),
+    stashDrop: (index) => invoke<GitOperationResult>('git_stash_drop', { index }),
+    commitDetails: (hash) =>
+      invoke<GitCommitDetails | null>('git_commit_details', { hash }),
+    commitFileDiff: (hash, path) => invoke<GitDiff>('git_commit_file_diff', { hash, path }),
+    onChanged: (cb) => subscribe('git:changed', cb),
   },
 
   terminal: {

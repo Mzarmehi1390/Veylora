@@ -12,6 +12,10 @@ use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 
 use crate::fs_ops::{self, BinaryResult, FileEntry, FileStat, ReadFileResult, WriteResult};
+use crate::git::{
+    self, BlameEntry, GitBranchListing, GitBranches, GitCommitDetails, GitDiff, GitLogEntry,
+    GitOperationResult, GitStashEntry, GitStatus,
+};
 use crate::index::WorkspaceIndex;
 use crate::json_store::write_json;
 use crate::search::{self, ReplaceResponse, SearchOptions, SearchResponse};
@@ -909,4 +913,249 @@ pub fn terminal_ack(state: State<'_, AppState>, id: String, bytes: usize) {
         .lock()
         .unwrap_or_else(|error| error.into_inner());
     manager.ack(&id, bytes);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Source control                                                             */
+/* -------------------------------------------------------------------------- */
+
+async fn with_git_root<T, F>(state: &State<'_, AppState>, task: F) -> Result<T, String>
+where
+    T: Send + 'static,
+    F: FnOnce(Option<&str>) -> Result<T, String> + Send + 'static,
+{
+    let root = match state.workspace.lock() {
+        Ok(workspace) => workspace.root(),
+        Err(poisoned) => poisoned.into_inner().root(),
+    };
+    tauri::async_runtime::spawn_blocking(move || task(root.as_deref()))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn git_status(state: State<'_, AppState>) -> Result<GitStatus, String> {
+    with_git_root(&state, |root| Ok(git::status(root))).await
+}
+
+#[tauri::command]
+pub async fn git_diff(
+    state: State<'_, AppState>,
+    path: String,
+    staged: Option<bool>,
+) -> Result<GitDiff, String> {
+    with_git_root(&state, move |root| {
+        git::diff(root, &path, staged.unwrap_or(false))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn git_blame(
+    state: State<'_, AppState>,
+    path: String,
+) -> Result<Vec<BlameEntry>, String> {
+    with_git_root(&state, move |root| Ok(git::blame(root, &path))).await
+}
+
+#[tauri::command]
+pub async fn git_staged_diff(state: State<'_, AppState>) -> Result<String, String> {
+    with_git_root(&state, |root| Ok(git::staged_diff(root))).await
+}
+
+#[tauri::command]
+pub async fn git_stage(
+    state: State<'_, AppState>,
+    paths: Vec<String>,
+) -> Result<(), String> {
+    with_git_root(&state, move |root| git::stage(root, &paths)).await
+}
+
+#[tauri::command]
+pub async fn git_unstage(
+    state: State<'_, AppState>,
+    paths: Vec<String>,
+) -> Result<(), String> {
+    with_git_root(&state, move |root| git::unstage(root, &paths)).await
+}
+
+#[tauri::command]
+pub async fn git_discard(
+    state: State<'_, AppState>,
+    paths: Vec<String>,
+) -> Result<(), String> {
+    with_git_root(&state, move |root| git::discard(root, &paths)).await
+}
+
+#[tauri::command]
+pub async fn git_commit(
+    state: State<'_, AppState>,
+    message: String,
+) -> Result<GitOperationResult, String> {
+    with_git_root(&state, move |root| git::commit(root, &message)).await
+}
+
+#[tauri::command]
+pub async fn git_branches(state: State<'_, AppState>) -> Result<GitBranches, String> {
+    with_git_root(&state, |root| Ok(git::branches(root))).await
+}
+
+#[tauri::command]
+pub async fn git_checkout(state: State<'_, AppState>, branch: String) -> Result<(), String> {
+    with_git_root(&state, move |root| git::checkout(root, &branch)).await
+}
+
+#[tauri::command]
+pub async fn git_checkout_remote(
+    state: State<'_, AppState>,
+    branch: String,
+) -> Result<GitOperationResult, String> {
+    with_git_root(&state, move |root| Ok(git::checkout_remote(root, &branch))).await
+}
+
+#[tauri::command]
+pub async fn git_init(state: State<'_, AppState>) -> Result<(), String> {
+    with_git_root(&state, git::init).await
+}
+
+#[tauri::command]
+pub async fn git_log(
+    state: State<'_, AppState>,
+    limit: Option<u32>,
+) -> Result<Vec<GitLogEntry>, String> {
+    let limit = limit.unwrap_or(30);
+    with_git_root(&state, move |root| Ok(git::log(root, limit))).await
+}
+
+#[tauri::command]
+pub async fn git_branch_listing(state: State<'_, AppState>) -> Result<GitBranchListing, String> {
+    with_git_root(&state, |root| Ok(git::branch_listing(root))).await
+}
+
+#[tauri::command]
+pub async fn git_create_branch(
+    state: State<'_, AppState>,
+    name: String,
+    checkout: Option<bool>,
+) -> Result<GitOperationResult, String> {
+    let checkout = checkout.unwrap_or(true);
+    with_git_root(&state, move |root| {
+        Ok(git::create_branch(root, &name, checkout))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn git_delete_branch(
+    state: State<'_, AppState>,
+    name: String,
+    force: Option<bool>,
+) -> Result<GitOperationResult, String> {
+    let force = force.unwrap_or(false);
+    with_git_root(&state, move |root| {
+        Ok(git::delete_branch(root, &name, force))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn git_rename_branch(
+    state: State<'_, AppState>,
+    from: String,
+    to: String,
+) -> Result<GitOperationResult, String> {
+    with_git_root(&state, move |root| {
+        Ok(git::rename_branch(root, &from, &to))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn git_merge(
+    state: State<'_, AppState>,
+    branch: String,
+) -> Result<GitOperationResult, String> {
+    with_git_root(&state, move |root| Ok(git::merge(root, &branch))).await
+}
+
+#[tauri::command]
+pub async fn git_fetch(state: State<'_, AppState>) -> Result<GitOperationResult, String> {
+    with_git_root(&state, |root| Ok(git::fetch(root))).await
+}
+
+#[tauri::command]
+pub async fn git_pull(state: State<'_, AppState>) -> Result<GitOperationResult, String> {
+    with_git_root(&state, |root| Ok(git::pull(root))).await
+}
+
+#[tauri::command]
+pub async fn git_push(
+    state: State<'_, AppState>,
+    set_upstream: Option<bool>,
+) -> Result<GitOperationResult, String> {
+    let set_upstream = set_upstream.unwrap_or(false);
+    with_git_root(&state, move |root| {
+        Ok(git::push(root, set_upstream))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn git_stash(
+    state: State<'_, AppState>,
+    message: Option<String>,
+) -> Result<GitOperationResult, String> {
+    with_git_root(&state, move |root| {
+        Ok(git::stash(root, message.as_deref()))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn git_stash_list(state: State<'_, AppState>) -> Result<Vec<GitStashEntry>, String> {
+    with_git_root(&state, |root| Ok(git::stash_list(root))).await
+}
+
+#[tauri::command]
+pub async fn git_stash_apply(
+    state: State<'_, AppState>,
+    index: u32,
+) -> Result<GitOperationResult, String> {
+    with_git_root(&state, move |root| Ok(git::stash_apply(root, index))).await
+}
+
+#[tauri::command]
+pub async fn git_stash_pop(
+    state: State<'_, AppState>,
+    index: u32,
+) -> Result<GitOperationResult, String> {
+    with_git_root(&state, move |root| Ok(git::stash_pop(root, index))).await
+}
+
+#[tauri::command]
+pub async fn git_stash_drop(
+    state: State<'_, AppState>,
+    index: u32,
+) -> Result<GitOperationResult, String> {
+    with_git_root(&state, move |root| Ok(git::stash_drop(root, index))).await
+}
+
+#[tauri::command]
+pub async fn git_commit_details(
+    state: State<'_, AppState>,
+    hash: String,
+) -> Result<Option<GitCommitDetails>, String> {
+    with_git_root(&state, move |root| Ok(git::commit_details(root, &hash))).await
+}
+
+#[tauri::command]
+pub async fn git_commit_file_diff(
+    state: State<'_, AppState>,
+    hash: String,
+    path: String,
+) -> Result<GitDiff, String> {
+    with_git_root(&state, move |root| {
+        git::commit_file_diff(root, &hash, &path)
+    })
+    .await
 }

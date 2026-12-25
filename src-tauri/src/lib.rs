@@ -1,5 +1,6 @@
 mod commands;
 mod fs_ops;
+mod git;
 mod index;
 mod json_store;
 mod search;
@@ -82,6 +83,34 @@ pub fn run() {
             commands::terminal_resize,
             commands::terminal_kill,
             commands::terminal_ack,
+            commands::git_status,
+            commands::git_diff,
+            commands::git_blame,
+            commands::git_staged_diff,
+            commands::git_stage,
+            commands::git_unstage,
+            commands::git_discard,
+            commands::git_commit,
+            commands::git_branches,
+            commands::git_checkout,
+            commands::git_checkout_remote,
+            commands::git_init,
+            commands::git_log,
+            commands::git_branch_listing,
+            commands::git_create_branch,
+            commands::git_delete_branch,
+            commands::git_rename_branch,
+            commands::git_merge,
+            commands::git_fetch,
+            commands::git_pull,
+            commands::git_push,
+            commands::git_stash,
+            commands::git_stash_list,
+            commands::git_stash_apply,
+            commands::git_stash_pop,
+            commands::git_stash_drop,
+            commands::git_commit_details,
+            commands::git_commit_file_diff,
         ])
         .build(tauri::generate_context!())
         .expect("error while building Veylora");
