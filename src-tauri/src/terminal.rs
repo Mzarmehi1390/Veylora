@@ -664,7 +664,7 @@ fn start_threads(
     id: String,
     reader: Box<dyn Read + Send>,
     writer: Box<dyn Write + Send>,
-    child: Box<dyn Child + Send + Sync>,
+    mut child: Box<dyn Child + Send + Sync>,
     read_tx: SyncSender<String>,
     read_rx: Receiver<String>,
     write_rx: Receiver<Vec<u8>>,
