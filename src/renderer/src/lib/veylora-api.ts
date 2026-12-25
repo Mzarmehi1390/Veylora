@@ -19,6 +19,8 @@ import type {
   GitOperationResult,
   GitStashEntry,
   GitStatus,
+  LspDiagnosticEvent,
+  LspServerStatus,
   TerminalCreateOptions,
   TerminalInfo,
   TerminalProfile,
@@ -347,14 +349,15 @@ const api: VeyloraApi = {
   },
 
   lsp: {
-    ensure: () => Promise.resolve(false),
-    request: () => Promise.resolve(null),
-    notify: () => Promise.resolve(),
-    status: () => Promise.resolve([]),
-    languages: () => Promise.resolve([]),
-    restart: () => Promise.resolve(false),
-    onDiagnostics: () => unsubscribeNone(),
-    onStatus: () => unsubscribeNone(),
+    ensure: (language, path) =>
+      invoke<boolean>('lsp_ensure', { language, path: path ?? null }),
+    request: (options) => invoke<unknown>('lsp_request', { options }),
+    notify: (options) => invoke<void>('lsp_notify', { options }),
+    status: () => invoke<LspServerStatus[]>('lsp_status'),
+    languages: () => invoke<string[]>('lsp_languages'),
+    restart: (language) => invoke<boolean>('lsp_restart', { language }),
+    onDiagnostics: (cb) => subscribe<LspDiagnosticEvent>('lsp:diagnostics', cb),
+    onStatus: (cb) => subscribe<LspServerStatus[]>('lsp:status', cb),
   },
 
   tasks: {

@@ -3,6 +3,7 @@ mod fs_ops;
 mod git;
 mod index;
 mod json_store;
+mod lsp;
 mod search;
 mod settings;
 mod state;
@@ -111,6 +112,12 @@ pub fn run() {
             commands::git_stash_drop,
             commands::git_commit_details,
             commands::git_commit_file_diff,
+            commands::lsp_ensure,
+            commands::lsp_request,
+            commands::lsp_notify,
+            commands::lsp_status,
+            commands::lsp_languages,
+            commands::lsp_restart,
         ])
         .build(tauri::generate_context!())
         .expect("error while building Veylora");

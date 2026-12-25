@@ -18,6 +18,7 @@ use crate::git::{
 };
 use crate::index::WorkspaceIndex;
 use crate::json_store::write_json;
+use crate::lsp::{self, LspRequestOptions, LspServerStatus};
 use crate::search::{self, ReplaceResponse, SearchOptions, SearchResponse};
 use crate::settings::{SettingsScopeInfo, SettingsStore};
 use crate::state::AppState;
@@ -52,6 +53,7 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let position_x = state.x;
     let position_y = state.y;
     let maximized = state.maximized;
+    let lsp_service = Arc::new(lsp::LspService::new(app.handle().clone()));
 
     app.manage(AppState {
         user_data,
@@ -65,6 +67,7 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         index: WorkspaceIndex::new(),
         watcher: Mutex::new(None),
         terminals: Arc::new(Mutex::new(terminal::TerminalManager::new())),
+        lsp: lsp_service,
     });
 
     create_main_window(app, width, height, position_x, position_y, maximized)?;
@@ -544,6 +547,7 @@ pub async fn workspace_open(
         workspace.open(&target)?
     };
     emit_workspace(&app, Some(&info.root));
+    state.lsp.reset();
 
     stop_workspace_watching(&state);
     state.index.reset(Some(info.root.clone()));
@@ -574,6 +578,7 @@ pub async fn workspace_close(app: AppHandle, state: State<'_, AppState>) -> Resu
         workspace.close();
     }
     emit_workspace(&app, None);
+    state.lsp.reset();
     stop_workspace_watching(&state);
     state.index.reset(None);
 
@@ -855,11 +860,14 @@ pub async fn settings_open_file(
 /// Stops every terminal child process when the app exits.
 pub fn shutdown(app: &AppHandle) {
     let state = app.state::<AppState>();
-    let mut manager = state
-        .terminals
-        .lock()
-        .unwrap_or_else(|error| error.into_inner());
-    manager.kill_all();
+    {
+        let mut manager = state
+            .terminals
+            .lock()
+            .unwrap_or_else(|error| error.into_inner());
+        manager.kill_all();
+    }
+    state.lsp.reset();
 }
 
 #[tauri::command]
@@ -1158,4 +1166,92 @@ pub async fn git_commit_file_diff(
         git::commit_file_diff(root, &hash, &path)
     })
     .await
+}
+
+/* -------------------------------------------------------------------------- */
+/* Language servers                                                           */
+/* -------------------------------------------------------------------------- */
+
+fn lsp_inputs(state: &State<'_, AppState>) -> (Value, Option<String>) {
+    let settings = match state.settings.lock() {
+        Ok(store) => store.get(),
+        Err(poisoned) => poisoned.into_inner().get(),
+    };
+    let root = match state.workspace.lock() {
+        Ok(workspace) => workspace.root(),
+        Err(poisoned) => poisoned.into_inner().root(),
+    };
+    (settings, root)
+}
+
+#[tauri::command]
+pub async fn lsp_ensure(
+    state: State<'_, AppState>,
+    language: String,
+    path: Option<String>,
+) -> Result<bool, String> {
+    let (settings, root) = lsp_inputs(&state);
+    let service = state.lsp.clone();
+    tauri::async_runtime::spawn_blocking(move || -> Result<bool, String> {
+        Ok(service.ensure(&language, path.as_deref(), &settings, root.as_deref()))
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn lsp_request(
+    state: State<'_, AppState>,
+    options: LspRequestOptions,
+) -> Result<Value, String> {
+    let (settings, root) = lsp_inputs(&state);
+    let service = state.lsp.clone();
+    tauri::async_runtime::spawn_blocking(move || -> Result<Value, String> {
+        service.request(&options, &settings, root.as_deref())
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn lsp_notify(
+    state: State<'_, AppState>,
+    options: LspRequestOptions,
+) -> Result<(), String> {
+    let (settings, root) = lsp_inputs(&state);
+    let service = state.lsp.clone();
+    tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
+        service.notify(&options, &settings, root.as_deref());
+        Ok(())
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub fn lsp_status(state: State<'_, AppState>) -> Vec<LspServerStatus> {
+    state.lsp.status()
+}
+
+#[tauri::command]
+pub fn lsp_languages(state: State<'_, AppState>) -> Vec<String> {
+    let settings = match state.settings.lock() {
+        Ok(store) => store.get(),
+        Err(poisoned) => poisoned.into_inner().get(),
+    };
+    state.lsp.languages(&settings)
+}
+
+#[tauri::command]
+pub async fn lsp_restart(
+    state: State<'_, AppState>,
+    language: String,
+) -> Result<bool, String> {
+    let (settings, root) = lsp_inputs(&state);
+    let service = state.lsp.clone();
+    tauri::async_runtime::spawn_blocking(move || -> Result<bool, String> {
+        Ok(service.restart(&language, &settings, root.as_deref()))
+    })
+    .await
+    .map_err(|error| error.to_string())?
 }

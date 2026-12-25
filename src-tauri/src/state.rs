@@ -3,6 +3,7 @@ use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 
 use crate::index::WorkspaceIndex;
+use crate::lsp::LspService;
 use crate::settings::SettingsStore;
 use crate::terminal::TerminalManager;
 use crate::watcher::WorkspaceWatcher;
@@ -27,4 +28,6 @@ pub struct AppState {
     pub watcher: Mutex<Option<WorkspaceWatcher>>,
     /// Native terminal sessions running in pty child processes.
     pub terminals: Arc<Mutex<TerminalManager>>,
+    /// Language server processes and their JSON-RPC connections.
+    pub lsp: Arc<LspService>,
 }
