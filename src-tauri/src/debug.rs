@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{Shutdown, SocketAddr, TcpStream, ToSocketAddrs};
 use std::path::{Component, Path, PathBuf};
-use std::process::{Child, ChildStdin, Command, Stdio};
+use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc;
 use std::sync::{Arc, Condvar, Mutex, Weak};
@@ -1467,8 +1467,9 @@ impl CdpSession {
         };
         let mut refs = self.refs.lock().unwrap_or_else(|error| error.into_inner());
         refs.next += 1;
-        refs.refs.insert(refs.next, object_id.to_string());
-        refs.next
+        let next = refs.next;
+        refs.refs.insert(next, object_id.to_string());
+        next
     }
 
     fn apply_breakpoints(&self, file: &str, breakpoints: &[DebugBreakpoint]) -> Vec<DebugBreakpoint> {
