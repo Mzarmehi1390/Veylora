@@ -348,7 +348,7 @@ pub fn search(root: &str, options: &SearchOptions) -> Result<SearchResponse, Str
         let mut searcher_builder = SearcherBuilder::new();
         searcher_builder.line_number(true);
         searcher_builder.binary_detection(BinaryDetection::quit(0));
-        let searcher = searcher_builder.build();
+        let mut searcher = searcher_builder.build();
         Box::new(move |entry| {
             let entry = match entry {
                 Ok(entry) => entry,

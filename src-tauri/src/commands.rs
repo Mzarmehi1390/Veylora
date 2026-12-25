@@ -16,7 +16,7 @@ use crate::json_store::write_json;
 use crate::search::{self, ReplaceResponse, SearchOptions, SearchResponse};
 use crate::settings::{SettingsScopeInfo, SettingsStore};
 use crate::state::AppState;
-use crate::window_state::{self, WindowState};
+use crate::window_state;
 use crate::workspace::{RecentFolder, WorkspaceInfo, WorkspaceStore};
 
 const WINDOW_LABEL: &str = "main";
