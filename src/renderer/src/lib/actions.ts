@@ -1,7 +1,6 @@
 import { getActiveEditor } from '../monaco/editor-ref'
 import { getModel, isUntitled as isUntitledPath } from '../monaco/model-registry'
-import { notifyDocument } from './extension-runtime'
-import { notifyLspSaved } from './lsp-runtime'
+import { notifyDocument } from './extension-notify'
 import { notify } from '../stores/notifications'
 import { logOutput } from '../stores/output'
 import { useFilesStore } from '../stores/files'
@@ -104,7 +103,9 @@ export async function savePath(path: string): Promise<boolean> {
       files.markSaved(path, { eol: tab.eol, bom: tab.bom, mtime: result.mtime, size: result.size })
     }
     notifyDocument('save', targetPath, tab.language, content)
-    notifyLspSaved(targetPath, content)
+    void import('./lsp-runtime')
+      .then((module) => module.notifyLspSaved(targetPath, content))
+      .catch(() => undefined)
     return true
   } catch (error) {
     notify.error(`Unable to save ${basename(targetPath)}: ${error instanceof Error ? error.message : String(error)}`)

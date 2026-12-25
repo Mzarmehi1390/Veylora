@@ -7,7 +7,7 @@ import type {
   SerializedDiagnostic,
 } from '@shared/types'
 import { registerExtensionLanguages } from '@shared/language'
-import { monaco } from '../monaco/setup'
+import { monaco } from '../monaco/runtime'
 import { registerExtensionTheme } from '../monaco/theme-registry'
 import { applyExtensionGrammars, disposeGrammarProviders } from '../monaco/textmate'
 import { getModel } from '../monaco/model-registry'
@@ -18,6 +18,7 @@ import { useFilesStore } from '../stores/files'
 import { notify } from '../stores/notifications'
 import { logOutput } from '../stores/output'
 import { confirmDialog, promptDialog, useUiStore } from '../stores/ui'
+import { resolveSnippetVariables as resolveSnippetVariablesFrom } from './snippet-variables'
 import { useWorkspaceStore } from '../stores/workspace'
 import { openPath } from './actions'
 import { getCommand, registerDynamicCommand, runCommand, unregisterCommand } from './commands'
@@ -189,29 +190,7 @@ function registerSnippetProvider(contribution: ExtensionSnippetContribution): vo
 }
 
 export function resolveSnippetVariables(body: string, model: monaco.editor.ITextModel): string {
-  const uri = model.uri
-  const filePath = uri.scheme === 'file' ? uri.fsPath : uri.toString()
-  const normalized = filePath.replace(/\\/g, '/')
-  const fileName = normalized.split('/').pop() ?? ''
-  const base = fileName.replace(/\.[^.]+$/, '')
-  const directory = normalized.slice(0, Math.max(0, normalized.lastIndexOf('/')))
-  const position = model.getPositionAt(Math.min(model.getValueLength(), 0))
-  const now = new Date()
-  const values: Record<string, string> = {
-    TM_FILENAME: fileName,
-    TM_FILENAME_BASE: base,
-    TM_DIRECTORY: directory,
-    TM_FILEPATH: filePath,
-    TM_LINE_INDEX: String(position.lineNumber - 1),
-    TM_LINE_NUMBER: String(position.lineNumber),
-    CURRENT_YEAR: String(now.getFullYear()),
-    CURRENT_MONTH: String(now.getMonth() + 1).padStart(2, '0'),
-    CURRENT_DATE: String(now.getDate()).padStart(2, '0'),
-    WORKSPACE_NAME: useWorkspaceStore.getState().name,
-  }
-  return body.replace(/\$\{?(TM_FILENAME_BASE|TM_FILENAME|TM_DIRECTORY|TM_FILEPATH|TM_LINE_INDEX|TM_LINE_NUMBER|CURRENT_YEAR|CURRENT_MONTH|CURRENT_DATE|WORKSPACE_NAME)\}?/g, (match, name: string) => {
-    return values[name] ?? match
-  })
+  return resolveSnippetVariablesFrom(body, model)
 }
 
 /* ------------------------------------------------------------------ */
@@ -486,19 +465,7 @@ function registerLanguageProvider(
 /* Document notifications                                              */
 /* ------------------------------------------------------------------ */
 
-export function notifyDocument(
-  type: 'save' | 'change' | 'active' | 'close',
-  path: string | null | undefined,
-  languageId?: string,
-  text?: string,
-): void {
-  if (!path) return
-  if (text !== undefined && text.length > 600_000) {
-    window.veylora.extensions.notify({ type, path, languageId })
-    return
-  }
-  window.veylora.extensions.notify({ type, path, languageId, text })
-}
+export { notifyDocument } from './extension-notify'
 
 /* ------------------------------------------------------------------ */
 /* Helpers                                                             */

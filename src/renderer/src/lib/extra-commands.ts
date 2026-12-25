@@ -1,6 +1,7 @@
 import { registerDynamicCommand } from './commands'
 import { toggleBlame } from './git-blame'
 import { useLayoutStore } from '../stores/layout'
+import { useUiStore } from '../stores/ui'
 
 registerDynamicCommand({
   id: 'git.toggleBlame',
@@ -17,4 +18,12 @@ registerDynamicCommand({
   icon: 'codicon-markdown',
   keybinding: 'Ctrl+Shift+V',
   run: () => useLayoutStore.getState().toggleMarkdownPreview(),
+})
+
+registerDynamicCommand({
+  id: 'veylora.showDiagnostics',
+  title: 'Developer: Show Performance & Diagnostics',
+  category: 'Developer',
+  icon: 'codicon-dashboard',
+  run: () => useUiStore.getState().openDiagnostics(),
 })

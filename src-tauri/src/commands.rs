@@ -40,7 +40,10 @@ const BACKGROUND: tauri::window::Color = tauri::window::Color(11, 13, 18, 255);
 /* -------------------------------------------------------------------------- */
 
 pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
-    let user_data = app.path().config_dir()?.join("Veylora");
+    let user_data = match std::env::var("VEYLORA_USER_DATA") {
+        Ok(value) if !value.trim().is_empty() => PathBuf::from(value),
+        _ => app.path().config_dir()?.join("Veylora"),
+    };
     std::fs::create_dir_all(&user_data)?;
 
     let window_state_file = user_data.join("window-state.json");
@@ -49,10 +52,12 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
 
     let workspace = WorkspaceStore::load(&user_data);
     let settings = SettingsStore::load(&user_data);
+    let args: Vec<String> = std::env::args().collect();
     let launch_folder = parse_workspace_argument(
-        std::env::args().skip(1),
+        args.iter().skip(1).cloned(),
         &std::env::current_dir().unwrap_or_default(),
     );
+    let benchmark_report = parse_benchmark_report(args.iter().skip(1).cloned());
 
     let width = state.width;
     let height = state.height;
@@ -67,6 +72,10 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let extensions_service = Arc::new(crate::extensions::ExtensionsService::new(
         app.handle().clone(),
         &user_data,
+    ));
+    let perf_service = Arc::new(crate::perf::PerfService::new(
+        app.handle().clone(),
+        benchmark_report,
     ));
 
     app.manage(AppState {
@@ -87,10 +96,26 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         tasks: tasks_service,
         ai: ai_service,
         extensions: extensions_service,
+        perf: perf_service,
     });
 
     create_main_window(app, width, height, position_x, position_y, maximized)?;
     Ok(())
+}
+
+fn parse_benchmark_report<I: IntoIterator<Item = String>>(args: I) -> Option<PathBuf> {
+    let mut iter = args.into_iter();
+    while let Some(argument) = iter.next() {
+        if argument == "--benchmark-report" {
+            return iter.next().map(PathBuf::from);
+        }
+        if let Some(value) = argument.strip_prefix("--benchmark-report=") {
+            if !value.is_empty() {
+                return Some(PathBuf::from(value));
+            }
+        }
+    }
+    None
 }
 
 fn create_main_window(
@@ -125,6 +150,7 @@ fn create_main_window(
     }
 
     let opener_handle = handle.clone();
+    let page_handle = handle.clone();
     let window = builder
         .on_page_load(move |window, payload| {
             if matches!(payload.event(), PageLoadEvent::Finished) {
@@ -132,6 +158,7 @@ fn create_main_window(
                 if !maximized {
                     let _ = window.set_focus();
                 }
+                page_handle.state::<AppState>().perf.page_loaded();
             }
         })
         .on_new_window(move |url, _features| {
@@ -147,6 +174,7 @@ fn create_main_window(
         })
         .build()?;
 
+    handle.state::<AppState>().perf.window_created();
     let window_handle = handle.clone();
     window.on_window_event(move |event| match event {
         WindowEvent::Resized(_) | WindowEvent::ScaleFactorChanged { .. } => {
@@ -1956,4 +1984,43 @@ pub async fn tests_cancel(state: State<'_, AppState>, run_id: String) -> Result<
     })
     .await
     .map_err(|error| error.to_string())?
+}
+
+/* -------------------------------------------------------------------------- */
+/* Performance and diagnostics                                                */
+/* -------------------------------------------------------------------------- */
+
+#[tauri::command]
+pub async fn perf_snapshot(state: State<'_, AppState>) -> Result<Value, String> {
+    let perf = state.perf.clone();
+    let services = crate::perf::services_snapshot(&state);
+    let root = workspace_root_snapshot(&state);
+    tauri::async_runtime::spawn_blocking(move || perf.build_snapshot(services, root))
+        .await
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn perf_mark(
+    state: State<'_, AppState>,
+    name: String,
+    renderer_ms: Option<f64>,
+) -> Result<(), String> {
+    state.perf.add_mark(&name, renderer_ms);
+    Ok(())
+}
+
+#[tauri::command]
+pub fn perf_interactive(
+    state: State<'_, AppState>,
+    renderer_ready_ms: Option<f64>,
+) -> Result<(), String> {
+    state.perf.record_interactive(renderer_ready_ms);
+    Ok(())
+}
+
+#[tauri::command]
+pub fn perf_report_metrics(state: State<'_, AppState>, metrics: Value) -> Result<(), String> {
+    state.perf.merge_metrics(&metrics);
+    Ok(())
 }

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { lazy, Suspense, useRef, useState } from 'react'
 import { closeTab } from '../lib/actions'
 import { fileVisual } from '../lib/file-icons'
 import type { FileTab } from '../stores/files'
@@ -8,13 +8,18 @@ import { useLayoutStore } from '../stores/layout'
 import { useSettingsStore } from '../stores/settings'
 import { useWebviewsStore } from '../stores/webviews'
 import { Breadcrumbs } from './Breadcrumbs'
-import { DiffView } from './DiffView'
 import { Icon } from './Icon'
 import { MonacoEditor } from './MonacoEditor'
-import { MarkdownPreview } from './MarkdownPreview'
 import { TabBar } from './TabBar'
-import { WebviewHost } from './WebviewHost'
 import { Welcome } from './Welcome'
+
+const DiffView = lazy(() => import('./DiffView').then((module) => ({ default: module.DiffView })))
+const MarkdownPreview = lazy(() =>
+  import('./MarkdownPreview').then((module) => ({ default: module.MarkdownPreview })),
+)
+const WebviewHost = lazy(() =>
+  import('./WebviewHost').then((module) => ({ default: module.WebviewHost })),
+)
 
 export function EditorArea() {
   const active = useFilesStore((state) => state.active)
@@ -69,7 +74,11 @@ export function EditorArea() {
       <FloatingDebugToolbar />
       {breadcrumbs && tab && !diff && tab.kind !== 'webview' ? <Breadcrumbs /> : null}
       <div className="editor-body">
-        {diff ? <DiffView /> : null}
+        {diff ? (
+          <Suspense fallback={null}>
+            <DiffView />
+          </Suspense>
+        ) : null}
         {!diff && !tab ? <Welcome /> : null}
         {!diff && isText ? (
           <div ref={groupsRef} className={`editor-groups ${splitDirection}`}>
@@ -80,7 +89,9 @@ export function EditorArea() {
               {mainTab?.kind === 'text' && !(markdownPreview && /\.md$/i.test(mainPath ?? '')) ? (
                 <MonacoEditor path={mainPath} pane="main" />
               ) : markdownPreview && /\.md$/i.test(mainPath ?? '') ? (
-                <MarkdownPreview />
+                <Suspense fallback={null}>
+                  <MarkdownPreview />
+                </Suspense>
               ) : (
                 <div className="editor-group-empty">
                   <Icon name="codicon-layout" size={22} />
@@ -238,7 +249,11 @@ function WebviewPanelView({ path }: { path: string }) {
       </div>
     )
   }
-  return <WebviewHost id={id} html={panel.html} title={panel.title} />
+  return (
+    <Suspense fallback={null}>
+      <WebviewHost id={id} html={panel.html} title={panel.title} />
+    </Suspense>
+  )
 }
 
 function FilePreview({ tab }: { tab: FileTab }) {

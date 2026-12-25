@@ -2,7 +2,7 @@ import * as oniguruma from 'vscode-oniguruma'
 import * as vsctm from 'vscode-textmate'
 import onigWasmUrl from 'vscode-oniguruma/release/onig.wasm?url'
 import type { ExtensionGrammarContribution } from '@shared/types'
-import { monaco } from './setup'
+import { monaco } from './runtime'
 
 /**
  * TextMate grammar support for languages contributed by VS Code extensions.

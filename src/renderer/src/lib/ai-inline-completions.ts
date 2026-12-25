@@ -1,4 +1,4 @@
-import { monaco } from '../monaco/setup'
+import { monaco } from '../monaco/runtime'
 import { useSettingsStore } from '../stores/settings'
 
 let counter = 0

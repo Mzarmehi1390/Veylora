@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { getActiveEditor } from '../monaco/editor-ref'
 import { getModel } from '../monaco/model-registry'
-import { monaco } from '../monaco/setup'
+import { monaco } from '../monaco/runtime'
 import { useFilesStore } from './files'
 import { notify } from './notifications'
 

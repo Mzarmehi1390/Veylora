@@ -1,25 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { samePath } from './lib/path'
 import { openFolder } from './lib/actions'
 import { installKeybindings } from './lib/keybindings'
-import { initExtensionRuntime } from './lib/extension-runtime'
-import { initLspRuntime } from './lib/lsp-runtime'
-import { initDebugRuntime } from './lib/debug-runtime'
-import { initUserSnippets } from './lib/user-snippets'
-import { registerAiInlineCompletions } from './lib/ai-inline-completions'
 import './lib/extra-commands'
-import { initTestsRuntime } from './stores/tests'
-import { initWebviewRuntime } from './lib/webview-runtime'
-import { registerMergeConflictSupport } from './lib/merge-conflicts'
+import { loadMonaco } from './monaco/runtime'
+import { markRenderer, scheduleIdle } from './lib/performance'
 import { markSaved, setModelContent } from './monaco/model-registry'
 import { AboutDialog, ShortcutsOverlay } from './components/Overlays'
 import { ActivityBar } from './components/ActivityBar'
 import { ContextMenu } from './components/ContextMenu'
-import { EditorArea } from './components/EditorArea'
 import { Modal } from './components/Modal'
-import { Panel } from './components/Panel'
 import { QuickPick } from './components/QuickPick'
-import { SettingsView } from './components/SettingsView'
 import { SideBar } from './components/SideBar'
 import { StatusBar } from './components/StatusBar'
 import { TitleBar } from './components/TitleBar'
@@ -27,38 +18,147 @@ import { Toasts } from './components/Toasts'
 import { logOutput } from './stores/output'
 import { useFilesStore } from './stores/files'
 import { useLayoutStore } from './stores/layout'
+import { useUiStore } from './stores/ui'
 import { useWorkspaceStore } from './stores/workspace'
+
+const EditorArea = lazy(() =>
+  import('./components/EditorArea').then((module) => ({ default: module.EditorArea })),
+)
+const Panel = lazy(() => import('./components/Panel').then((module) => ({ default: module.Panel })))
+const SettingsView = lazy(() =>
+  import('./components/SettingsView').then((module) => ({ default: module.SettingsView })),
+)
+const DiagnosticsPanel = lazy(() =>
+  import('./components/DiagnosticsPanel').then((module) => ({ default: module.DiagnosticsPanel })),
+)
 
 type DragKind = 'sidebar' | 'panel'
 
+interface DeferredService {
+  name: string
+  load: () => Promise<() => void>
+}
+
 export function App() {
   const layout = useLayoutStore()
+  const diagnosticsOpen = useUiStore((state) => state.diagnosticsOpen)
   const settingsMode = layout.sidebarView === 'settings' && layout.sidebarVisible && !layout.zenMode
   const [dragging, setDragging] = useState<DragKind | null>(null)
   const dragRef = useRef({ startX: 0, startY: 0, width: 268, height: 240 })
   const indexTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
+  // Critical path: restore the workspace and bind input handlers. Everything
+  // else (extension host, language servers, testing, snippets) starts later
+  // when the renderer is idle and Monaco is loaded.
   useEffect(() => {
-    void useWorkspaceStore.getState().init()
+    markRenderer('renderer:shell-mounted', performance.now())
+    void useWorkspaceStore
+      .getState()
+      .init()
+      .then(() => markRenderer('workspace:ready', performance.now()))
     const disposeKeys = installKeybindings()
-    const disposeExtensions = initExtensionRuntime()
-    const disposeWebviews = initWebviewRuntime()
-    const disposeLsp = initLspRuntime()
-    const disposeDebug = initDebugRuntime()
-    const disposeSnippets = initUserSnippets()
-    const disposeInline = registerAiInlineCompletions()
-    const disposeTests = initTestsRuntime()
-    registerMergeConflictSupport()
     logOutput('Veylora is ready. Open a folder to get started.')
+    return () => disposeKeys()
+  }, [])
+
+  useEffect(() => {
+    let cancelled = false
+    const disposers: (() => void)[] = []
+    const idleCancels: (() => void)[] = []
+
+    const startService = (service: DeferredService): void => {
+      if (cancelled) return
+      void service
+        .load()
+        .then((dispose) => {
+          if (cancelled) {
+            dispose()
+            return
+          }
+          disposers.push(dispose)
+          markRenderer(`service:${service.name}`, performance.now())
+        })
+        .catch((error) => {
+          logOutput(
+            `Service ${service.name} failed to start: ${error instanceof Error ? error.message : String(error)}`,
+            'error',
+          )
+        })
+    }
+
+    const extensionService: DeferredService = {
+      name: 'extensions',
+      load: () => import('./lib/extension-runtime').then((module) => module.initExtensionRuntime()),
+    }
+    const otherServices: DeferredService[] = [
+      {
+        name: 'webviews',
+        load: () => import('./lib/webview-runtime').then((module) => module.initWebviewRuntime()),
+      },
+      {
+        name: 'lsp',
+        load: () => import('./lib/lsp-runtime').then((module) => module.initLspRuntime()),
+      },
+      {
+        name: 'debug',
+        load: () => import('./lib/debug-runtime').then((module) => module.initDebugRuntime()),
+      },
+      {
+        name: 'tests',
+        load: () => import('./stores/tests').then((module) => module.initTestsRuntime()),
+      },
+      {
+        name: 'snippets',
+        load: () => import('./lib/user-snippets').then((module) => module.initUserSnippets()),
+      },
+      {
+        name: 'inline-completions',
+        load: () =>
+          import('./lib/ai-inline-completions').then((module) => {
+            const disposable = module.registerAiInlineCompletions()
+            return () => disposable.dispose()
+          }),
+      },
+      {
+        name: 'merge-conflicts',
+        load: () =>
+          import('./lib/merge-conflicts').then((module) => {
+            module.registerMergeConflictSupport()
+            return () => undefined
+          }),
+      },
+    ]
+
+    void loadMonaco()
+      .then(() => {
+        if (cancelled) return
+        const cancel = scheduleIdle(() => {
+          if (cancelled) return
+          const startExtensions = (): void => {
+            startService(extensionService)
+            for (const service of otherServices) startService(service)
+          }
+          startExtensions()
+        }, 1200)
+        idleCancels.push(cancel)
+      })
+      .catch((error) => {
+        logOutput(
+          `Unable to load the editor: ${error instanceof Error ? error.message : String(error)}`,
+          'error',
+        )
+      })
+
     return () => {
-      disposeTests()
-      disposeSnippets()
-      disposeInline.dispose()
-      disposeDebug()
-      disposeLsp()
-      disposeWebviews()
-      disposeExtensions()
-      disposeKeys()
+      cancelled = true
+      for (const cancel of idleCancels) cancel()
+      for (const dispose of disposers.splice(0)) {
+        try {
+          dispose()
+        } catch {
+          /* ignore */
+        }
+      }
     }
   }, [])
 
@@ -165,7 +265,9 @@ export function App() {
           </>
         ) : null}
         <div className="main-area">
-          {settingsMode ? <SettingsView /> : <EditorArea />}
+          <Suspense fallback={null}>
+            {settingsMode ? <SettingsView /> : <EditorArea />}
+          </Suspense>
           {showPanel ? (
             <>
               {panelVisible ? (
@@ -174,7 +276,9 @@ export function App() {
                   onPointerDown={beginPanelDrag}
                 />
               ) : null}
-              <Panel visible={panelVisible} height={layout.panelHeight} />
+              <Suspense fallback={null}>
+                <Panel visible={panelVisible} height={layout.panelHeight} />
+              </Suspense>
             </>
           ) : null}
         </div>
@@ -187,6 +291,11 @@ export function App() {
       <Toasts />
       <ShortcutsOverlay />
       <AboutDialog />
+      {diagnosticsOpen ? (
+        <Suspense fallback={null}>
+          <DiagnosticsPanel />
+        </Suspense>
+      ) : null}
     </div>
   )
 }

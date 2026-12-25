@@ -10,6 +10,7 @@
 import { Channel, invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import type { MessageDialogOptions, VeyloraApi } from '@shared/api'
+import type { PerfMetrics, PerfSnapshot } from '@shared/perf'
 import type {
   AiRequest,
   DebugBreakpoint,
@@ -429,6 +430,15 @@ const api: VeyloraApi = {
       invoke<void>('tests_refresh', { controllerKey: controllerId ?? null }),
     cancel: (runId) => fire('tests_cancel', { runId }),
     onEvent: (cb) => subscribe<TestEvent>('tests:event', cb),
+  },
+
+  performance: {
+    snapshot: () => invoke<PerfSnapshot>('perf_snapshot'),
+    mark: (name, rendererMs) =>
+      fire('perf_mark', { name, rendererMs: rendererMs ?? null }),
+    interactive: (rendererReadyMs) =>
+      fire('perf_interactive', { rendererReadyMs }),
+    reportMetrics: (metrics: PerfMetrics) => fire('perf_report_metrics', { metrics }),
   },
 }
 

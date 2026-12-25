@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { runCommand } from '../lib/commands'
 import { useDebugStore } from '../stores/debug'
 import { useFilesStore } from '../stores/files'
@@ -10,14 +11,23 @@ import { useHistoryStore } from '../stores/history'
 import { useHierarchyStore } from '../stores/hierarchy'
 import { useTerminalStore } from '../stores/terminal'
 import { Icon } from './Icon'
-import { DebugView } from './DebugView'
-import { OutputView } from './OutputView'
-import { ProblemsView } from './ProblemsView'
-import { TasksPanel } from './TasksPanel'
-import { TerminalPane } from './TerminalPane'
-import { TestsPanel } from './TestsPanel'
-import { TimelinePanel } from './TimelinePanel'
-import { HierarchyPanel } from './HierarchyPanel'
+
+const DebugView = lazy(() => import('./DebugView').then((module) => ({ default: module.DebugView })))
+const OutputView = lazy(() => import('./OutputView').then((module) => ({ default: module.OutputView })))
+const ProblemsView = lazy(() =>
+  import('./ProblemsView').then((module) => ({ default: module.ProblemsView })),
+)
+const TasksPanel = lazy(() => import('./TasksPanel').then((module) => ({ default: module.TasksPanel })))
+const TerminalPane = lazy(() =>
+  import('./TerminalPane').then((module) => ({ default: module.TerminalPane })),
+)
+const TestsPanel = lazy(() => import('./TestsPanel').then((module) => ({ default: module.TestsPanel })))
+const TimelinePanel = lazy(() =>
+  import('./TimelinePanel').then((module) => ({ default: module.TimelinePanel })),
+)
+const HierarchyPanel = lazy(() =>
+  import('./HierarchyPanel').then((module) => ({ default: module.HierarchyPanel })),
+)
 
 const TABS: { id: PanelTab; label: string; icon: string }[] = [
   { id: 'terminal', label: 'Terminal', icon: 'codicon-terminal' },
@@ -198,16 +208,18 @@ export function Panel({ visible, height }: { visible: boolean; height: number })
       </div>
 
       <div className="panel-body">
-        <div style={{ display: panelTab === 'terminal' ? 'block' : 'none', height: '100%' }}>
-          <TerminalPane visible={visible && panelTab === 'terminal'} />
-        </div>
-        {panelTab === 'problems' ? <ProblemsView /> : null}
-        {panelTab === 'tests' ? <TestsPanel /> : null}
-        {panelTab === 'timeline' ? <TimelinePanel /> : null}
-        {panelTab === 'hierarchy' ? <HierarchyPanel /> : null}
-        {panelTab === 'tasks' ? <TasksPanel /> : null}
-        {panelTab === 'output' ? <OutputView /> : null}
-        {panelTab === 'debug' ? <DebugView /> : null}
+        <Suspense fallback={null}>
+          <div style={{ display: panelTab === 'terminal' ? 'block' : 'none', height: '100%' }}>
+            <TerminalPane visible={visible && panelTab === 'terminal'} />
+          </div>
+          {panelTab === 'problems' ? <ProblemsView /> : null}
+          {panelTab === 'tests' ? <TestsPanel /> : null}
+          {panelTab === 'timeline' ? <TimelinePanel /> : null}
+          {panelTab === 'hierarchy' ? <HierarchyPanel /> : null}
+          {panelTab === 'tasks' ? <TasksPanel /> : null}
+          {panelTab === 'output' ? <OutputView /> : null}
+          {panelTab === 'debug' ? <DebugView /> : null}
+        </Suspense>
       </div>
     </div>
   )

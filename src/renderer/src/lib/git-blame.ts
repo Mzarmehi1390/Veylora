@@ -1,4 +1,4 @@
-import { monaco } from '../monaco/setup'
+import { monaco } from '../monaco/runtime'
 import { getActiveEditor } from '../monaco/editor-ref'
 import { notify } from '../stores/notifications'
 

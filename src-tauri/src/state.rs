@@ -8,6 +8,7 @@ use crate::extensions::ExtensionsService;
 use crate::history::LocalHistoryService;
 use crate::index::WorkspaceIndex;
 use crate::lsp::LspService;
+use crate::perf::PerfService;
 use crate::settings::SettingsStore;
 use crate::tasks::TasksService;
 use crate::terminal::TerminalManager;
@@ -45,4 +46,6 @@ pub struct AppState {
     pub ai: Arc<AiService>,
     /// Installed extensions and the lazy Node extension host sidecar.
     pub extensions: Arc<ExtensionsService>,
+    /// Startup timings, memory diagnostics and benchmark mode.
+    pub perf: Arc<PerfService>,
 }

@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { monaco } from '../monaco/setup'
+import { monaco } from '../monaco/runtime'
 
 export type ProblemSeverity = 'error' | 'warning' | 'info' | 'hint'
 
@@ -76,4 +76,15 @@ function scheduleRefresh(): void {
   }, 140)
 }
 
-monaco.editor.onDidChangeMarkers(() => scheduleRefresh())
+let markersAttached = false
+
+/** Subscribes to Monaco marker changes once the editor bundle is loaded. */
+export function attachMarkerListener(): void {
+  if (markersAttached) return
+  markersAttached = true
+  try {
+    monaco.editor.onDidChangeMarkers(() => scheduleRefresh())
+  } catch {
+    markersAttached = false
+  }
+}

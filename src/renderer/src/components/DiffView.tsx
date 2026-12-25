@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { basename } from '../lib/path'
-import { monaco } from '../monaco/setup'
+import { monaco } from '../monaco/runtime'
 import { useFilesStore } from '../stores/files'
 import { useSettingsStore } from '../stores/settings'
 import { Icon } from './Icon'

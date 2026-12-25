@@ -1264,6 +1264,18 @@ impl ExtensionsService {
         self.stop_sidecar();
     }
 
+    /// Whether the lazy Node extension host is currently running.
+    pub fn sidecar_running(&self) -> bool {
+        let mut guard = lock(&self.sidecar);
+        match guard.as_mut() {
+            Some(handle) => {
+                handle.alive.load(Ordering::SeqCst)
+                    && handle.child.try_wait().ok().flatten().is_none()
+            }
+            None => false,
+        }
+    }
+
     pub fn respond(&self, id: &str, result: Option<Value>, error: Option<String>) {
         let guard = lock(&self.sidecar);
         let Some(handle) = guard.as_ref() else {

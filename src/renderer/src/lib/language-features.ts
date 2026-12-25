@@ -1,7 +1,7 @@
 import type { ExtensionLanguageRequest, LanguageProviderKind } from '@shared/types'
 import { getActiveEditor } from '../monaco/editor-ref'
 import { getModel } from '../monaco/model-registry'
-import { monaco } from '../monaco/setup'
+import { monaco } from '../monaco/runtime'
 import { notify } from '../stores/notifications'
 import { promptDialog, useUiStore } from '../stores/ui'
 import { useFilesStore } from '../stores/files'

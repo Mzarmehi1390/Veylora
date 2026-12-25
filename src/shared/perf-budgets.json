@@ -1,0 +1,15 @@
+{
+  "coldStartMs": 2500,
+  "idleMemoryMb": 260,
+  "installerSizeMb": 80,
+  "rendererInitialJsKb": 1600,
+  "largeFileOpenMs": 400,
+  "workspaceSearchMs": 600,
+  "workload": {
+    "largeFileMb": 5,
+    "largeFileLines": 120000,
+    "workspaceFiles": 1500,
+    "workspaceFileLines": 60,
+    "searchQuery": "needleToken"
+  }
+}

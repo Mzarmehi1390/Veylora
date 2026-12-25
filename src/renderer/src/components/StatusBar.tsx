@@ -8,6 +8,7 @@ import { useGitStore } from '../stores/git'
 import { useLayoutStore } from '../stores/layout'
 import { useProblemsStore } from '../stores/problems'
 import { useSettingsStore } from '../stores/settings'
+import { useUiStore } from '../stores/ui'
 import { useWorkspaceStore } from '../stores/workspace'
 import { Icon } from './Icon'
 
@@ -115,6 +116,14 @@ export function StatusBar() {
             {item.text}
           </button>
         ))}
+
+      <button
+        className="status-item"
+        title="Performance & Diagnostics"
+        onClick={() => useUiStore.getState().openDiagnostics()}
+      >
+        <Icon name="codicon-dashboard" />
+      </button>
 
       <button className="status-item" title="Veylora AI" onClick={() => setSidebarView('ai')}>
         <span className={`status-dot`} style={ai.provider === 'none' ? { background: 'var(--text-faint)', boxShadow: 'none' } : undefined} />

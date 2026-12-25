@@ -1,5 +1,5 @@
 import type { ExtensionThemeContribution } from '@shared/types'
-import { monaco } from './setup'
+import { monaco } from './runtime'
 
 interface RegisteredTheme {
   contribution: ExtensionThemeContribution

@@ -283,6 +283,10 @@ impl TerminalManager {
         }
     }
 
+    pub fn count(&self) -> usize {
+        self.sessions.len()
+    }
+
     pub fn kill(&mut self, id: &str) {
         if let Some(session) = self.sessions.remove(id) {
             session.flow.close();

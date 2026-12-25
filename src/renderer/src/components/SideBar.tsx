@@ -1,16 +1,26 @@
+import { lazy, Suspense } from 'react'
 import { useGitStore } from '../stores/git'
 import { useExtensionViewsStore } from '../stores/extension-views'
 import { useLayoutStore, type BuiltinSidebarView, type SidebarView } from '../stores/layout'
 import { useAiStore } from '../stores/ai'
 import { Icon } from './Icon'
-import { AiView } from './AiView'
 import { ExplorerView } from './ExplorerView'
-import { ExtensionViews } from './ExtensionViews'
-import { ExtensionsView } from './ExtensionsView'
-import { RunView } from './RunView'
-import { SearchView } from './SearchView'
-import { SettingsView } from './SettingsView'
-import { SourceControlView } from './SourceControlView'
+
+const SearchView = lazy(() => import('./SearchView').then((module) => ({ default: module.SearchView })))
+const SourceControlView = lazy(() =>
+  import('./SourceControlView').then((module) => ({ default: module.SourceControlView })),
+)
+const RunView = lazy(() => import('./RunView').then((module) => ({ default: module.RunView })))
+const ExtensionsView = lazy(() =>
+  import('./ExtensionsView').then((module) => ({ default: module.ExtensionsView })),
+)
+const AiView = lazy(() => import('./AiView').then((module) => ({ default: module.AiView })))
+const SettingsView = lazy(() =>
+  import('./SettingsView').then((module) => ({ default: module.SettingsView })),
+)
+const ExtensionViews = lazy(() =>
+  import('./ExtensionViews').then((module) => ({ default: module.ExtensionViews })),
+)
 
 const TITLES: Partial<Record<BuiltinSidebarView, string>> = {
   explorer: 'Explorer',
@@ -63,14 +73,16 @@ export function SideBar({ width }: { width: number }) {
         </div>
       </div>
       <div className="sidebar-content">
-        {view === 'explorer' ? <ExplorerView /> : null}
-        {view === 'search' ? <SearchView /> : null}
-        {view === 'scm' ? <SourceControlView /> : null}
-        {view === 'run' ? <RunView /> : null}
-        {view === 'extensions' ? <ExtensionsView /> : null}
-        {view === 'ai' ? <AiView /> : null}
-        {view === 'settings' ? <SettingsView /> : null}
-        {view.startsWith('ext:') ? <ExtensionViews containerId={view.slice('ext:'.length)} /> : null}
+        <Suspense fallback={null}>
+          {view === 'explorer' ? <ExplorerView /> : null}
+          {view === 'search' ? <SearchView /> : null}
+          {view === 'scm' ? <SourceControlView /> : null}
+          {view === 'run' ? <RunView /> : null}
+          {view === 'extensions' ? <ExtensionsView /> : null}
+          {view === 'ai' ? <AiView /> : null}
+          {view === 'settings' ? <SettingsView /> : null}
+          {view.startsWith('ext:') ? <ExtensionViews containerId={view.slice('ext:'.length)} /> : null}
+        </Suspense>
       </div>
     </aside>
   )

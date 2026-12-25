@@ -2,7 +2,7 @@ import { LANGUAGE_NAMES } from '@shared/language'
 import type { TestItemSnapshot, ThemeId } from '@shared/types'
 import { getActiveEditor, revealLine } from '../monaco/editor-ref'
 import { getModel } from '../monaco/model-registry'
-import { monaco } from '../monaco/setup'
+import { monaco } from '../monaco/runtime'
 import {
   closeAllTabs,
   closeTab,

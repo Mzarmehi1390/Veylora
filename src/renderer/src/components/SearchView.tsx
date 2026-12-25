@@ -3,6 +3,7 @@ import type { SearchResponse } from '@shared/types'
 import { fileVisual } from '../lib/file-icons'
 import { dirname, relativePath } from '../lib/path'
 import { openPath } from '../lib/actions'
+import { recordPerformanceMetrics } from '../lib/performance'
 import { notify } from '../stores/notifications'
 import { confirmDialog } from '../stores/ui'
 import { useWorkspaceStore } from '../stores/workspace'
@@ -42,7 +43,14 @@ export function SearchView() {
         exclude,
         maxResults: 1500,
       })
-      if (token.current === current) setResults(response)
+      if (token.current === current) {
+        setResults(response)
+        recordPerformanceMetrics({
+          workspaceSearchMs: response.tookMs,
+          workspaceSearchFiles: response.totalFiles,
+          workspaceSearchMatches: response.totalMatches,
+        })
+      }
     } catch (caught) {
       if (token.current === current) {
         setError(caught instanceof Error ? caught.message : String(caught))

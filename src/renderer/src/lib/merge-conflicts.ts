@@ -1,5 +1,5 @@
 import { getActiveEditor } from '../monaco/editor-ref'
-import { monaco } from '../monaco/setup'
+import { monaco } from '../monaco/runtime'
 import { notify } from '../stores/notifications'
 import {
   conflictAtLine,

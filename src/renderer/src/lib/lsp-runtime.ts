@@ -1,6 +1,6 @@
 import type { LspDiagnosticEvent } from '@shared/types'
 import { allModels, getModel } from '../monaco/model-registry'
-import { monaco } from '../monaco/setup'
+import { monaco } from '../monaco/runtime'
 import { logOutput } from '../stores/output'
 import { useLspStore } from '../stores/lsp'
 import { applyWorkspaceEntries, mapCompletionKind } from './language-features'

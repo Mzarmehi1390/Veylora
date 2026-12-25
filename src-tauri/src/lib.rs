@@ -10,6 +10,7 @@ mod index;
 mod json_store;
 mod jsonc;
 mod lsp;
+mod perf;
 mod search;
 mod settings;
 mod state;
@@ -21,6 +22,7 @@ mod workspace;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    perf::mark_process_start();
     let mut builder = tauri::Builder::default();
 
     // The single-instance plugin must be registered first so a second launch
@@ -176,6 +178,10 @@ pub fn run() {
             commands::tests_resolve,
             commands::tests_refresh,
             commands::tests_cancel,
+            commands::perf_snapshot,
+            commands::perf_mark,
+            commands::perf_interactive,
+            commands::perf_report_metrics,
         ])
         .build(tauri::generate_context!())
         .expect("error while building Veylora");

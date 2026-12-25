@@ -1,4 +1,8 @@
 import type {
+  PerfMetrics,
+  PerfSnapshot,
+} from './perf'
+import type {
   AiRequest,
   AppInfo,
   Bootstrap,
@@ -257,5 +261,11 @@ export interface VeyloraApi {
     refresh(controllerId?: string): Promise<void>
     cancel(runId: string): void
     onEvent(cb: (event: TestEvent) => void): Unsubscribe
+  }
+  performance: {
+    snapshot(): Promise<PerfSnapshot>
+    mark(name: string, rendererMs?: number): void
+    interactive(rendererReadyMs: number): void
+    reportMetrics(metrics: PerfMetrics): void
   }
 }

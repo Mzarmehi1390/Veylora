@@ -11,6 +11,8 @@ import {
   openModel,
   rekeyModel,
 } from '../monaco/model-registry'
+import { loadMonaco } from '../monaco/runtime'
+import { recordPerformanceMetrics } from '../lib/performance'
 import { useWorkspaceStore } from './workspace'
 import { notify } from './notifications'
 import { useWebviewsStore } from './webviews'
@@ -147,6 +149,7 @@ export const useFilesStore = create<FilesState>((set, get) => ({
       let kind: FileKind = 'text'
 
       if (!model) {
+        const openStartedAt = performance.now()
         const file = await window.veylora.fs.readFile(path)
         if (file.tooLarge) {
           notify.error(`${name} is too large to open (${(file.size / 1024 / 1024).toFixed(1)} MB).`)
@@ -155,7 +158,15 @@ export const useFilesStore = create<FilesState>((set, get) => ({
         if (file.binary) {
           kind = 'binary'
         } else {
+          await loadMonaco()
           openModel(path, file.content, language)
+          if (file.size >= 1024 * 1024) {
+            recordPerformanceMetrics({
+              largeFileOpenMs: Math.round((performance.now() - openStartedAt) * 10) / 10,
+              largeFileSizeMb: Math.round((file.size / (1024 * 1024)) * 100) / 100,
+              largeFilePath: path,
+            })
+          }
         }
         meta = { eol: file.eol, bom: file.bom, mtime: file.mtime, size: file.size }
       }
@@ -184,6 +195,7 @@ export const useFilesStore = create<FilesState>((set, get) => ({
   },
 
   async newUntitled() {
+    await loadMonaco()
     untitledCounter += 1
     const path = `untitled:Untitled-${untitledCounter}`
     openModel(path, '', 'plaintext')
@@ -443,6 +455,7 @@ export const useFilesStore = create<FilesState>((set, get) => ({
   },
 
   async openDiff(path, staged = false) {
+    await loadMonaco()
     try {
       const diff = await window.veylora.git.diff(path, staged)
       set({ diff: { ...diff, staged } })
@@ -452,6 +465,7 @@ export const useFilesStore = create<FilesState>((set, get) => ({
   },
 
   async openCommitDiff(hash, path, label) {
+    await loadMonaco()
     try {
       const diff = await window.veylora.git.commitFileDiff(hash, path)
       set({ diff: { ...diff, staged: false, label: label ?? `Commit ${hash.slice(0, 7)}` } })
@@ -461,6 +475,7 @@ export const useFilesStore = create<FilesState>((set, get) => ({
   },
 
   async openTextDiff(path, original, label) {
+    await loadMonaco()
     let modified = getModel(path)?.getValue()
     if (modified === undefined) {
       const file = await window.veylora.fs.readFile(path).catch(() => null)

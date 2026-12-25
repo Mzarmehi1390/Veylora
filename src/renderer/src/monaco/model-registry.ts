@@ -1,5 +1,5 @@
 import type * as monaco from 'monaco-editor'
-import { monaco as monacoApi } from '../monaco/setup'
+import { monaco as monacoApi } from './runtime'
 
 interface ModelEntry {
   model: monaco.editor.ITextModel

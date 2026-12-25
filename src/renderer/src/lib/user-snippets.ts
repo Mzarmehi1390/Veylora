@@ -1,7 +1,7 @@
-import { monaco } from '../monaco/setup'
+import { monaco } from '../monaco/runtime'
 import { useWorkspaceStore } from '../stores/workspace'
 import { parseJsonc } from './debug-config'
-import { resolveSnippetVariables } from './extension-runtime'
+import { resolveSnippetVariables } from './snippet-variables'
 import { joinPath } from './path'
 
 /**

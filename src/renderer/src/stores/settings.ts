@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { DEFAULT_SETTINGS } from '@shared/defaults'
 import type { Settings, ThemeId } from '@shared/types'
-import { monaco } from '../monaco/setup'
+import { monaco } from '../monaco/runtime'
 import { applyExtensionTheme, clearExtensionWorkbenchColors } from '../monaco/theme-registry'
 
 interface SettingsState {
@@ -37,6 +37,15 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
     await get().update({ theme, extensionTheme: '' })
   },
 }))
+
+/** Re-applies the active theme once Monaco has finished loading. */
+export function syncMonacoTheme(): void {
+  try {
+    applySettings(useSettingsStore.getState().settings)
+  } catch {
+    /* Ignore: Monaco is still not ready. */
+  }
+}
 
 function applySettings(settings: Settings): void {
   const root = document.documentElement

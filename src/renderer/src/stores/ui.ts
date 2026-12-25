@@ -48,6 +48,7 @@ interface UiState {
   modal: ModalConfig | null
   aboutOpen: boolean
   shortcutsOpen: boolean
+  diagnosticsOpen: boolean
   openQuickPick(config: QuickPickConfig): void
   closeQuickPick(): void
   resolveQuickPick(item: QuickPickItem | null): void
@@ -57,6 +58,8 @@ interface UiState {
   closeAbout(): void
   openShortcuts(): void
   closeShortcuts(): void
+  openDiagnostics(): void
+  closeDiagnostics(): void
   resolveModal(result: string | boolean | null): void
 }
 
@@ -68,6 +71,7 @@ export const useUiStore = create<UiState>((set, get) => ({
   modal: null,
   aboutOpen: false,
   shortcutsOpen: false,
+  diagnosticsOpen: false,
   openQuickPick(config) {
     set({ quickPick: config })
   },
@@ -98,6 +102,12 @@ export const useUiStore = create<UiState>((set, get) => ({
   },
   closeShortcuts() {
     set({ shortcutsOpen: false })
+  },
+  openDiagnostics() {
+    set({ diagnosticsOpen: true })
+  },
+  closeDiagnostics() {
+    set({ diagnosticsOpen: false })
   },
   resolveModal(result) {
     set({ modal: null })

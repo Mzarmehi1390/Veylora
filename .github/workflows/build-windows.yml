@@ -54,6 +54,9 @@ jobs:
           }
           exit $code
 
+      - name: Check performance budgets
+        run: node scripts/check-budgets.mjs --require-installer
+
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
