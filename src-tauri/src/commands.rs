@@ -11,7 +11,9 @@ use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 
 use crate::fs_ops::{self, BinaryResult, FileEntry, FileStat, ReadFileResult, WriteResult};
+use crate::index::WorkspaceIndex;
 use crate::json_store::write_json;
+use crate::search::{self, ReplaceResponse, SearchOptions, SearchResponse};
 use crate::settings::{SettingsScopeInfo, SettingsStore};
 use crate::state::AppState;
 use crate::window_state::{self, WindowState};
@@ -54,6 +56,8 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         settings: Mutex::new(settings),
         launch_folder: Mutex::new(launch_folder),
         zoom_level: Mutex::new(0.0),
+        index: WorkspaceIndex::new(),
+        watcher: Mutex::new(None),
     });
 
     create_main_window(app, width, height, position_x, position_y, maximized)?;
@@ -233,6 +237,14 @@ fn emit_workspace(app: &AppHandle, root: Option<&str>) {
 
 fn lock_error(context: &str) -> String {
     format!("{context} is unavailable.")
+}
+
+fn stop_workspace_watching(state: &State<'_, AppState>) {
+    if let Ok(mut guard) = state.watcher.lock() {
+        if let Some(watcher) = guard.take() {
+            watcher.stop();
+        }
+    }
 }
 
 fn file_path_string(path: Option<tauri_plugin_dialog::FilePath>) -> Option<String> {
@@ -526,6 +538,13 @@ pub async fn workspace_open(
     };
     emit_workspace(&app, Some(&info.root));
 
+    stop_workspace_watching(&state);
+    state.index.reset(Some(info.root.clone()));
+    let started_watcher = crate::watcher::start(&app, &info.root);
+    if let Ok(mut guard) = state.watcher.lock() {
+        *guard = started_watcher;
+    }
+
     let settings = {
         let mut store = state
             .settings
@@ -548,6 +567,8 @@ pub async fn workspace_close(app: AppHandle, state: State<'_, AppState>) -> Resu
         workspace.close();
     }
     emit_workspace(&app, None);
+    stop_workspace_watching(&state);
+    state.index.reset(None);
 
     let settings = {
         let mut store = state
@@ -591,6 +612,21 @@ pub async fn workspace_remove_recent(
 
 #[tauri::command]
 pub async fn workspace_list_files(state: State<'_, AppState>) -> Result<Vec<String>, String> {
+    let index = state.index.clone();
+    tauri::async_runtime::spawn_blocking(move || index.list_files())
+        .await
+        .map_err(|error| error.to_string())
+}
+
+/* -------------------------------------------------------------------------- */
+/* Search                                                                     */
+/* -------------------------------------------------------------------------- */
+
+#[tauri::command]
+pub async fn search_run(
+    state: State<'_, AppState>,
+    options: SearchOptions,
+) -> Result<SearchResponse, String> {
     let root = {
         let workspace = state
             .workspace
@@ -599,9 +635,31 @@ pub async fn workspace_list_files(state: State<'_, AppState>) -> Result<Vec<Stri
         workspace.root()
     };
     let Some(root) = root else {
-        return Ok(Vec::new());
+        return Ok(search::empty_response());
     };
-    Ok(fs_ops::list_files(&root))
+    tauri::async_runtime::spawn_blocking(move || search::search(&root, &options))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn search_replace_all(
+    state: State<'_, AppState>,
+    options: SearchOptions,
+) -> Result<ReplaceResponse, String> {
+    let root = {
+        let workspace = state
+            .workspace
+            .lock()
+            .map_err(|_| lock_error("Workspace state"))?;
+        workspace.root()
+    };
+    let Some(root) = root else {
+        return Ok(search::empty_replace_response());
+    };
+    tauri::async_runtime::spawn_blocking(move || search::replace_all(&root, &options))
+        .await
+        .map_err(|error| error.to_string())?
 }
 
 /* -------------------------------------------------------------------------- */
@@ -644,23 +702,35 @@ pub async fn fs_write_file(
 }
 
 #[tauri::command]
-pub async fn fs_create_file(path: String, content: Option<String>) -> Result<(), String> {
-    fs_ops::create_file(&path, &content.unwrap_or_default())
+pub async fn fs_create_file(
+    state: State<'_, AppState>,
+    path: String,
+    content: Option<String>,
+) -> Result<(), String> {
+    fs_ops::create_file(&path, &content.unwrap_or_default())?;
+    state.index.apply_paths(&[path]);
+    Ok(())
 }
 
 #[tauri::command]
-pub async fn fs_create_dir(path: String) -> Result<(), String> {
-    fs_ops::create_dir(&path)
+pub async fn fs_create_dir(state: State<'_, AppState>, path: String) -> Result<(), String> {
+    fs_ops::create_dir(&path)?;
+    state.index.apply_paths(&[path]);
+    Ok(())
 }
 
 #[tauri::command]
-pub async fn fs_rename(from: String, to: String) -> Result<(), String> {
-    fs_ops::rename(&from, &to)
+pub async fn fs_rename(state: State<'_, AppState>, from: String, to: String) -> Result<(), String> {
+    fs_ops::rename(&from, &to)?;
+    state.index.apply_paths(&[from, to]);
+    Ok(())
 }
 
 #[tauri::command]
-pub async fn fs_delete(path: String) -> Result<(), String> {
-    fs_ops::delete(&path)
+pub async fn fs_delete(state: State<'_, AppState>, path: String) -> Result<(), String> {
+    fs_ops::delete(&path)?;
+    state.index.apply_paths(&[path]);
+    Ok(())
 }
 
 #[tauri::command]

@@ -204,8 +204,8 @@ const api: VeyloraApi = {
   },
 
   search: {
-    search: () => notAvailable('Workspace search'),
-    replaceAll: () => notAvailable('Workspace search'),
+    search: (options) => invoke('search_run', { options }),
+    replaceAll: (options) => invoke('search_replace_all', { options }),
   },
 
   git: {

@@ -1,8 +1,11 @@
 mod commands;
 mod fs_ops;
+mod index;
 mod json_store;
+mod search;
 mod settings;
 mod state;
+mod watcher;
 mod window_state;
 mod workspace;
 
@@ -53,6 +56,8 @@ pub fn run() {
             commands::workspace_recent,
             commands::workspace_remove_recent,
             commands::workspace_list_files,
+            commands::search_run,
+            commands::search_replace_all,
             commands::fs_read_dir,
             commands::fs_read_file,
             commands::fs_read_binary,

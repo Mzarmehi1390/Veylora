@@ -1,8 +1,10 @@
 use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
+use crate::index::WorkspaceIndex;
 use crate::settings::SettingsStore;
+use crate::watcher::WorkspaceWatcher;
 use crate::window_state::WindowState;
 use crate::workspace::WorkspaceStore;
 
@@ -18,4 +20,8 @@ pub struct AppState {
     pub settings: Mutex<SettingsStore>,
     pub launch_folder: Mutex<Option<String>>,
     pub zoom_level: Mutex<f64>,
+    /// Incremental quick-open index of the open workspace.
+    pub index: Arc<WorkspaceIndex>,
+    /// Recursive file watcher of the open workspace.
+    pub watcher: Mutex<Option<WorkspaceWatcher>>,
 }
