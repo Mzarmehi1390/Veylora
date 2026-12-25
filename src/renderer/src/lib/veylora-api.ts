@@ -35,6 +35,9 @@ import type {
   LocalHistoryEntry,
   LspDiagnosticEvent,
   LspServerStatus,
+  RemoteProfile,
+  RemoteProfileInput,
+  RemoteStatus,
   TaskDefinition,
   TaskEvent,
   TaskRunInfo,
@@ -225,6 +228,19 @@ const api: VeyloraApi = {
     removeRecent: (path) => invoke<void>('workspace_remove_recent', { folderPath: path }),
     listFiles: () => invoke<string[]>('workspace_list_files'),
     onChanged: (cb) => subscribe<string | null>('workspace:changed', cb),
+  },
+
+  remote: {
+    profiles: () => invoke<RemoteProfile[]>('remote_profiles'),
+    saveProfile: (profile: RemoteProfileInput) =>
+      invoke<RemoteProfile>('remote_save_profile', { profile }),
+    deleteProfile: (id) => invoke<void>('remote_delete_profile', { id }),
+    connect: (profileId, path) =>
+      invoke<string>('remote_connect', { profileId, path: path ?? null }),
+    disconnect: () => invoke<void>('remote_disconnect'),
+    status: () => invoke<RemoteStatus>('remote_status'),
+    reconnect: () => invoke<RemoteStatus>('remote_reconnect'),
+    onStatus: (cb) => subscribe<RemoteStatus>('remote:status', cb),
   },
 
   fs: {

@@ -9,6 +9,7 @@ use crate::history::LocalHistoryService;
 use crate::index::WorkspaceIndex;
 use crate::lsp::LspService;
 use crate::perf::PerfService;
+use crate::remote::RemoteService;
 use crate::settings::SettingsStore;
 use crate::tasks::TasksService;
 use crate::terminal::TerminalManager;
@@ -48,4 +49,6 @@ pub struct AppState {
     pub extensions: Arc<ExtensionsService>,
     /// Startup timings, memory diagnostics and benchmark mode.
     pub perf: Arc<PerfService>,
+    /// SSH profiles, the active remote session and automatic reconnect.
+    pub remote: Arc<RemoteService>,
 }

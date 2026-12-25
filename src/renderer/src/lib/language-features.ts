@@ -1,6 +1,6 @@
 import type { ExtensionLanguageRequest, LanguageProviderKind } from '@shared/types'
 import { getActiveEditor } from '../monaco/editor-ref'
-import { getModel } from '../monaco/model-registry'
+import { getModel, pathForModel } from '../monaco/model-registry'
 import { monaco } from '../monaco/runtime'
 import type * as Monaco from 'monaco-editor'
 import { notify } from '../stores/notifications'
@@ -523,7 +523,7 @@ function requestPayload(
   return {
     kind,
     languageId: model.getLanguageId(),
-    path: uri.scheme === 'file' ? uri.fsPath : uri.toString(),
+    path: pathForModel(model) ?? (uri.scheme === 'file' ? uri.fsPath : uri.toString()),
     text: model.getValue(),
     line: position.lineNumber - 1,
     column: position.column - 1,
@@ -690,7 +690,7 @@ async function lspRequest(
     return await window.veylora.lsp.request({
       language: model.getLanguageId(),
       method,
-      path: model.uri.fsPath,
+      path: pathForModel(model) ?? model.uri.fsPath,
       params: { textDocument: { uri: model.uri.toString() }, ...params },
     })
   } catch {

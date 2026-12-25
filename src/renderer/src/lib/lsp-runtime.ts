@@ -1,5 +1,5 @@
 import type { LspDiagnosticEvent } from '@shared/types'
-import { allModels, getModel } from '../monaco/model-registry'
+import { allModels, getModel, pathForModel } from '../monaco/model-registry'
 import { monaco } from '../monaco/runtime'
 import type * as Monaco from 'monaco-editor'
 import { logOutput } from '../stores/output'
@@ -56,6 +56,7 @@ interface LspLocation {
 let initialized = false
 const enabledLanguages = new Set<string>()
 const openedModels = new Set<string>()
+const contentSubscriptions = new Map<string, Monaco.IDisposable>()
 const debounceTimers = new Map<string, ReturnType<typeof setTimeout>>()
 const providerDisposables: Monaco.IDisposable[] = []
 const loggedStatus = new Map<string, string>()
@@ -102,6 +103,8 @@ export function initLspRuntime(): () => void {
     }
     for (const timer of debounceTimers.values()) clearTimeout(timer)
     debounceTimers.clear()
+    for (const subscription of contentSubscriptions.values()) subscription.dispose()
+    contentSubscriptions.clear()
     openedModels.clear()
     enabledLanguages.clear()
     initialized = false
@@ -128,13 +131,13 @@ async function refreshLanguages(): Promise<void> {
 /* ------------------------------------------------------------------ */
 
 function trackModel(model: Monaco.editor.ITextModel): void {
-  if (model.uri.scheme !== 'file') return
+  const filePath = pathForModel(model) ?? (model.uri.scheme === 'file' ? model.uri.fsPath : null)
+  if (!filePath) return
   const language = model.getLanguageId()
   if (!enabledLanguages.has(language)) return
   const uri = model.uri.toString()
-  if (openedModels.has(uri)) return
-  openedModels.add(uri)
-  const filePath = model.uri.fsPath
+  if (openedModels.has(filePath)) return
+  openedModels.add(filePath)
   void window.veylora.lsp.notify({
     language,
     method: 'textDocument/didOpen',
@@ -144,12 +147,12 @@ function trackModel(model: Monaco.editor.ITextModel): void {
     },
   })
   const contentSubscription = model.onDidChangeContent(() => {
-    const existing = debounceTimers.get(uri)
+    const existing = debounceTimers.get(filePath)
     if (existing) clearTimeout(existing)
     debounceTimers.set(
-      uri,
+      filePath,
       setTimeout(() => {
-        debounceTimers.delete(uri)
+        debounceTimers.delete(filePath)
         if (model.isDisposed()) return
         void window.veylora.lsp.notify({
           language,
@@ -163,16 +166,28 @@ function trackModel(model: Monaco.editor.ITextModel): void {
       }, 220),
     )
   })
+  contentSubscriptions.set(filePath, contentSubscription)
   model.onWillDispose(() => {
     contentSubscription.dispose()
-    const timer = debounceTimers.get(uri)
+    contentSubscriptions.delete(filePath)
+    const timer = debounceTimers.get(filePath)
     if (timer) {
       clearTimeout(timer)
-      debounceTimers.delete(uri)
+      debounceTimers.delete(filePath)
     }
-    openedModels.delete(uri)
+    openedModels.delete(filePath)
     void window.veylora.lsp.notify({ language, method: 'textDocument/didClose', path: filePath, params: { textDocument: { uri } } })
   })
+}
+
+/** Re-opens every tracked document after an SSH connection is restored. */
+export function reconnectLspRuntime(): void {
+  for (const subscription of contentSubscriptions.values()) subscription.dispose()
+  contentSubscriptions.clear()
+  for (const timer of debounceTimers.values()) clearTimeout(timer)
+  debounceTimers.clear()
+  openedModels.clear()
+  for (const { model } of allModels()) trackModel(model)
 }
 
 /** Called after a document is written to disk so servers can revalidate. */
@@ -246,10 +261,11 @@ function documentationOf(value: unknown): string | undefined {
 
 function request(model: Monaco.editor.ITextModel, method: string, params: Record<string, unknown>): Promise<unknown> {
   if (model.getValueLength() > 800_000) return Promise.resolve(null)
+  const filePath = pathForModel(model) ?? model.uri.fsPath
   return window.veylora.lsp.request({
     language: model.getLanguageId(),
     method,
-    path: model.uri.fsPath,
+    path: filePath,
     params: { textDocument: { uri: model.uri.toString() }, ...params },
   })
 }
@@ -340,7 +356,8 @@ function registerProviders(language: string): void {
             const target = location.targetUri ?? location.uri
             const range = location.targetSelectionRange ?? location.targetRange ?? location.range
             if (!target || !range) return null
-            return { uri: monaco.Uri.parse(target), range: toRange(lspRangeToSerialized(range)) }
+            const mapped = uriToPath(target)
+            return { uri: mapped ? monaco.Uri.file(mapped) : monaco.Uri.parse(target), range: toRange(lspRangeToSerialized(range)) }
           })
           .filter(Boolean) as Monaco.languages.Location[]
       },
@@ -360,7 +377,8 @@ function registerProviders(language: string): void {
             const target = location.uri ?? location.targetUri
             const range = location.range ?? location.targetSelectionRange
             if (!target || !range) return null
-            return { uri: monaco.Uri.parse(target), range: toRange(lspRangeToSerialized(range)) }
+            const mapped = uriToPath(target)
+            return { uri: mapped ? monaco.Uri.file(mapped) : monaco.Uri.parse(target), range: toRange(lspRangeToSerialized(range)) }
           })
           .filter(Boolean) as Monaco.languages.Location[]
       },
@@ -641,11 +659,14 @@ function registerProviders(language: string): void {
           | null
         if (!Array.isArray(result)) return { links: [], dispose: () => undefined }
         return {
-          links: result.map((item) => ({
-            range: toRange(lspRangeToSerialized(item.range)),
-            url: item.target ? monaco.Uri.parse(item.target) : undefined,
-            tooltip: item.tooltip,
-          })),
+          links: result.map((item) => {
+            const mapped = item.target ? uriToPath(item.target) : null
+            return {
+              range: toRange(lspRangeToSerialized(item.range)),
+              url: item.target ? (mapped ? monaco.Uri.file(mapped) : monaco.Uri.parse(item.target)) : undefined,
+              tooltip: item.tooltip,
+            }
+          }),
           dispose: () => undefined,
         }
       },

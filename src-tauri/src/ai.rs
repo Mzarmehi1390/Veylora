@@ -310,6 +310,11 @@ pub fn run_command(root: Option<&str>, command: &str, cwd: Option<&str>) -> Resu
     if line.is_empty() {
         return Err("The command is empty.".to_string());
     }
+    if let Some(root) = root {
+        if crate::remote::is_virtual(root) {
+            return crate::remote::run_shell(root, line, cwd);
+        }
+    }
     let base = match root {
         Some(root) => PathBuf::from(root),
         None => std::env::current_dir().unwrap_or_default(),

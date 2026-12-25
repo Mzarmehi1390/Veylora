@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { AppInfo } from '@shared/types'
 import { openFileDialog, openFolderDialog, openFolder, newUntitledFile } from '../lib/actions'
 import { showCommandPalette, showQuickOpen } from '../lib/commands'
+import { useLayoutStore } from '../stores/layout'
 import { useWorkspaceStore } from '../stores/workspace'
 import { Icon } from './Icon'
 
@@ -45,6 +46,9 @@ export function Welcome() {
           </button>
           <button className="btn" onClick={() => void openFolderDialog()}>
             <Icon name="codicon-folder-opened" /> Open Folder
+          </button>
+          <button className="btn" onClick={() => useLayoutStore.getState().setSidebarView('remote')}>
+            <Icon name="codicon-remote" /> Remote SSH
           </button>
           <button className="btn ghost" onClick={showCommandPalette}>
             <Icon name="codicon-command-palette" /> Commands

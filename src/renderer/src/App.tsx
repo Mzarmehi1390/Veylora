@@ -18,6 +18,7 @@ import { Toasts } from './components/Toasts'
 import { logOutput } from './stores/output'
 import { useFilesStore } from './stores/files'
 import { useLayoutStore } from './stores/layout'
+import { initRemoteRuntime } from './stores/remote'
 import { useUiStore } from './stores/ui'
 import { useWorkspaceStore } from './stores/workspace'
 
@@ -57,8 +58,12 @@ export function App() {
       .init()
       .then(() => markRenderer('workspace:ready', performance.now()))
     const disposeKeys = installKeybindings()
+    const disposeRemote = initRemoteRuntime()
     logOutput('Veylora is ready. Open a folder to get started.')
-    return () => disposeKeys()
+    return () => {
+      disposeKeys()
+      disposeRemote()
+    }
   }, [])
 
   useEffect(() => {

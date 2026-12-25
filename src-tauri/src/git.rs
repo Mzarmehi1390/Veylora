@@ -153,6 +153,32 @@ impl GitError {
 }
 
 fn git<S: AsRef<OsStr>>(root: &str, args: &[S]) -> Result<GitOutput, GitError> {
+    if crate::remote::is_virtual(root) {
+        let args: Vec<String> = args
+            .iter()
+            .map(|arg| arg.as_ref().to_string_lossy().to_string())
+            .collect();
+        return match crate::remote::git_command_output(root, &args) {
+            Ok((0, stdout, stderr)) => Ok(GitOutput { stdout, stderr }),
+            Ok((code, stdout, stderr)) => {
+                let message = if stderr.is_empty() {
+                    format!("git exited with code {code}")
+                } else {
+                    stderr.clone()
+                };
+                Err(GitError {
+                    message,
+                    stdout,
+                    stderr,
+                })
+            }
+            Err(message) => Err(GitError {
+                message: message.clone(),
+                stdout: String::new(),
+                stderr: message,
+            }),
+        };
+    }
     let mut command = Command::new("git");
     command
         .args(args)
@@ -307,9 +333,19 @@ pub fn diff(root: Option<&str>, file_path: &str, staged: bool) -> Result<GitDiff
         } else {
             String::new()
         };
-        modified = std::fs::read(file_path)
-            .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
-            .unwrap_or_default();
+        modified = if crate::remote::is_virtual(file_path) {
+            crate::remote::read_remote_raw(file_path)
+                .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
+                .unwrap_or_default()
+        } else if crate::remote::is_virtual(root) {
+            crate::remote::read_remote_raw(&join_root(root, &rel))
+                .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
+                .unwrap_or_default()
+        } else {
+            std::fs::read(file_path)
+                .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
+                .unwrap_or_default()
+        };
     }
 
     Ok(GitDiff {
@@ -373,15 +409,24 @@ pub fn discard(root: Option<&str>, paths: &[String]) -> Result<(), String> {
             .map(|output| output.stdout.starts_with("??"))
             .unwrap_or(false);
         if untracked {
-            let path = Path::new(file_path);
-            let removal = if path.is_dir() {
-                std::fs::remove_dir_all(path)
+            if crate::remote::is_virtual(root) {
+                let target = if crate::remote::is_virtual(file_path) {
+                    file_path.clone()
+                } else {
+                    join_root(root, &rel)
+                };
+                crate::remote::delete_remote_path(&target)?;
             } else {
-                std::fs::remove_file(path)
-            };
-            if let Err(error) = removal {
-                if error.kind() != std::io::ErrorKind::NotFound {
-                    return Err(error.to_string());
+                let path = Path::new(file_path);
+                let removal = if path.is_dir() {
+                    std::fs::remove_dir_all(path)
+                } else {
+                    std::fs::remove_file(path)
+                };
+                if let Err(error) = removal {
+                    if error.kind() != std::io::ErrorKind::NotFound {
+                        return Err(error.to_string());
+                    }
                 }
             }
         } else if git(root, &["restore", "--worktree", "--", rel.as_str()]).is_err() {
@@ -949,6 +994,14 @@ fn normalize(text: &str) -> String {
 }
 
 fn join_root(root: &str, relative: &str) -> String {
+    if crate::remote::is_virtual(root) {
+        let base = root.trim_end_matches('/');
+        let rel = relative.trim_start_matches(['/', '\\']).replace('\\', "/");
+        if rel.is_empty() {
+            return root.to_string();
+        }
+        return format!("{base}/{rel}");
+    }
     Path::new(root)
         .join(relative)
         .to_string_lossy()

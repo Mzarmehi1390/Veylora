@@ -11,6 +11,7 @@ mod json_store;
 mod jsonc;
 mod lsp;
 mod perf;
+mod remote;
 mod search;
 mod settings;
 mod state;
@@ -68,6 +69,13 @@ pub fn run() {
             commands::workspace_recent,
             commands::workspace_remove_recent,
             commands::workspace_list_files,
+            commands::remote_profiles,
+            commands::remote_save_profile,
+            commands::remote_delete_profile,
+            commands::remote_connect,
+            commands::remote_disconnect,
+            commands::remote_status,
+            commands::remote_reconnect,
             commands::search_run,
             commands::search_replace_all,
             commands::fs_read_dir,

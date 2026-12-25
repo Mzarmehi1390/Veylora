@@ -318,19 +318,39 @@ pub fn create(
         profile_id,
     } = options;
 
-    let spec = match shell
-        .as_deref()
-        .map(str::trim)
-        .filter(|shell| !shell.is_empty())
-    {
-        Some(shell) => ShellSpec {
-            file: shell.to_string(),
-            args: args.unwrap_or_default(),
-            name: name
-                .filter(|value| !value.is_empty())
-                .unwrap_or_else(|| basename(shell)),
-        },
-        None => detect_shell(),
+    let is_remote = crate::remote::is_virtual(&cwd);
+    let (spec, cwd, remote_env, shell_label) = if is_remote {
+        let remote = crate::remote::terminal_spec(&cwd).ok_or_else(|| {
+            "The SSH profile for this remote workspace is unavailable.".to_string()
+        })?;
+        (
+            ShellSpec {
+                file: remote.file,
+                args: remote.args,
+                name: remote.name,
+            },
+            remote.remote_cwd,
+            remote.env,
+            remote.shell_label,
+        )
+    } else {
+        let spec = match shell
+            .as_deref()
+            .map(str::trim)
+            .filter(|shell| !shell.is_empty())
+        {
+            Some(shell) => ShellSpec {
+                file: shell.to_string(),
+                args: args.unwrap_or_default(),
+                name: name
+                    .filter(|value| !value.is_empty())
+                    .unwrap_or_else(|| basename(shell)),
+            },
+            None => detect_shell(),
+        };
+        let label = spec.file.clone();
+        let resolved = resolve_cwd(&cwd);
+        (spec, resolved, Vec::new(), label)
     };
 
     let id = format!(
@@ -340,7 +360,6 @@ pub fn create(
     );
     let cols = clamp_dim(cols.unwrap_or(80.0), 80);
     let rows = clamp_dim(rows.unwrap_or(24.0), 24);
-    let cwd = resolve_cwd(&cwd);
     let flow = Arc::new(Flow::new());
     let exit_slot = Arc::new(ExitSlot::new());
 
@@ -356,7 +375,12 @@ pub fn create(
 
     let mut command = CommandBuilder::new(&spec.file);
     command.args(&spec.args);
-    command.cwd(&cwd);
+    if !is_remote {
+        command.cwd(&cwd);
+    }
+    for (key, value) in &remote_env {
+        command.env(key.as_str(), value.as_str());
+    }
     command.env_remove("ELECTRON_RUN_AS_NODE");
     command.env("TERM", "xterm-256color");
     command.env("COLORTERM", "truecolor");
@@ -391,7 +415,7 @@ pub fn create(
     let info = TerminalInfo {
         id: id.clone(),
         name: spec.name,
-        shell: spec.file,
+        shell: shell_label,
         cwd,
         profile_id,
     };

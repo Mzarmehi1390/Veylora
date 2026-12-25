@@ -3,7 +3,7 @@ import { LANGUAGE_NAMES } from '@shared/language'
 import { savePath } from '../lib/actions'
 import { notifyDocument } from '../lib/extension-notify'
 import { getActiveEditor, setActiveEditor, revealLine } from '../monaco/editor-ref'
-import { getModel, getViewState, isDirty, saveViewState } from '../monaco/model-registry'
+import { getModel, getViewState, isDirty, pathForModel, saveViewState } from '../monaco/model-registry'
 import { monaco } from '../monaco/runtime'
 import type * as Monaco from 'monaco-editor'
 import { useDebugStore } from '../stores/debug'
@@ -16,6 +16,8 @@ import { mergeConflictDecorations } from '../lib/merge-conflicts'
 
 function pathOfModel(model: Monaco.editor.ITextModel | null): string | null {
   if (!model) return null
+  const registered = pathForModel(model)
+  if (registered) return registered
   const uri = model.uri
   return uri.scheme === 'file' ? uri.fsPath : uri.toString()
 }

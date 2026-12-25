@@ -36,7 +36,11 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
       const boot = await window.veylora.workspace.bootstrap()
       useSettingsStore.getState().hydrate(boot.settings)
       set({ recent: boot.recentFolders, lastFolder: boot.lastFolder })
-      if (boot.lastFolder && (await window.veylora.fs.exists(boot.lastFolder).catch(() => false))) {
+      if (
+        boot.lastFolder &&
+        (boot.lastFolder.startsWith('ssh://') ||
+          (await window.veylora.fs.exists(boot.lastFolder).catch(() => false)))
+      ) {
         await get().open(boot.lastFolder)
       }
     } catch (error) {

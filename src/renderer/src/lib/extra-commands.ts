@@ -35,3 +35,11 @@ registerDynamicCommand({
   icon: 'codicon-hubot',
   run: () => useLayoutStore.getState().setSidebarView('agent'),
 })
+
+registerDynamicCommand({
+  id: 'remote.open',
+  title: 'Remote: Manage SSH Connections',
+  category: 'Remote',
+  icon: 'codicon-remote',
+  run: () => useLayoutStore.getState().setSidebarView('remote'),
+})

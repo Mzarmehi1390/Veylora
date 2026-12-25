@@ -29,14 +29,34 @@ export function lspRangeToSerialized(range: RawRange | undefined): LspSerialized
   }
 }
 
+import { useWorkspaceStore } from '../stores/workspace'
+
 export function uriToPath(uri: string | undefined): string | null {
   if (!uri) return null
   if (!uri.startsWith('file://')) return null
   try {
     const url = new URL(uri)
-    let pathname = decodeURIComponent(url.pathname)
-    if (/^\/[a-zA-Z]:/.test(pathname)) pathname = pathname.slice(1)
-    return window.veylora.platform === 'win32' ? pathname.replace(/\//g, '\\') : pathname
+    const pathname = decodeURIComponent(url.pathname)
+    const workspaceRoot = useWorkspaceStore.getState().root
+    if (workspaceRoot && workspaceRoot.startsWith('ssh://')) {
+      const rest = workspaceRoot.slice('ssh://'.length)
+      const slash = rest.indexOf('/')
+      if (slash > 0) {
+        const profileId = rest.slice(0, slash)
+        const remoteRoot = rest.slice(slash).replace(/\/+$/, '') || '/'
+        const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
+        const inside =
+          remoteRoot === '/'
+            ? pathname.startsWith('/')
+            : normalized === remoteRoot || normalized.startsWith(`${remoteRoot}/`)
+        if (inside) {
+          return `ssh://${profileId}${pathname.startsWith('/') ? pathname : `/${pathname}`}`
+        }
+      }
+    }
+    let localPath = pathname
+    if (/^\/[a-zA-Z]:/.test(localPath)) localPath = localPath.slice(1)
+    return window.veylora.platform === 'win32' ? localPath.replace(/\//g, '\\') : localPath
   } catch {
     return null
   }

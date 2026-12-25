@@ -24,6 +24,7 @@ use crate::index::WorkspaceIndex;
 use crate::json_store::write_json;
 use crate::history::LocalHistoryEntry;
 use crate::lsp::{self, LspRequestOptions, LspServerStatus};
+use crate::remote::{RemoteProfile, RemoteProfileInput, RemoteStatus};
 use crate::search::{self, ReplaceResponse, SearchOptions, SearchResponse};
 use crate::settings::{SettingsScopeInfo, SettingsStore};
 use crate::state::AppState;
@@ -77,6 +78,7 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         app.handle().clone(),
         benchmark_report,
     ));
+    let remote_service = crate::remote::RemoteService::new(app.handle().clone(), &user_data);
 
     app.manage(AppState {
         user_data,
@@ -97,6 +99,7 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         ai: ai_service,
         extensions: extensions_service,
         perf: perf_service,
+        remote: remote_service,
     });
 
     create_main_window(app, width, height, position_x, position_y, maximized)?;
@@ -586,21 +589,55 @@ pub async fn workspace_open(
         }
     };
 
+    let previous_root = workspace_root_snapshot(&state);
+    let normalized_target = if crate::remote::is_virtual(&target) {
+        let service = state.remote.clone();
+        let requested = target.clone();
+        tauri::async_runtime::spawn_blocking(move || service.prepare_workspace(&requested))
+            .await
+            .map_err(|error| error.to_string())??
+    } else {
+        target.clone()
+    };
+
     let info = {
         let mut workspace = state
             .workspace
             .lock()
             .map_err(|_| lock_error("Workspace state"))?;
-        workspace.open(&target)?
+        if crate::remote::is_virtual(&normalized_target) {
+            let remote_path = crate::remote::remote_path_of(&normalized_target)
+                .unwrap_or_else(|| "/".to_string());
+            let name = remote_path
+                .trim_end_matches('/')
+                .rsplit('/')
+                .next()
+                .filter(|value| !value.is_empty())
+                .unwrap_or("/")
+                .to_string();
+            workspace.open_remote(&normalized_target, &name)?
+        } else {
+            workspace.open(&normalized_target)?
+        }
     };
     emit_workspace(&app, Some(&info.root));
     state.lsp.reset();
 
+    if let Some(previous) = previous_root {
+        if crate::remote::is_virtual(&previous) && !crate::remote::is_virtual(&info.root) {
+            state.remote.disconnect();
+        }
+    }
+
     stop_workspace_watching(&state);
-    state.index.reset(Some(info.root.clone()));
-    let started_watcher = crate::watcher::start(&app, &info.root);
-    if let Ok(mut guard) = state.watcher.lock() {
-        *guard = started_watcher;
+    if crate::remote::is_virtual(&info.root) {
+        state.index.reset(None);
+    } else {
+        state.index.reset(Some(info.root.clone()));
+        let started_watcher = crate::watcher::start(&app, &info.root);
+        if let Ok(mut guard) = state.watcher.lock() {
+            *guard = started_watcher;
+        }
     }
 
     let settings = {
@@ -618,12 +655,20 @@ pub async fn workspace_open(
 
 #[tauri::command]
 pub async fn workspace_close(app: AppHandle, state: State<'_, AppState>) -> Result<(), String> {
+    let previous_root = workspace_root_snapshot(&state);
     {
         let mut workspace = state
             .workspace
             .lock()
             .map_err(|_| lock_error("Workspace state"))?;
         workspace.close();
+    }
+    if previous_root
+        .as_deref()
+        .map(crate::remote::is_virtual)
+        .unwrap_or(false)
+    {
+        state.remote.disconnect();
     }
     emit_workspace(&app, None);
     state.lsp.reset();
@@ -673,10 +718,70 @@ pub async fn workspace_remove_recent(
 
 #[tauri::command]
 pub async fn workspace_list_files(state: State<'_, AppState>) -> Result<Vec<String>, String> {
+    if let Some(root) = workspace_root_snapshot(&state) {
+        if crate::remote::is_virtual(&root) {
+            let service = state.remote.clone();
+            return tauri::async_runtime::spawn_blocking(move || service.list_files(&root))
+                .await
+                .map_err(|error| error.to_string())?;
+        }
+    }
     let index = state.index.clone();
     tauri::async_runtime::spawn_blocking(move || index.list_files())
         .await
         .map_err(|error| error.to_string())
+}
+
+/* -------------------------------------------------------------------------- */
+/* Remote SSH workspaces                                                      */
+/* -------------------------------------------------------------------------- */
+
+#[tauri::command]
+pub fn remote_profiles(state: State<'_, AppState>) -> Vec<RemoteProfile> {
+    state.remote.profiles()
+}
+
+#[tauri::command]
+pub fn remote_status(state: State<'_, AppState>) -> RemoteStatus {
+    state.remote.status()
+}
+
+#[tauri::command]
+pub fn remote_save_profile(
+    state: State<'_, AppState>,
+    profile: RemoteProfileInput,
+) -> Result<RemoteProfile, String> {
+    state.remote.save_profile(profile)
+}
+
+#[tauri::command]
+pub fn remote_delete_profile(state: State<'_, AppState>, id: String) -> Result<(), String> {
+    state.remote.delete_profile(&id)
+}
+
+#[tauri::command]
+pub async fn remote_connect(
+    state: State<'_, AppState>,
+    profile_id: String,
+    path: Option<String>,
+) -> Result<String, String> {
+    let service = state.remote.clone();
+    tauri::async_runtime::spawn_blocking(move || service.connect(&profile_id, path))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub fn remote_disconnect(state: State<'_, AppState>) {
+    state.remote.disconnect();
+}
+
+#[tauri::command]
+pub async fn remote_reconnect(state: State<'_, AppState>) -> Result<RemoteStatus, String> {
+    let service = state.remote.clone();
+    tauri::async_runtime::spawn_blocking(move || service.reconnect_now())
+        .await
+        .map_err(|error| error.to_string())?
 }
 
 /* -------------------------------------------------------------------------- */
@@ -698,9 +803,16 @@ pub async fn search_run(
     let Some(root) = root else {
         return Ok(search::empty_response());
     };
-    tauri::async_runtime::spawn_blocking(move || search::search(&root, &options))
-        .await
-        .map_err(|error| error.to_string())?
+    let service = state.remote.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        if crate::remote::is_virtual(&root) {
+            service.search(&root, &options)
+        } else {
+            search::search(&root, &options)
+        }
+    })
+    .await
+    .map_err(|error| error.to_string())?
 }
 
 #[tauri::command]
@@ -718,9 +830,16 @@ pub async fn search_replace_all(
     let Some(root) = root else {
         return Ok(search::empty_replace_response());
     };
-    tauri::async_runtime::spawn_blocking(move || search::replace_all(&root, &options))
-        .await
-        .map_err(|error| error.to_string())?
+    let service = state.remote.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        if crate::remote::is_virtual(&root) {
+            service.replace_all(&root, &options)
+        } else {
+            search::replace_all(&root, &options)
+        }
+    })
+    .await
+    .map_err(|error| error.to_string())?
 }
 
 /* -------------------------------------------------------------------------- */
@@ -736,16 +855,37 @@ pub struct WriteOptions {
 
 #[tauri::command]
 pub async fn fs_read_dir(path: String) -> Result<Vec<FileEntry>, String> {
+    if crate::remote::is_virtual(&path) {
+        let service = crate::remote::service()
+            .ok_or_else(|| "Remote service is unavailable.".to_string())?;
+        return tauri::async_runtime::spawn_blocking(move || service.fs_read_dir(&path))
+            .await
+            .map_err(|error| error.to_string())?;
+    }
     fs_ops::read_dir(&path)
 }
 
 #[tauri::command]
 pub async fn fs_read_file(path: String) -> Result<ReadFileResult, String> {
+    if crate::remote::is_virtual(&path) {
+        let service = crate::remote::service()
+            .ok_or_else(|| "Remote service is unavailable.".to_string())?;
+        return tauri::async_runtime::spawn_blocking(move || service.fs_read_file(&path))
+            .await
+            .map_err(|error| error.to_string())?;
+    }
     fs_ops::read_file(&path)
 }
 
 #[tauri::command]
 pub async fn fs_read_binary(path: String) -> Result<BinaryResult, String> {
+    if crate::remote::is_virtual(&path) {
+        let service = crate::remote::service()
+            .ok_or_else(|| "Remote service is unavailable.".to_string())?;
+        return tauri::async_runtime::spawn_blocking(move || service.fs_read_binary(&path))
+            .await
+            .map_err(|error| error.to_string())?;
+    }
     fs_ops::read_binary(&path)
 }
 
@@ -760,6 +900,14 @@ pub async fn fs_write_file(
         Some(options) => (options.eol, options.bom),
         None => (None, None),
     };
+    if crate::remote::is_virtual(&path) {
+        let service = state.remote.clone();
+        return tauri::async_runtime::spawn_blocking(move || {
+            service.fs_write_file(&path, &content, eol.as_deref(), bom)
+        })
+        .await
+        .map_err(|error| error.to_string())?;
+    }
     let root = workspace_root_snapshot(&state);
     let history = state.history.clone();
     tauri::async_runtime::spawn_blocking(move || {
@@ -776,6 +924,13 @@ pub async fn fs_create_file(
     path: String,
     content: Option<String>,
 ) -> Result<(), String> {
+    if crate::remote::is_virtual(&path) {
+        let service = state.remote.clone();
+        let content = content.unwrap_or_default();
+        return tauri::async_runtime::spawn_blocking(move || service.fs_create_file(&path, &content))
+            .await
+            .map_err(|error| error.to_string())?;
+    }
     fs_ops::create_file(&path, &content.unwrap_or_default())?;
     state.index.apply_paths(&[path]);
     Ok(())
@@ -783,6 +938,12 @@ pub async fn fs_create_file(
 
 #[tauri::command]
 pub async fn fs_create_dir(state: State<'_, AppState>, path: String) -> Result<(), String> {
+    if crate::remote::is_virtual(&path) {
+        let service = state.remote.clone();
+        return tauri::async_runtime::spawn_blocking(move || service.fs_create_dir(&path))
+            .await
+            .map_err(|error| error.to_string())?;
+    }
     fs_ops::create_dir(&path)?;
     state.index.apply_paths(&[path]);
     Ok(())
@@ -790,6 +951,12 @@ pub async fn fs_create_dir(state: State<'_, AppState>, path: String) -> Result<(
 
 #[tauri::command]
 pub async fn fs_rename(state: State<'_, AppState>, from: String, to: String) -> Result<(), String> {
+    if crate::remote::is_virtual(&from) || crate::remote::is_virtual(&to) {
+        let service = state.remote.clone();
+        return tauri::async_runtime::spawn_blocking(move || service.fs_rename(&from, &to))
+            .await
+            .map_err(|error| error.to_string())?;
+    }
     fs_ops::rename(&from, &to)?;
     state.index.apply_paths(&[from, to]);
     Ok(())
@@ -797,6 +964,12 @@ pub async fn fs_rename(state: State<'_, AppState>, from: String, to: String) -> 
 
 #[tauri::command]
 pub async fn fs_delete(state: State<'_, AppState>, path: String) -> Result<(), String> {
+    if crate::remote::is_virtual(&path) {
+        let service = state.remote.clone();
+        return tauri::async_runtime::spawn_blocking(move || service.fs_delete(&path))
+            .await
+            .map_err(|error| error.to_string())?;
+    }
     fs_ops::delete(&path)?;
     state.index.apply_paths(&[path]);
     Ok(())
@@ -804,11 +977,26 @@ pub async fn fs_delete(state: State<'_, AppState>, path: String) -> Result<(), S
 
 #[tauri::command]
 pub async fn fs_exists(path: String) -> bool {
+    if crate::remote::is_virtual(&path) {
+        let Some(service) = crate::remote::service() else {
+            return false;
+        };
+        return tauri::async_runtime::spawn_blocking(move || service.fs_exists(&path))
+            .await
+            .unwrap_or(false);
+    }
     fs_ops::exists(&path)
 }
 
 #[tauri::command]
 pub async fn fs_stat(path: String) -> Result<FileStat, String> {
+    if crate::remote::is_virtual(&path) {
+        let service =
+            crate::remote::service().ok_or_else(|| "Remote service is unavailable.".to_string())?;
+        return tauri::async_runtime::spawn_blocking(move || service.fs_stat(&path))
+            .await
+            .map_err(|error| error.to_string())?;
+    }
     fs_ops::stat(&path)
 }
 
@@ -821,6 +1009,9 @@ pub fn fs_copy_path(app: AppHandle, path: String) -> Result<(), String> {
 
 #[tauri::command]
 pub fn fs_reveal(app: AppHandle, path: String) {
+    if crate::remote::is_virtual(&path) {
+        return;
+    }
     let _ = app.opener().reveal_item_in_dir(path);
 }
 

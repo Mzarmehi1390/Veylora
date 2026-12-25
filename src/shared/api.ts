@@ -34,6 +34,9 @@ import type {
   LocalHistoryEntry,
   ReadFileResult,
   RecentFolder,
+  RemoteProfile,
+  RemoteProfileInput,
+  RemoteStatus,
   ReplaceResponse,
   SearchOptions,
   SearchResponse,
@@ -109,6 +112,16 @@ export interface VeyloraApi {
     removeRecent(path: string): Promise<void>
     listFiles(): Promise<string[]>
     onChanged(cb: (root: string | null) => void): Unsubscribe
+  }
+  remote: {
+    profiles(): Promise<RemoteProfile[]>
+    saveProfile(profile: RemoteProfileInput): Promise<RemoteProfile>
+    deleteProfile(id: string): Promise<void>
+    connect(profileId: string, path?: string): Promise<string>
+    disconnect(): Promise<void>
+    status(): Promise<RemoteStatus>
+    reconnect(): Promise<RemoteStatus>
+    onStatus(cb: (status: RemoteStatus) => void): Unsubscribe
   }
   fs: {
     readDir(path: string): Promise<FileEntry[]>

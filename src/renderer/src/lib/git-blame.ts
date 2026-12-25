@@ -1,6 +1,7 @@
 import { monaco } from '../monaco/runtime'
 import type * as Monaco from 'monaco-editor'
 import { getActiveEditor } from '../monaco/editor-ref'
+import { pathForModel } from '../monaco/model-registry'
 import { notify } from '../stores/notifications'
 
 let active = false
@@ -33,7 +34,9 @@ export async function toggleBlame(): Promise<void> {
     return
   }
 
-  const entries = await window.veylora.git.blame(model.uri.fsPath).catch(() => [])
+  const entries = await window.veylora.git
+    .blame(pathForModel(model) ?? model.uri.fsPath)
+    .catch(() => [])
   if (entries.length === 0) {
     notify.info('No blame information available for this file.', 'Source Control')
     return

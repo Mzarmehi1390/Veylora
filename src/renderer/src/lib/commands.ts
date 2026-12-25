@@ -1,7 +1,7 @@
 import { LANGUAGE_NAMES } from '@shared/language'
 import type { TestItemSnapshot, ThemeId } from '@shared/types'
 import { getActiveEditor, revealLine } from '../monaco/editor-ref'
-import { getModel } from '../monaco/model-registry'
+import { getModel, pathForModel } from '../monaco/model-registry'
 import { monaco } from '../monaco/runtime'
 import type * as Monaco from 'monaco-editor'
 import {
@@ -195,7 +195,7 @@ async function workspaceSymbolQuickItems(query: string): Promise<QuickPickItem[]
     const extensionResult = (await window.veylora.extensions.provideLanguage({
       kind: 'workspaceSymbol',
       languageId: model.getLanguageId(),
-      path: model.uri.fsPath,
+      path: pathForModel(model) ?? model.uri.fsPath,
       text: model.getValue(),
       line: position.lineNumber - 1,
       column: position.column - 1,
@@ -222,7 +222,7 @@ async function workspaceSymbolQuickItems(query: string): Promise<QuickPickItem[]
     const lspResult = (await window.veylora.lsp.request({
       language: model.getLanguageId(),
       method: 'workspace/symbol',
-      path: model.uri.fsPath,
+      path: pathForModel(model) ?? model.uri.fsPath,
       params: { query },
     })) as { name?: string; kind?: number; containerName?: string; location?: { uri?: string; range?: unknown } }[] | null
     if (Array.isArray(lspResult)) {

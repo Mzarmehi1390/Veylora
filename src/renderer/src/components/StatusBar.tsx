@@ -7,6 +7,7 @@ import { useDebugStore } from '../stores/debug'
 import { useGitStore } from '../stores/git'
 import { useLayoutStore } from '../stores/layout'
 import { useProblemsStore } from '../stores/problems'
+import { useRemoteStore } from '../stores/remote'
 import { useSettingsStore } from '../stores/settings'
 import { useUiStore } from '../stores/ui'
 import { useWorkspaceStore } from '../stores/workspace'
@@ -23,12 +24,28 @@ export function StatusBar() {
   const extensionStatus = useExtensionStatusStore((state) => state.items)
   const debugStatus = useDebugStore((state) => state.status)
   const debugSession = useDebugStore((state) => state.session)
+  const remoteStatus = useRemoteStore((state) => state.status)
   const setSidebarView = useLayoutStore((state) => state.setSidebarView)
   const setPanelTab = useLayoutStore((state) => state.setPanelTab)
 
   const errors = problems.filter((problem) => problem.severity === 'error').length
   const warnings = problems.filter((problem) => problem.severity === 'warning').length
   const changes = status?.changes.length ?? 0
+  const remoteVisible = (root?.startsWith('ssh://') ?? false) || remoteStatus.state !== 'disconnected'
+  const remoteLabel =
+    remoteStatus.state === 'connected'
+      ? `SSH: ${remoteStatus.profileName ?? remoteStatus.host ?? 'Connected'}`
+      : remoteStatus.state === 'reconnecting'
+        ? 'SSH: Reconnecting…'
+        : 'SSH: Offline'
+  const remoteTitle =
+    remoteStatus.state === 'connected'
+      ? `Remote SSH connected to ${remoteStatus.host ?? remoteStatus.profileName ?? 'host'}${remoteStatus.root ? ` (${remoteStatus.root})` : ''}`
+      : remoteStatus.state === 'reconnecting'
+        ? remoteStatus.error
+          ? `Reconnecting… ${remoteStatus.error}`
+          : 'Reconnecting…'
+        : remoteStatus.error ?? 'Remote SSH connection is offline'
 
   return (
     <footer className="statusbar">
@@ -116,6 +133,20 @@ export function StatusBar() {
             {item.text}
           </button>
         ))}
+
+      {remoteVisible ? (
+        <button
+          className={`status-item remote-status-item ${remoteStatus.state}`}
+          title={remoteTitle}
+          onClick={() => setSidebarView('remote')}
+        >
+          <Icon
+            name={remoteStatus.state === 'reconnecting' ? 'codicon-sync' : 'codicon-remote'}
+            className={remoteStatus.state === 'reconnecting' ? 'spin' : ''}
+          />
+          {remoteLabel}
+        </button>
+      ) : null}
 
       <button
         className="status-item"

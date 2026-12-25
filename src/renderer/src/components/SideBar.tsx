@@ -3,6 +3,7 @@ import { useGitStore } from '../stores/git'
 import { useExtensionViewsStore } from '../stores/extension-views'
 import { useLayoutStore, type BuiltinSidebarView, type SidebarView } from '../stores/layout'
 import { useAiStore } from '../stores/ai'
+import { useRemoteStore } from '../stores/remote'
 import { Icon } from './Icon'
 import { ExplorerView } from './ExplorerView'
 
@@ -11,6 +12,9 @@ const SourceControlView = lazy(() =>
   import('./SourceControlView').then((module) => ({ default: module.SourceControlView })),
 )
 const RunView = lazy(() => import('./RunView').then((module) => ({ default: module.RunView })))
+const RemoteView = lazy(() =>
+  import('./RemoteView').then((module) => ({ default: module.RemoteView })),
+)
 const ExtensionsView = lazy(() =>
   import('./ExtensionsView').then((module) => ({ default: module.ExtensionsView })),
 )
@@ -28,6 +32,7 @@ const TITLES: Partial<Record<BuiltinSidebarView, string>> = {
   search: 'Search',
   scm: 'Source Control',
   run: 'Run and Scripts',
+  remote: 'Remote — SSH',
   extensions: 'Extensions',
   ai: 'Veylora AI',
   agent: 'AI Agent',
@@ -50,6 +55,15 @@ export function SideBar({ width }: { width: number }) {
         <div className="sidebar-actions">
           {view === 'scm' ? (
             <button className="icon-btn" title="Refresh" onClick={() => void useGitStore.getState().refresh()}>
+              <Icon name="codicon-refresh" size={14} />
+            </button>
+          ) : null}
+          {view === 'remote' ? (
+            <button
+              className="icon-btn"
+              title="Reload Connections"
+              onClick={() => void useRemoteStore.getState().load()}
+            >
               <Icon name="codicon-refresh" size={14} />
             </button>
           ) : null}
@@ -80,6 +94,7 @@ export function SideBar({ width }: { width: number }) {
           {view === 'search' ? <SearchView /> : null}
           {view === 'scm' ? <SourceControlView /> : null}
           {view === 'run' ? <RunView /> : null}
+          {view === 'remote' ? <RemoteView /> : null}
           {view === 'extensions' ? <ExtensionsView /> : null}
           {view === 'ai' ? <AiView /> : null}
           {view === 'agent' ? <AgentView /> : null}

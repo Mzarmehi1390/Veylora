@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import type { AiChatMessage } from '@shared/types'
 import { useSettingsStore } from './settings'
 import { getActiveEditor, getSelectedText, replaceSelection } from '../monaco/editor-ref'
+import { pathForModel } from '../monaco/model-registry'
 import { notify } from './notifications'
 
 export interface AiMessage {
@@ -48,7 +49,8 @@ export const useAiStore = create<AiStore>((set, get) => ({
     const editor = getActiveEditor()
     const model = editor?.getModel()
     const language = model?.getLanguageId()
-    const filePath = model?.uri.scheme === 'file' ? model.uri.fsPath : undefined
+    const filePath =
+      (model ? pathForModel(model) : null) ?? (model?.uri.scheme === 'file' ? model.uri.fsPath : undefined)
     const selection = getSelectedText()
     const contextLines = selection
       ? `Selected code${filePath ? ` from ${filePath}` : ''}:\n\`\`\`${language ?? ''}\n${selection}\n\`\`\``

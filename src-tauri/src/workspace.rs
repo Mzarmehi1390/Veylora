@@ -90,6 +90,25 @@ impl WorkspaceStore {
         Ok(WorkspaceInfo { root, name })
     }
 
+    pub fn open_remote(&mut self, root: &str, name: &str) -> Result<WorkspaceInfo, String> {
+        let name = name.to_string();
+        self.root = Some(root.to_string());
+        self.last_folder = Some(root.to_string());
+        let entry = RecentFolder {
+            path: root.to_string(),
+            name: name.clone(),
+            last_opened: now_millis(),
+        };
+        self.recent.retain(|item| item.path != root);
+        self.recent.insert(0, entry);
+        self.recent.truncate(MAX_RECENT);
+        self.persist()?;
+        Ok(WorkspaceInfo {
+            root: root.to_string(),
+            name,
+        })
+    }
+
     pub fn close(&mut self) {
         self.root = None;
     }

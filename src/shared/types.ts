@@ -182,6 +182,41 @@ export interface WorkspaceInfo {
   name: string
 }
 
+export interface RemoteProfile {
+  id: string
+  name: string
+  host: string
+  user: string
+  port: number
+  identityFile?: string | null
+  defaultPath?: string | null
+  password?: string | null
+}
+
+export interface RemoteProfileInput {
+  id?: string | null
+  name: string
+  host: string
+  user: string
+  port: number
+  identityFile?: string | null
+  defaultPath?: string | null
+  password?: string | null
+}
+
+export type RemoteConnectionState = 'disconnected' | 'connected' | 'reconnecting'
+
+export interface RemoteStatus {
+  state: RemoteConnectionState
+  profileId?: string
+  profileName?: string
+  host?: string
+  root?: string
+  error?: string
+  reconnecting: boolean
+  reconnected?: boolean
+}
+
 export interface Bootstrap {
   recentFolders: RecentFolder[]
   lastFolder: string | null

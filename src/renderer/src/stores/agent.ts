@@ -4,7 +4,7 @@ import { useSettingsStore } from './settings'
 import { useWorkspaceStore } from './workspace'
 import { useFilesStore } from './files'
 import { getActiveEditor, getSelectedText } from '../monaco/editor-ref'
-import { getModel, setModelContent } from '../monaco/model-registry'
+import { getModel, pathForModel, setModelContent } from '../monaco/model-registry'
 import { basename, dirname, isInside, joinPath, relativePath } from '../lib/path'
 import { notify } from './notifications'
 
@@ -345,7 +345,8 @@ async function buildContext(root: string, task: string): Promise<string> {
   }
   const editor = getActiveEditor()
   const model = editor?.getModel()
-  const activePath = model?.uri.scheme === 'file' ? model.uri.fsPath : undefined
+  const activePath =
+    (model ? pathForModel(model) : null) ?? (model?.uri.scheme === 'file' ? model.uri.fsPath : undefined)
   if (activePath && isInside(root, activePath)) {
     const relative = relativePath(root, activePath)
     parts.push(`Active editor file: ${relative}`)

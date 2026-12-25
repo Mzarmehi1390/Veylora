@@ -84,6 +84,14 @@ export function allModels(): { path: string; model: monaco.editor.ITextModel }[]
     .map(([path, entry]) => ({ path, model: entry.model }))
 }
 
+export function pathForModel(model: monaco.editor.ITextModel | null | undefined): string | null {
+  if (!model) return null
+  for (const [path, entry] of registry) {
+    if (entry.model === model) return path
+  }
+  return null
+}
+
 export function isUntitled(path: string): boolean {
   return path.startsWith('untitled:')
 }

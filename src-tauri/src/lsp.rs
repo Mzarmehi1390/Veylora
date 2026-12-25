@@ -428,10 +428,23 @@ struct LspConnection {
 
 impl LspConnection {
     fn start(config: LanguageServerConfig, root: String, app: AppHandle) -> Option<Arc<Self>> {
-        let mut command = build_command(&config.command, &config.args);
+        let mut command = if crate::remote::is_virtual(&root) {
+            match crate::remote::lsp_command(&root, &config.command, &config.args, &config.env) {
+                Some(command) => command,
+                None => {
+                    log(&format!(
+                        "Unable to reach the remote host for {}.",
+                        config.command
+                    ));
+                    return None;
+                }
+            }
+        } else {
+            let mut command = build_command(&config.command, &config.args);
+            command.current_dir(&root).envs(&config.env);
+            command
+        };
         command
-            .current_dir(&root)
-            .envs(&config.env)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
@@ -518,6 +531,55 @@ impl LspConnection {
         !self.stopped.load(Ordering::SeqCst)
     }
 
+    fn logical_root(&self) -> String {
+        if let Some((_, remote)) = crate::remote::parse_virtual(&self.root) {
+            remote
+        } else {
+            self.root.clone()
+        }
+    }
+
+    fn logical_basename(path: &str) -> String {
+        path.trim_end_matches('/')
+            .rsplit('/')
+            .next()
+            .filter(|name| !name.is_empty())
+            .unwrap_or(path)
+            .to_string()
+    }
+
+    fn client_path_from_uri(&self, uri: &str) -> Option<String> {
+        if let Some((profile, _)) = crate::remote::parse_virtual(&self.root) {
+            let remote = crate::remote::file_uri_to_remote_path(uri)?;
+            Some(crate::remote::virtual_path_for(&profile, &remote))
+        } else {
+            uri_to_path(uri)
+        }
+    }
+
+    fn outgoing_params(&self, params: Option<Value>, path: Option<&str>) -> Option<Value> {
+        let params = params?;
+        let Some(path) = path else {
+            return Some(params);
+        };
+        let Some((_, remote)) = crate::remote::parse_virtual(path) else {
+            return Some(params);
+        };
+        let uri = path_to_file_uri(&remote);
+        let Some(mut object) = params.as_object().cloned() else {
+            return Some(params);
+        };
+        if let Some(document) = object
+            .get_mut("textDocument")
+            .and_then(Value::as_object_mut)
+        {
+            if document.contains_key("uri") {
+                document.insert("uri".to_string(), Value::String(uri));
+            }
+        }
+        Some(Value::Object(object))
+    }
+
     fn capabilities(&self) -> Vec<String> {
         self.capabilities
             .lock()
@@ -526,8 +588,9 @@ impl LspConnection {
     }
 
     fn initialize(&self) -> Result<(), String> {
-        let root_uri = path_to_file_uri(&self.root);
-        let workspace_name = basename(&self.root);
+        let logical_root = self.logical_root();
+        let root_uri = path_to_file_uri(&logical_root);
+        let workspace_name = Self::logical_basename(&logical_root);
         let initialization_options = self
             .config
             .initialization_options
@@ -538,7 +601,7 @@ impl LspConnection {
             "processId": std::process::id(),
             "clientInfo": { "name": "Veylora", "version": env!("CARGO_PKG_VERSION") },
             "locale": "en",
-            "rootPath": self.root.as_str(),
+            "rootPath": logical_root.as_str(),
             "rootUri": root_uri.as_str(),
             "initializationOptions": initialization_options,
             "workspaceFolders": [{ "uri": root_uri.as_str(), "name": workspace_name.as_str() }],
@@ -762,7 +825,7 @@ impl LspConnection {
             "textDocument/didClose",
             Some(json!({ "textDocument": { "uri": uri } })),
         );
-        if let Some(target) = uri_to_path(uri) {
+        if let Some(target) = self.client_path_from_uri(uri) {
             {
                 let mut diagnostics = self
                     .diagnostics
@@ -838,8 +901,9 @@ impl LspConnection {
                 Value::Array(vec![Value::Null; count])
             }
             "workspace/workspaceFolders" => {
-                let root_uri = path_to_file_uri(&self.root);
-                let name = basename(&self.root);
+                let logical_root = self.logical_root();
+                let root_uri = path_to_file_uri(&logical_root);
+                let name = Self::logical_basename(&logical_root);
                 json!([{ "uri": root_uri, "name": name }])
             }
             _ => Value::Null,
@@ -857,7 +921,7 @@ impl LspConnection {
         let Some(uri) = params.get("uri").and_then(Value::as_str) else {
             return;
         };
-        let Some(target) = uri_to_path(uri) else {
+        let Some(target) = self.client_path_from_uri(uri) else {
             return;
         };
         let mut diagnostics = Vec::new();
@@ -1202,7 +1266,7 @@ impl LspService {
         };
         connection.send_request(
             &options.method,
-            options.params.clone(),
+            connection.outgoing_params(options.params.clone(), options.path.as_deref()),
             REQUEST_TIMEOUT_MS,
         )
     }
@@ -1221,7 +1285,9 @@ impl LspService {
         ) else {
             return;
         };
-        let params = options.params.clone().unwrap_or(Value::Null);
+        let params = connection
+            .outgoing_params(options.params.clone(), options.path.as_deref())
+            .unwrap_or(Value::Null);
         let document = params.get("textDocument");
         let uri = document
             .and_then(|document| document.get("uri"))
@@ -1286,7 +1352,7 @@ impl LspService {
                 };
                 connection.did_close(uri);
             }
-            _ => connection.send_notification(&options.method, options.params.clone()),
+            _ => connection.send_notification(&options.method, Some(params.clone())),
         }
     }
 
@@ -1390,10 +1456,11 @@ impl LspService {
         workspace_root: Option<&str>,
         generation: u64,
     ) -> Option<Arc<LspConnection>> {
+        let remote_workspace = workspace_root.map(crate::remote::is_virtual).unwrap_or(false);
         let configs: Vec<LanguageServerConfig> = self
             .configs_for(language, settings)
             .into_iter()
-            .filter(|config| self.command_exists(&config.command))
+            .filter(|config| remote_workspace || self.command_exists(&config.command))
             .collect();
         let default_root = workspace_root
             .map(str::to_string)
@@ -1563,6 +1630,9 @@ fn resolve_root(
     workspace_root: Option<&str>,
 ) -> String {
     if let Some(workspace) = workspace_root {
+        if crate::remote::is_virtual(workspace) {
+            return workspace.to_string();
+        }
         if !config.root_patterns.is_empty() {
             let workspace_path = Path::new(workspace);
             let mut current = match file_path {
