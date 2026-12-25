@@ -1,8 +1,10 @@
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Read};
+use std::path::{Component, Path, PathBuf};
+use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
 use tauri::{AppHandle, Emitter};
@@ -233,4 +235,163 @@ where
 
 fn send_chunk(app: &AppHandle, id: &str, text: &str) {
     let _ = app.emit("ai:chunk", json!({ "id": id, "text": text }));
+}
+
+const COMMAND_OUTPUT_LIMIT: usize = 200_000;
+const COMMAND_TIMEOUT: Duration = Duration::from_secs(180);
+
+fn normalize_path(path: &Path) -> PathBuf {
+    let mut result = PathBuf::new();
+    for component in path.components() {
+        match component {
+            Component::Prefix(prefix) => result.push(prefix.as_os_str()),
+            Component::RootDir => result.push(component.as_os_str()),
+            Component::CurDir => {}
+            Component::ParentDir => {
+                if !result.pop() && !result.has_root() {
+                    result.push("..");
+                }
+            }
+            Component::Normal(part) => result.push(part),
+        }
+    }
+    result
+}
+
+fn resolve_inside(base: &Path, candidate: &Path) -> Option<PathBuf> {
+    let absolute = if candidate.is_absolute() {
+        candidate.to_path_buf()
+    } else {
+        base.join(candidate)
+    };
+    let normalized = normalize_path(&absolute);
+    let normalized_base = normalize_path(base);
+    if normalized == normalized_base || normalized.starts_with(&normalized_base) {
+        Some(normalized)
+    } else {
+        None
+    }
+}
+
+fn spawn_output_reader<R: Read + Send + 'static>(
+    reader: Option<R>,
+    sink: Arc<Mutex<(Vec<u8>, bool)>>,
+) -> Option<std::thread::JoinHandle<()>> {
+    reader.map(|mut reader| {
+        std::thread::spawn(move || {
+            let mut buffer = [0u8; 4096];
+            loop {
+                match reader.read(&mut buffer) {
+                    Ok(0) => break,
+                    Ok(count) => {
+                        let mut guard = sink.lock().unwrap_or_else(|error| error.into_inner());
+                        if guard.0.len() < COMMAND_OUTPUT_LIMIT {
+                            let take = count.min(COMMAND_OUTPUT_LIMIT - guard.0.len());
+                            guard.0.extend_from_slice(&buffer[..take]);
+                            if take < count {
+                                guard.1 = true;
+                            }
+                        } else {
+                            guard.1 = true;
+                        }
+                    }
+                    Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
+                    Err(_) => break,
+                }
+            }
+        })
+    })
+}
+
+/// Runs a follow-up shell command proposed by the agent in the workspace and
+/// returns its captured output and exit status.
+pub fn run_command(root: Option<&str>, command: &str, cwd: Option<&str>) -> Result<Value, String> {
+    let line = command.trim();
+    if line.is_empty() {
+        return Err("The command is empty.".to_string());
+    }
+    let base = match root {
+        Some(root) => PathBuf::from(root),
+        None => std::env::current_dir().unwrap_or_default(),
+    };
+    let directory = match cwd.map(str::trim).filter(|value| !value.is_empty()) {
+        Some(cwd) => {
+            let resolved = resolve_inside(&base, Path::new(cwd))
+                .ok_or_else(|| "The command directory is outside the workspace.".to_string())?;
+            if !resolved.is_dir() {
+                return Err(format!(
+                    "The command directory does not exist: {}",
+                    resolved.to_string_lossy()
+                ));
+            }
+            resolved
+        }
+        None => base.clone(),
+    };
+
+    let mut shell = if cfg!(windows) {
+        let mut cmd = Command::new("cmd");
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            cmd.raw_arg(format!("/d /s /c \"{line}\""));
+            cmd.creation_flags(0x0800_0000);
+        }
+        cmd
+    } else {
+        let mut cmd = Command::new("/bin/sh");
+        cmd.args(["-c", line]);
+        cmd
+    };
+    shell
+        .current_dir(&directory)
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    let mut child = shell
+        .spawn()
+        .map_err(|error| format!("Unable to start the command: {error}"))?;
+
+    let sink: Arc<Mutex<(Vec<u8>, bool)>> = Arc::new(Mutex::new((Vec::new(), false)));
+    let stdout_handle = spawn_output_reader(child.stdout.take(), sink.clone());
+    let stderr_handle = spawn_output_reader(child.stderr.take(), sink.clone());
+    let started = Instant::now();
+    let mut timed_out = false;
+    let status = loop {
+        match child.try_wait() {
+            Ok(Some(status)) => break Some(status),
+            Ok(None) => {
+                if started.elapsed() > COMMAND_TIMEOUT {
+                    timed_out = true;
+                    let _ = child.kill();
+                    break child.wait().ok();
+                }
+                std::thread::sleep(Duration::from_millis(50));
+            }
+            Err(_) => break None,
+        }
+    };
+    if let Some(handle) = stdout_handle {
+        let _ = handle.join();
+    }
+    if let Some(handle) = stderr_handle {
+        let _ = handle.join();
+    }
+    let (bytes, truncated) = {
+        let guard = sink.lock().unwrap_or_else(|error| error.into_inner());
+        (guard.0.clone(), guard.1)
+    };
+    let output = String::from_utf8_lossy(&bytes).trim_end().to_string();
+    let ok = status.as_ref().map(|value| value.success()).unwrap_or(false);
+    let exit_code = status
+        .as_ref()
+        .and_then(|value| value.code())
+        .unwrap_or(if timed_out { 124 } else { -1 });
+    Ok(json!({
+        "ok": ok && !timed_out,
+        "exitCode": exit_code,
+        "output": output,
+        "truncated": truncated,
+        "timedOut": timed_out,
+    }))
 }

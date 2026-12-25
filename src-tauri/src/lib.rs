@@ -152,6 +152,7 @@ pub fn run() {
             commands::tasks_running,
             commands::ai_start,
             commands::ai_abort,
+            commands::ai_run_command,
             commands::extensions_list,
             commands::extensions_contributions,
             commands::extensions_search,

@@ -1624,6 +1624,20 @@ pub fn ai_abort(state: State<'_, AppState>, id: String) {
     state.ai.abort(&id);
 }
 
+#[tauri::command]
+pub async fn ai_run_command(
+    state: State<'_, AppState>,
+    command: String,
+    cwd: Option<String>,
+) -> Result<Value, String> {
+    let root = workspace_root_snapshot(&state);
+    tauri::async_runtime::spawn_blocking(move || {
+        crate::ai::run_command(root.as_deref(), &command, cwd.as_deref())
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
 /* -------------------------------------------------------------------------- */
 /* Extensions                                                                 */
 /* -------------------------------------------------------------------------- */

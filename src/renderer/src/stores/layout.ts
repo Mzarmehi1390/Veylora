@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
-export type BuiltinSidebarView = 'explorer' | 'search' | 'scm' | 'run' | 'extensions' | 'ai' | 'settings'
+export type BuiltinSidebarView = 'explorer' | 'search' | 'scm' | 'run' | 'extensions' | 'ai' | 'agent' | 'settings'
 /** Extension contributed view containers are addressed as `ext:<containerId>`. */
 export type SidebarView = BuiltinSidebarView | `ext:${string}`
 export type PanelTab = 'terminal' | 'problems' | 'output' | 'debug' | 'tests' | 'timeline' | 'tasks' | 'hierarchy'

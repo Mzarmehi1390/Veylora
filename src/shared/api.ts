@@ -3,6 +3,7 @@ import type {
   PerfSnapshot,
 } from './perf'
 import type {
+  AiCommandResult,
   AiRequest,
   AppInfo,
   Bootstrap,
@@ -186,6 +187,7 @@ export interface VeyloraApi {
   ai: {
     start(request: AiRequest): void
     abort(id: string): void
+    runCommand(command: string, cwd?: string): Promise<AiCommandResult>
     onChunk(cb: (id: string, text: string) => void): Unsubscribe
     onDone(cb: (id: string) => void): Unsubscribe
     onError(cb: (id: string, message: string) => void): Unsubscribe

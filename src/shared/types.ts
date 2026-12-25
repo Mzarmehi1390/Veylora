@@ -345,6 +345,14 @@ export interface AiRequest {
   messages: AiChatMessage[]
 }
 
+export interface AiCommandResult {
+  ok: boolean
+  exitCode: number
+  output: string
+  truncated?: boolean
+  timedOut?: boolean
+}
+
 export type ExtensionSource = 'builtin' | 'installed' | 'marketplace'
 
 export interface ExtensionInfo {

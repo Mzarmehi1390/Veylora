@@ -12,6 +12,7 @@ import { listen } from '@tauri-apps/api/event'
 import type { MessageDialogOptions, VeyloraApi } from '@shared/api'
 import type { PerfMetrics, PerfSnapshot } from '@shared/perf'
 import type {
+  AiCommandResult,
   AiRequest,
   DebugBreakpoint,
   DebugEvaluateResult,
@@ -325,6 +326,8 @@ const api: VeyloraApi = {
   ai: {
     start: (request: AiRequest) => fire('ai_start', { request }),
     abort: (id) => fire('ai_abort', { id }),
+    runCommand: (command, cwd) =>
+      invoke<AiCommandResult>('ai_run_command', { command, cwd: cwd ?? null }),
     onChunk: (cb) =>
       subscribe<{ id: string; text: string }>('ai:chunk', (payload) => cb(payload.id, payload.text)),
     onDone: (cb) => subscribe<{ id: string }>('ai:done', (payload) => cb(payload.id)),

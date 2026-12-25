@@ -27,3 +27,11 @@ registerDynamicCommand({
   icon: 'codicon-dashboard',
   run: () => useUiStore.getState().openDiagnostics(),
 })
+
+registerDynamicCommand({
+  id: 'ai.openAgent',
+  title: 'AI: Open Agent',
+  category: 'AI',
+  icon: 'codicon-hubot',
+  run: () => useLayoutStore.getState().setSidebarView('agent'),
+})

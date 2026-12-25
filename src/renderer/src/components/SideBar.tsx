@@ -15,6 +15,7 @@ const ExtensionsView = lazy(() =>
   import('./ExtensionsView').then((module) => ({ default: module.ExtensionsView })),
 )
 const AiView = lazy(() => import('./AiView').then((module) => ({ default: module.AiView })))
+const AgentView = lazy(() => import('./AgentView').then((module) => ({ default: module.AgentView })))
 const SettingsView = lazy(() =>
   import('./SettingsView').then((module) => ({ default: module.SettingsView })),
 )
@@ -29,6 +30,7 @@ const TITLES: Partial<Record<BuiltinSidebarView, string>> = {
   run: 'Run and Scripts',
   extensions: 'Extensions',
   ai: 'Veylora AI',
+  agent: 'AI Agent',
   settings: 'Settings',
 }
 
@@ -80,6 +82,7 @@ export function SideBar({ width }: { width: number }) {
           {view === 'run' ? <RunView /> : null}
           {view === 'extensions' ? <ExtensionsView /> : null}
           {view === 'ai' ? <AiView /> : null}
+          {view === 'agent' ? <AgentView /> : null}
           {view === 'settings' ? <SettingsView /> : null}
           {view.startsWith('ext:') ? <ExtensionViews containerId={view.slice('ext:'.length)} /> : null}
         </Suspense>

@@ -9,6 +9,7 @@ const ITEMS: { view: SidebarView; icon: string; label: string }[] = [
   { view: 'scm', icon: 'codicon-source-control', label: 'Source Control (Ctrl+Shift+G)' },
   { view: 'run', icon: 'codicon-run', label: 'Run and Scripts (Ctrl+Shift+D)' },
   { view: 'ai', icon: 'codicon-sparkle', label: 'Veylora AI (Ctrl+Shift+A)' },
+  { view: 'agent', icon: 'codicon-hubot', label: 'AI Agent' },
   { view: 'extensions', icon: 'codicon-extensions', label: 'Extensions (Ctrl+Shift+X)' },
 ]
 
