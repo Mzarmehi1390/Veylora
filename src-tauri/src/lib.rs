@@ -5,6 +5,7 @@ mod json_store;
 mod search;
 mod settings;
 mod state;
+mod terminal;
 mod watcher;
 mod window_state;
 mod workspace;
@@ -22,7 +23,7 @@ pub fn run() {
         }));
     }
 
-    builder
+    let app = builder
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_clipboard_manager::init())
@@ -75,7 +76,19 @@ pub fn run() {
             commands::settings_scope,
             commands::settings_reload_workspace,
             commands::settings_open_file,
+            commands::terminal_create,
+            commands::terminal_profiles,
+            commands::terminal_write,
+            commands::terminal_resize,
+            commands::terminal_kill,
+            commands::terminal_ack,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running Veylora");
+        .build(tauri::generate_context!())
+        .expect("error while building Veylora");
+
+    app.run(|handle, event| {
+        if let tauri::RunEvent::Exit = event {
+            commands::shutdown(handle);
+        }
+    });
 }

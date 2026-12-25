@@ -4,6 +4,7 @@ use std::sync::{Arc, Mutex};
 
 use crate::index::WorkspaceIndex;
 use crate::settings::SettingsStore;
+use crate::terminal::TerminalManager;
 use crate::watcher::WorkspaceWatcher;
 use crate::window_state::WindowState;
 use crate::workspace::WorkspaceStore;
@@ -24,4 +25,6 @@ pub struct AppState {
     pub index: Arc<WorkspaceIndex>,
     /// Recursive file watcher of the open workspace.
     pub watcher: Mutex<Option<WorkspaceWatcher>>,
+    /// Native terminal sessions running in pty child processes.
+    pub terminals: Arc<Mutex<TerminalManager>>,
 }

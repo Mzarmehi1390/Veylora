@@ -7,10 +7,17 @@
  * that have not been ported to Rust yet resolve to empty results or report
  * `… is not available yet in this build.` until their milestone lands.
  */
-import { invoke } from '@tauri-apps/api/core'
+import { Channel, invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import type { MessageDialogOptions, VeyloraApi } from '@shared/api'
-import type { ExtensionContributionBundle, GitBranchListing, GitStatus } from '@shared/types'
+import type {
+  ExtensionContributionBundle,
+  GitBranchListing,
+  GitStatus,
+  TerminalCreateOptions,
+  TerminalInfo,
+  TerminalProfile,
+} from '@shared/types'
 
 function subscribe<T>(event: string, callback: (payload: T) => void): () => void {
   let disposed = false
@@ -133,6 +140,50 @@ const aiErrorListeners = new Set<(id: string, message: string) => void>()
 const noop = (): void => undefined
 const unsubscribeNone = (): (() => void) => noop
 
+type TerminalChannelEvent =
+  | { kind: 'data'; data: string; bytes: number }
+  | { kind: 'exit'; code: number }
+
+const terminalDataListeners = new Set<(id: string, data: string) => void>()
+const terminalExitListeners = new Set<(id: string, exitCode: number) => void>()
+const terminalChannels = new Map<string, Channel<TerminalChannelEvent>>()
+
+/**
+ * Starts a terminal session backed by a pty in the Rust core. Output streams
+ * over a dedicated channel; every chunk is acknowledged once it has been
+ * handed to the renderer so the backend can pace heavy output.
+ */
+function createTerminalSession(options: TerminalCreateOptions): Promise<TerminalInfo> {
+  const channel = new Channel<TerminalChannelEvent>()
+  let sessionId: string | null = null
+  let queued: TerminalChannelEvent[] = []
+  const deliver = (event: TerminalChannelEvent): void => {
+    if (sessionId === null) {
+      queued.push(event)
+      return
+    }
+    const id = sessionId
+    if (event.kind === 'data') {
+      for (const listener of terminalDataListeners) listener(id, event.data)
+      fire('terminal_ack', { id, bytes: event.bytes })
+      return
+    }
+    terminalChannels.delete(id)
+    for (const listener of terminalExitListeners) listener(id, event.code)
+  }
+  channel.onmessage = deliver
+  return invoke<TerminalInfo>('terminal_create', { options, onEvent: channel }).then((info) => {
+    sessionId = info.id
+    terminalChannels.set(info.id, channel)
+    if (queued.length > 0) {
+      const pending = queued
+      queued = []
+      for (const event of pending) deliver(event)
+    }
+    return info
+  })
+}
+
 const api: VeyloraApi = {
   platform: detectPlatform(),
 
@@ -242,13 +293,19 @@ const api: VeyloraApi = {
   },
 
   terminal: {
-    create: () => notAvailable('The terminal'),
-    profiles: () => Promise.resolve([]),
-    write: noop,
-    resize: noop,
-    kill: noop,
-    onData: () => unsubscribeNone(),
-    onExit: () => unsubscribeNone(),
+    create: (options) => createTerminalSession(options),
+    profiles: () => invoke<TerminalProfile[]>('terminal_profiles'),
+    write: (id, data) => fire('terminal_write', { id, data }),
+    resize: (id, cols, rows) => fire('terminal_resize', { id, cols, rows }),
+    kill: (id) => fire('terminal_kill', { id }),
+    onData: (cb) => {
+      terminalDataListeners.add(cb)
+      return () => terminalDataListeners.delete(cb)
+    },
+    onExit: (cb) => {
+      terminalExitListeners.add(cb)
+      return () => terminalExitListeners.delete(cb)
+    },
   },
 
   settings: {

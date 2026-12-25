@@ -1,9 +1,10 @@
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use tauri::ipc::Channel;
 use tauri::webview::{NewWindowResponse, PageLoadEvent};
 use tauri::{AppHandle, Emitter, Manager, State, WebviewWindow, WindowEvent};
 use tauri_plugin_clipboard_manager::ClipboardExt;
@@ -16,6 +17,7 @@ use crate::json_store::write_json;
 use crate::search::{self, ReplaceResponse, SearchOptions, SearchResponse};
 use crate::settings::{SettingsScopeInfo, SettingsStore};
 use crate::state::AppState;
+use crate::terminal::{self, TerminalCreateOptions, TerminalEvent, TerminalInfo, TerminalProfile};
 use crate::window_state;
 use crate::workspace::{RecentFolder, WorkspaceInfo, WorkspaceStore};
 
@@ -58,6 +60,7 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         zoom_level: Mutex::new(0.0),
         index: WorkspaceIndex::new(),
         watcher: Mutex::new(None),
+        terminals: Arc::new(Mutex::new(terminal::TerminalManager::new())),
     });
 
     create_main_window(app, width, height, position_x, position_y, maximized)?;
@@ -839,4 +842,71 @@ pub async fn settings_open_file(
         let _ = std::fs::create_dir_all(parent);
     }
     Ok(app.opener().open_path(file, None::<&str>).is_ok())
+}
+
+/* -------------------------------------------------------------------------- */
+/* Terminal                                                                   */
+/* -------------------------------------------------------------------------- */
+
+/// Stops every terminal child process when the app exits.
+pub fn shutdown(app: &AppHandle) {
+    let state = app.state::<AppState>();
+    let mut manager = state
+        .terminals
+        .lock()
+        .unwrap_or_else(|error| error.into_inner());
+    manager.kill_all();
+}
+
+#[tauri::command]
+pub async fn terminal_create(
+    state: State<'_, AppState>,
+    options: TerminalCreateOptions,
+    on_event: Channel<TerminalEvent>,
+) -> Result<TerminalInfo, String> {
+    let manager = state.terminals.clone();
+    tauri::async_runtime::spawn_blocking(move || terminal::create(&manager, options, on_event))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub fn terminal_profiles() -> Vec<TerminalProfile> {
+    terminal::profiles()
+}
+
+#[tauri::command]
+pub fn terminal_write(state: State<'_, AppState>, id: String, data: String) {
+    let manager = state
+        .terminals
+        .lock()
+        .unwrap_or_else(|error| error.into_inner());
+    manager.write(&id, &data);
+}
+
+#[tauri::command]
+pub fn terminal_resize(state: State<'_, AppState>, id: String, cols: f64, rows: f64) {
+    let manager = state
+        .terminals
+        .lock()
+        .unwrap_or_else(|error| error.into_inner());
+    manager.resize(&id, cols, rows);
+}
+
+#[tauri::command]
+pub fn terminal_kill(state: State<'_, AppState>, id: String) {
+    let mut manager = state
+        .terminals
+        .lock()
+        .unwrap_or_else(|error| error.into_inner());
+    manager.kill(&id);
+}
+
+#[tauri::command]
+pub fn terminal_ack(state: State<'_, AppState>, id: String, bytes: usize) {
+    let manager = state
+        .terminals
+        .lock()
+        .unwrap_or_else(|error| error.into_inner());
+    manager.ack(&id, bytes);
 }
