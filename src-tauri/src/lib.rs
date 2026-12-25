@@ -1,4 +1,5 @@
 mod commands;
+mod debug;
 mod fs_ops;
 mod git;
 mod index;
@@ -118,6 +119,19 @@ pub fn run() {
             commands::lsp_status,
             commands::lsp_languages,
             commands::lsp_restart,
+            commands::debug_start,
+            commands::debug_stop,
+            commands::debug_restart,
+            commands::debug_continue,
+            commands::debug_pause,
+            commands::debug_step,
+            commands::debug_set_breakpoints,
+            commands::debug_set_function_breakpoints,
+            commands::debug_set_exception_breakpoints,
+            commands::debug_scopes,
+            commands::debug_variables,
+            commands::debug_evaluate,
+            commands::debug_session,
         ])
         .build(tauri::generate_context!())
         .expect("error while building Veylora");

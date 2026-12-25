@@ -329,7 +329,7 @@ fn encode_uri_path(path: &str) -> String {
     out
 }
 
-fn path_to_file_uri(path: &str) -> String {
+pub(crate) fn path_to_file_uri(path: &str) -> String {
     let normalized = path.replace('\\', "/");
     if cfg!(windows) {
         let bytes = normalized.as_bytes();
@@ -372,7 +372,7 @@ fn percent_decode(input: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
-fn uri_to_path(uri: &str) -> Option<String> {
+pub(crate) fn uri_to_path(uri: &str) -> Option<String> {
     let rest = uri.strip_prefix("file://")?;
     let (authority, path) = match rest.find('/') {
         Some(index) => (&rest[..index], &rest[index..]),
@@ -399,7 +399,7 @@ fn uri_to_path(uri: &str) -> Option<String> {
     Some(decoded)
 }
 
-fn basename(path: &str) -> String {
+pub(crate) fn basename(path: &str) -> String {
     Path::new(path)
         .file_name()
         .and_then(|name| name.to_str())

@@ -2,6 +2,7 @@ use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 
+use crate::debug::DebugService;
 use crate::index::WorkspaceIndex;
 use crate::lsp::LspService;
 use crate::settings::SettingsStore;
@@ -30,4 +31,6 @@ pub struct AppState {
     pub terminals: Arc<Mutex<TerminalManager>>,
     /// Language server processes and their JSON-RPC connections.
     pub lsp: Arc<LspService>,
+    /// Debug adapter and Node inspector sessions.
+    pub debug: Arc<DebugService>,
 }

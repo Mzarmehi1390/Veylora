@@ -11,6 +11,12 @@ import { Channel, invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import type { MessageDialogOptions, VeyloraApi } from '@shared/api'
 import type {
+  DebugBreakpoint,
+  DebugEvaluateResult,
+  DebugEvent,
+  DebugScope,
+  DebugSessionInfo,
+  DebugVariable,
   ExtensionContributionBundle,
   GitBranchListing,
   GitCommitDetails,
@@ -370,20 +376,33 @@ const api: VeyloraApi = {
   },
 
   debug: {
-    start: () => notAvailable('Debugging'),
-    stop: () => Promise.resolve(),
-    restart: () => notAvailable('Debugging'),
-    continue: () => Promise.resolve(),
-    pause: () => Promise.resolve(),
-    step: () => Promise.resolve(),
-    setBreakpoints: () => Promise.resolve([]),
-    setFunctionBreakpoints: () => Promise.resolve(),
-    setExceptionBreakpoints: () => Promise.resolve(),
-    scopes: () => Promise.resolve([]),
-    variables: () => Promise.resolve([]),
-    evaluate: () => Promise.resolve({ ok: false, value: 'Debugging is not available yet in this build.' }),
-    session: () => Promise.resolve(null),
-    onEvent: () => unsubscribeNone(),
+    start: (config, breakpoints, functionBreakpoints) =>
+      invoke<DebugSessionInfo>('debug_start', {
+        config,
+        breakpoints,
+        functionBreakpoints: functionBreakpoints ?? [],
+      }),
+    stop: () => invoke<void>('debug_stop'),
+    restart: () => invoke<void>('debug_restart'),
+    continue: () => invoke<void>('debug_continue'),
+    pause: () => invoke<void>('debug_pause'),
+    step: (kind) => invoke<void>('debug_step', { kind }),
+    setBreakpoints: (path, breakpoints) =>
+      invoke<DebugBreakpoint[]>('debug_set_breakpoints', { path, breakpoints }),
+    setFunctionBreakpoints: (names) =>
+      invoke<void>('debug_set_function_breakpoints', { names }),
+    setExceptionBreakpoints: (filters) =>
+      invoke<void>('debug_set_exception_breakpoints', { filters }),
+    scopes: (frameId) => invoke<DebugScope[]>('debug_scopes', { frameId }),
+    variables: (variablesReference) =>
+      invoke<DebugVariable[]>('debug_variables', { variablesReference }),
+    evaluate: (expression, frameId) =>
+      invoke<DebugEvaluateResult>('debug_evaluate', {
+        expression,
+        frameId: frameId ?? null,
+      }),
+    session: () => invoke<DebugSessionInfo | null>('debug_session'),
+    onEvent: (cb) => subscribe<DebugEvent>('debug:event', cb),
   },
 
   extensions: {

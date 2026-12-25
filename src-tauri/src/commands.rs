@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -11,6 +12,9 @@ use tauri_plugin_clipboard_manager::ClipboardExt;
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 
+use crate::debug::{
+    self, DebugBreakpoint, DebugEvaluateResult, DebugScope, DebugSessionInfo, DebugVariable,
+};
 use crate::fs_ops::{self, BinaryResult, FileEntry, FileStat, ReadFileResult, WriteResult};
 use crate::git::{
     self, BlameEntry, GitBranchListing, GitBranches, GitCommitDetails, GitDiff, GitLogEntry,
@@ -54,6 +58,7 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let position_y = state.y;
     let maximized = state.maximized;
     let lsp_service = Arc::new(lsp::LspService::new(app.handle().clone()));
+    let debug_service = debug::DebugService::new(app.handle().clone());
 
     app.manage(AppState {
         user_data,
@@ -68,6 +73,7 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         watcher: Mutex::new(None),
         terminals: Arc::new(Mutex::new(terminal::TerminalManager::new())),
         lsp: lsp_service,
+        debug: debug_service,
     });
 
     create_main_window(app, width, height, position_x, position_y, maximized)?;
@@ -868,6 +874,7 @@ pub fn shutdown(app: &AppHandle) {
         manager.kill_all();
     }
     state.lsp.reset();
+    state.debug.dispose();
 }
 
 #[tauri::command]
@@ -1254,4 +1261,166 @@ pub async fn lsp_restart(
     })
     .await
     .map_err(|error| error.to_string())?
+}
+
+/* -------------------------------------------------------------------------- */
+/* Debugger                                                                   */
+/* -------------------------------------------------------------------------- */
+
+fn workspace_root_snapshot(state: &State<'_, AppState>) -> Option<String> {
+    match state.workspace.lock() {
+        Ok(workspace) => workspace.root(),
+        Err(poisoned) => poisoned.into_inner().root(),
+    }
+}
+
+#[tauri::command]
+pub async fn debug_start(
+    state: State<'_, AppState>,
+    config: Value,
+    breakpoints: Option<HashMap<String, Vec<DebugBreakpoint>>>,
+    function_breakpoints: Option<Vec<String>>,
+) -> Result<DebugSessionInfo, String> {
+    let root = workspace_root_snapshot(&state);
+    let service = state.debug.clone();
+    let breakpoints = breakpoints.unwrap_or_default();
+    let function_breakpoints = function_breakpoints.unwrap_or_default();
+    tauri::async_runtime::spawn_blocking(move || -> Result<DebugSessionInfo, String> {
+        service.start(config, breakpoints, function_breakpoints, root)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn debug_stop(state: State<'_, AppState>) -> Result<(), String> {
+    let service = state.debug.clone();
+    tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
+        service.stop();
+        Ok(())
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn debug_restart(state: State<'_, AppState>) -> Result<(), String> {
+    let root = workspace_root_snapshot(&state);
+    let service = state.debug.clone();
+    tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
+        service.restart(root)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn debug_continue(state: State<'_, AppState>) -> Result<(), String> {
+    let service = state.debug.clone();
+    tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
+        service.continue_debug()
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn debug_pause(state: State<'_, AppState>) -> Result<(), String> {
+    let service = state.debug.clone();
+    tauri::async_runtime::spawn_blocking(move || -> Result<(), String> { service.pause() })
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn debug_step(state: State<'_, AppState>, kind: String) -> Result<(), String> {
+    let service = state.debug.clone();
+    tauri::async_runtime::spawn_blocking(move || -> Result<(), String> { service.step(&kind) })
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn debug_set_breakpoints(
+    state: State<'_, AppState>,
+    path: String,
+    breakpoints: Vec<DebugBreakpoint>,
+) -> Result<Vec<DebugBreakpoint>, String> {
+    let service = state.debug.clone();
+    tauri::async_runtime::spawn_blocking(move || -> Result<Vec<DebugBreakpoint>, String> {
+        service.set_breakpoints(path, breakpoints)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn debug_set_function_breakpoints(
+    state: State<'_, AppState>,
+    names: Vec<String>,
+) -> Result<(), String> {
+    let service = state.debug.clone();
+    tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
+        service.set_function_breakpoints(names)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn debug_set_exception_breakpoints(
+    state: State<'_, AppState>,
+    filters: Vec<String>,
+) -> Result<(), String> {
+    let service = state.debug.clone();
+    tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
+        service.set_exception_breakpoints(filters)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn debug_scopes(
+    state: State<'_, AppState>,
+    frame_id: i64,
+) -> Result<Vec<DebugScope>, String> {
+    let service = state.debug.clone();
+    tauri::async_runtime::spawn_blocking(move || -> Result<Vec<DebugScope>, String> {
+        service.scopes(frame_id)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn debug_variables(
+    state: State<'_, AppState>,
+    variables_reference: i64,
+) -> Result<Vec<DebugVariable>, String> {
+    let service = state.debug.clone();
+    tauri::async_runtime::spawn_blocking(move || -> Result<Vec<DebugVariable>, String> {
+        service.variables(variables_reference)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn debug_evaluate(
+    state: State<'_, AppState>,
+    expression: String,
+    frame_id: Option<i64>,
+) -> Result<DebugEvaluateResult, String> {
+    let service = state.debug.clone();
+    tauri::async_runtime::spawn_blocking(move || -> Result<DebugEvaluateResult, String> {
+        service.evaluate(expression, frame_id)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub fn debug_session(state: State<'_, AppState>) -> Option<DebugSessionInfo> {
+    state.debug.session()
 }
