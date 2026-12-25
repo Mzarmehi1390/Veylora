@@ -461,12 +461,13 @@ impl TasksService {
         };
         let pid = {
             let guard = child_handle.lock().unwrap_or_else(|error| error.into_inner());
-            guard.as_ref().and_then(|child| child.id())
+            guard.as_ref().map(|child| child.id())
         };
         if cfg!(windows) {
             if let Some(pid) = pid {
+                let pid_text = pid.to_string();
                 let mut command = Command::new("taskkill");
-                command.args(["/pid", &pid.to_string(), "/t", "/f"]);
+                command.args(["/pid", pid_text.as_str(), "/t", "/f"]);
                 hide_console(&mut command);
                 let _ = command.output();
             }
@@ -591,7 +592,12 @@ fn collect_problems(
         if line.trim().is_empty() {
             continue;
         }
-        for (regex, pattern, owner, _source, severity_default) in matchers {
+        for matcher in matchers {
+            let regex = &matcher.0;
+            let pattern = &matcher.1;
+            let owner = &matcher.2;
+            let source = &matcher.3;
+            let severity_default = &matcher.4;
             let Some(captures) = regex.captures(line) else {
                 continue;
             };
@@ -641,11 +647,7 @@ fn collect_problems(
                 severity,
                 message,
                 code,
-                source: Some(
-                    _source
-                        .clone()
-                        .unwrap_or_else(|| owner.clone()),
-                ),
+                source: Some(source.clone().unwrap_or_else(|| owner.clone())),
             };
             {
                 let mut guard = record.lock().unwrap_or_else(|error| error.into_inner());
@@ -729,17 +731,18 @@ fn finish_record(
 fn resolve_matchers(task: &TaskDefinition) -> Vec<CompiledMatcher> {
     let mut result = Vec::new();
     for name in &task.problem_matcher {
-        if let Some((_, owner, source, severity, pattern)) = BUILTIN_MATCHERS
+        if let Some(entry) = BUILTIN_MATCHERS
             .iter()
-            .find(|(matcher_name, ..)| matcher_name == name)
+            .find(|entry| entry.0 == name.as_str())
         {
+            let pattern = entry.4;
             if let Ok(regex) = Regex::new(pattern.regexp) {
                 result.push(CompiledMatcher {
                     regex,
-                    pattern: *pattern,
-                    owner: (*owner).to_string(),
-                    source: source.map(str::to_string),
-                    severity: severity.map(str::to_string),
+                    pattern,
+                    owner: (*entry.1).to_string(),
+                    source: entry.2.map(str::to_string),
+                    severity: entry.3.map(str::to_string),
                 });
             }
             continue;
@@ -747,17 +750,18 @@ fn resolve_matchers(task: &TaskDefinition) -> Vec<CompiledMatcher> {
         if name.starts_with('$') {
             continue;
         }
-        if let Some((_, _owner, _source, severity, pattern)) = BUILTIN_MATCHERS
+        if let Some(entry) = BUILTIN_MATCHERS
             .iter()
-            .find(|(matcher_name, ..)| *matcher_name == "$generic")
+            .find(|entry| entry.0 == "$generic")
         {
+            let pattern = entry.4;
             if let Ok(regex) = Regex::new(pattern.regexp) {
                 result.push(CompiledMatcher {
                     regex,
-                    pattern: *pattern,
+                    pattern,
                     owner: name.clone(),
                     source: Some(name.clone()),
-                    severity: severity.map(str::to_string),
+                    severity: entry.3.map(str::to_string),
                 });
             }
         }

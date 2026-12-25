@@ -1786,6 +1786,10 @@ fn scan_extensions(root_dir: &Path, store: &mut Store) {
             .unwrap_or_else(|| dir.clone());
         let activation_events = derive_activation_events(&manifest, &contributes);
         let enabled = !store.disabled.contains(&id);
+        let installed_at = manifest
+            .get("__veyloraInstalledAt")
+            .and_then(Value::as_u64)
+            .unwrap_or(now);
         let extension = InstalledExtension {
             id: id.clone(),
             display_name: manifest
@@ -1813,10 +1817,7 @@ fn scan_extensions(root_dir: &Path, store: &mut Store) {
             contributes,
             dir: extension_root,
             manifest,
-            installed_at: manifest
-                .get("__veyloraInstalledAt")
-                .and_then(Value::as_u64)
-                .unwrap_or(now),
+            installed_at,
             enabled,
         };
         store.installed.insert(id, extension);

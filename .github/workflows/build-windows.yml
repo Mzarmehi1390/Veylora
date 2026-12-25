@@ -44,7 +44,15 @@ jobs:
         run: npm run typecheck
 
       - name: Build installer
-        run: npm run dist
+        shell: pwsh
+        run: |
+          npm run dist 2>&1 | Tee-Object -FilePath build.log
+          $code = $LASTEXITCODE
+          if ($code -ne 0) {
+            Write-Host "===== BUILD ERRORS ====="
+            Select-String -Path build.log -Pattern 'error\[|error:|--> src|= note:|= help:' | Select-Object -Last 160 | ForEach-Object { $_.Line }
+          }
+          exit $code
 
       - name: Upload installer
         uses: actions/upload-artifact@v4

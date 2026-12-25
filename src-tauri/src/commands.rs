@@ -1460,11 +1460,14 @@ pub fn debug_session(state: State<'_, AppState>) -> Option<DebugSessionInfo> {
 /* -------------------------------------------------------------------------- */
 
 #[tauri::command]
-pub async fn history_list(state: State<'_, AppState>, path: String) -> Vec<LocalHistoryEntry> {
+pub async fn history_list(
+    state: State<'_, AppState>,
+    path: String,
+) -> Result<Vec<LocalHistoryEntry>, String> {
     let service = state.history.clone();
     tauri::async_runtime::spawn_blocking(move || service.list(&path))
         .await
-        .unwrap_or_default()
+        .map_err(|error| error.to_string())
 }
 
 #[tauri::command]
@@ -1493,15 +1496,23 @@ pub async fn history_restore(
 }
 
 #[tauri::command]
-pub async fn history_delete(state: State<'_, AppState>, path: String, id: String) {
+pub async fn history_delete(
+    state: State<'_, AppState>,
+    path: String,
+    id: String,
+) -> Result<(), String> {
     let service = state.history.clone();
-    let _ = tauri::async_runtime::spawn_blocking(move || service.delete(&path, &id)).await;
+    tauri::async_runtime::spawn_blocking(move || service.delete(&path, &id))
+        .await
+        .map_err(|error| error.to_string())
 }
 
 #[tauri::command]
-pub async fn history_clear(state: State<'_, AppState>, path: String) {
+pub async fn history_clear(state: State<'_, AppState>, path: String) -> Result<(), String> {
     let service = state.history.clone();
-    let _ = tauri::async_runtime::spawn_blocking(move || service.clear(&path)).await;
+    tauri::async_runtime::spawn_blocking(move || service.clear(&path))
+        .await
+        .map_err(|error| error.to_string())
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1509,37 +1520,48 @@ pub async fn history_clear(state: State<'_, AppState>, path: String) {
 /* -------------------------------------------------------------------------- */
 
 #[tauri::command]
-pub async fn tasks_list(state: State<'_, AppState>, force: Option<bool>) -> Vec<TaskDefinition> {
+pub async fn tasks_list(
+    state: State<'_, AppState>,
+    force: Option<bool>,
+) -> Result<Vec<TaskDefinition>, String> {
     let root = workspace_root_snapshot(&state);
     let service = state.tasks.clone();
     let force = force.unwrap_or(false);
     tauri::async_runtime::spawn_blocking(move || service.list(root.as_deref(), force))
         .await
-        .unwrap_or_default()
+        .map_err(|error| error.to_string())
 }
 
 #[tauri::command]
-pub async fn tasks_run(state: State<'_, AppState>, task_id: String) -> Option<TaskRunInfo> {
+pub async fn tasks_run(
+    state: State<'_, AppState>,
+    task_id: String,
+) -> Result<Option<TaskRunInfo>, String> {
     let root = workspace_root_snapshot(&state);
     let service = state.tasks.clone();
     tauri::async_runtime::spawn_blocking(move || service.run(root.as_deref(), &task_id))
         .await
-        .unwrap_or(None)
+        .map_err(|error| error.to_string())
 }
 
 #[tauri::command]
-pub async fn tasks_run_label(state: State<'_, AppState>, label: String) -> Option<TaskRunInfo> {
+pub async fn tasks_run_label(
+    state: State<'_, AppState>,
+    label: String,
+) -> Result<Option<TaskRunInfo>, String> {
     let root = workspace_root_snapshot(&state);
     let service = state.tasks.clone();
     tauri::async_runtime::spawn_blocking(move || service.run_label(root.as_deref(), &label))
         .await
-        .unwrap_or(None)
+        .map_err(|error| error.to_string())
 }
 
 #[tauri::command]
-pub async fn tasks_terminate(state: State<'_, AppState>, run_id: String) {
+pub async fn tasks_terminate(state: State<'_, AppState>, run_id: String) -> Result<(), String> {
     let service = state.tasks.clone();
-    let _ = tauri::async_runtime::spawn_blocking(move || service.terminate(&run_id)).await;
+    tauri::async_runtime::spawn_blocking(move || service.terminate(&run_id))
+        .await
+        .map_err(|error| error.to_string())
 }
 
 #[tauri::command]
