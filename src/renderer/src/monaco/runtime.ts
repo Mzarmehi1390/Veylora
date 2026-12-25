@@ -1,4 +1,8 @@
+import type * as MonacoNamespace from 'monaco-editor'
+
 type Monaco = typeof import('monaco-editor')
+/** Type-only namespace alias so `monaco.editor.ITextModel` works in annotations. */
+export type { MonacoNamespace as monaco }
 
 let current: Monaco | null = null
 let loading: Promise<Monaco> | null = null
