@@ -1,12 +1,11 @@
-import { app, BrowserWindow, clipboard, dialog, safeStorage, shell } from 'electron'
 import chokidar from 'chokidar'
 import crypto from 'node:crypto'
 import fs from 'node:fs/promises'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import Module, { createRequire } from 'node:module'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { languageForPath } from '../../shared/language'
+import { languageForPath } from '../shared/language'
 import type {
   ExtensionEvent,
   ExtensionLanguageRequest,
@@ -24,7 +23,7 @@ import type {
   WebviewHostEvent,
   WebviewOptionsRecord,
   WebviewViewInfo,
-} from '../../shared/types'
+} from '../shared/types'
 
 export interface HostedExtension {
   id: string
@@ -40,9 +39,16 @@ export interface HostedExtension {
 }
 
 export interface ExtensionHostOptions {
-  getWindow(): BrowserWindow | null
   getWorkspaceRoot(): string | null
   getSettings(): Settings
+  userDataDir: string
+  appRoot: string
+  version: string
+  sendEvent(event: ExtensionEvent): void
+  sendTestEvent(event: TestEvent): void
+  sendWebview(event: WebviewHostEvent): void
+  sendRequest(request: ExtensionRequest): void
+  rpc(method: string, params: Record<string, unknown>): Promise<unknown>
   onLog?(message: string, level?: 'info' | 'error'): void
 }
 
@@ -325,7 +331,7 @@ export class ExtensionHost {
   }
 
   private get stateDir(): string {
-    return path.join(app.getPath('userData'), 'extension-host')
+    return path.join(this.options.userDataDir, 'extension-host')
   }
 
   private async loadState(): Promise<void> {
@@ -354,13 +360,11 @@ export class ExtensionHost {
   }
 
   sendEvent(event: ExtensionEvent): void {
-    const win = this.options.getWindow()
-    if (win && !win.isDestroyed()) win.webContents.send('extensions:event', event)
+    this.options.sendEvent(event)
   }
 
   private sendTestEvent(event: TestEvent): void {
-    const win = this.options.getWindow()
-    if (win && !win.isDestroyed()) win.webContents.send('tests:event', event)
+    this.options.sendTestEvent(event)
   }
 
   registerTestController(controller: HostTestController): void {
@@ -828,8 +832,7 @@ export class ExtensionHost {
   /* ---------------------------------------------------------------- */
 
   sendWebview(event: WebviewHostEvent): void {
-    const win = this.options.getWindow()
-    if (win && !win.isDestroyed()) win.webContents.send('extensions:webview', event)
+    this.options.sendWebview(event)
   }
 
   extensionResourceUrl(extensionId: string, target: unknown): string | undefined {
@@ -840,6 +843,14 @@ export class ExtensionHost {
       ? targetPath
       : path.resolve(extension?.extensionPath ?? this.root ?? process.cwd(), targetPath)
     const base = extension?.extensionPath ?? this.root ?? process.cwd()
+    if (isInside(base, absolute)) {
+      try {
+        const bytes = readFileSync(absolute)
+        return `data:${mimeForPath(absolute)};base64,${bytes.toString('base64')}`
+      } catch {
+        /* fall back to the logical URL below */
+      }
+    }
     const relative = isInside(base, absolute) ? path.relative(base, absolute) : path.basename(absolute)
     const encoded = relative.split(/[\\/]/).filter(Boolean).map((part) => encodeURIComponent(part)).join('/')
     return `veylora-webview://ext/${encodeURIComponent(extensionId)}/${encoded}`
@@ -879,7 +890,7 @@ export class ExtensionHost {
     const webview: Record<string, unknown> = {
       options: { ...options },
       get cspSource() {
-        return 'veylora-webview: data: blob: https:'
+        return 'data: blob: https:'
       },
       postMessage: async (message: unknown) => {
         this.sendWebview({ kind: 'panel:post', id, message })
@@ -976,7 +987,7 @@ export class ExtensionHost {
     const webview: Record<string, unknown> = {
       options: {},
       get cspSource() {
-        return 'veylora-webview: data: blob: https:'
+        return 'data: blob: https:'
       },
       postMessage: async (message: unknown) => {
         this.sendWebview({ kind: 'view:post', id: viewId, message })
@@ -1626,11 +1637,9 @@ export class ExtensionHost {
   }
 
   private request(kind: string, payload: Record<string, unknown>, extensionId: string): Promise<unknown> {
-    const win = this.options.getWindow()
-    if (!win || win.isDestroyed()) return Promise.resolve(undefined)
     const id = crypto.randomUUID()
     const request = { ...payload, id, kind, extensionId } as ExtensionRequest
-    win.webContents.send('extensions:request', request)
+    this.options.sendRequest(request)
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         this.pending.delete(id)
@@ -1743,24 +1752,10 @@ export class ExtensionHost {
       get: async (key: string) => {
         const value = host.secretsStore[extensionId][key]
         if (!value) return undefined
-        try {
-          if (safeStorage.isEncryptionAvailable()) {
-            return safeStorage.decryptString(Buffer.from(value, 'base64'))
-          }
-        } catch {
-          /* fall through */
-        }
         return Buffer.from(value, 'base64').toString('utf8')
       },
       store: async (key: string, value: string) => {
-        try {
-          const encoded = safeStorage.isEncryptionAvailable()
-            ? safeStorage.encryptString(value).toString('base64')
-            : Buffer.from(value, 'utf8').toString('base64')
-          host.secretsStore[extensionId][key] = encoded
-        } catch {
-          host.secretsStore[extensionId][key] = Buffer.from(value, 'utf8').toString('base64')
-        }
+        host.secretsStore[extensionId][key] = Buffer.from(value, 'utf8').toString('base64')
         await host.persistSecrets()
       },
       delete: async (key: string) => {
@@ -1781,9 +1776,9 @@ export class ExtensionHost {
         id: 'veylora.host',
         displayName: 'Veylora',
         description: '',
-        version: app.getVersion(),
+        version: this.options.version,
         publisher: 'Veylora',
-        extensionPath: app.getAppPath(),
+        extensionPath: this.options.appRoot,
         activationEvents: [],
         contributes: {},
         enabled: true,
@@ -2521,7 +2516,7 @@ export class ExtensionHost {
     }
 
     const api: Record<string, unknown> = {
-      version: app.getVersion(),
+      version: host.options.version,
       Uri,
       Position,
       Range,
@@ -2655,7 +2650,7 @@ export class ExtensionHost {
         appRoot: extension.extensionPath,
         appHost: 'desktop',
         language: 'en',
-        machineId: machineId(),
+        machineId: machineId(host.options.userDataDir),
         sessionId: crypto.randomUUID(),
         isNewAppInstall: false,
         isTelemetryEnabled: false,
@@ -2664,12 +2659,14 @@ export class ExtensionHost {
         remoteName: undefined,
         uiKind: 1,
         clipboard: {
-          readText: async () => clipboard.readText(),
-          writeText: async (value: string) => clipboard.writeText(value),
+          readText: async () => String((await host.options.rpc('clipboardRead', {})) ?? ''),
+          writeText: async (value: string) => {
+            await host.options.rpc('clipboardWrite', { value })
+          },
         },
         openExternal: async (uri: Uri) => {
           const target = typeof uri === 'string' ? uri : uri.toString()
-          if (/^https?:/i.test(target)) await shell.openExternal(target)
+          if (/^(https?:|mailto:)/i.test(target)) await host.options.rpc('openExternal', { url: target })
         },
         asExternalUri: async (uri: Uri) => uri,
       },
@@ -3267,32 +3264,24 @@ export class ExtensionHost {
     }
 
     async function showDialog(kind: 'open' | 'save', options: Record<string, unknown>) {
-      const win = host.options.getWindow() ?? undefined
       const filters = normalizeFilters(options.filters as Record<string, string[]> | undefined)
       const defaultPath =
         (typeof options.defaultUri === 'string' ? options.defaultUri : uriPath(options.defaultUri)) ?? undefined
-      if (kind === 'open') {
-        const dialogOptions: Electron.OpenDialogOptions = {
-          title: typeof options.title === 'string' ? options.title : undefined,
-          defaultPath,
-          filters,
-          properties: [
-            ...(options.canSelectFiles !== false ? ['openFile' as const] : []),
-            ...(options.canSelectFolders ? ['openDirectory' as const] : []),
-            ...(options.canSelectMany ? ['multiSelections' as const] : []),
-          ],
-        }
-        const result = win ? await dialog.showOpenDialog(win, dialogOptions) : await dialog.showOpenDialog(dialogOptions)
-        if (result.canceled) return undefined
-        return result.filePaths.map((filePath) => Uri.file(filePath))
-      }
-      const saveOptions: Electron.SaveDialogOptions = {
+      const paths = (await host.options.rpc('showDialog', {
+        kind,
         title: typeof options.title === 'string' ? options.title : undefined,
         defaultPath,
         filters,
+        canSelectFiles: options.canSelectFiles !== false,
+        canSelectFolders: Boolean(options.canSelectFolders),
+        canSelectMany: Boolean(options.canSelectMany),
+      })) as string[] | null
+      const filePaths = Array.isArray(paths) ? paths : []
+      if (kind === 'open') {
+        if (filePaths.length === 0) return undefined
+        return filePaths.map((filePath) => Uri.file(filePath))
       }
-      const result = win ? await dialog.showSaveDialog(win, saveOptions) : await dialog.showSaveDialog(saveOptions)
-      return result.canceled || !result.filePath ? undefined : Uri.file(result.filePath)
+      return filePaths.length === 0 ? undefined : Uri.file(filePaths[0])
     }
 
     if (isGeneric) {
@@ -3610,9 +3599,11 @@ function installModuleLoader(lookup: (filename: string | undefined) => Record<st
   }
 }
 
+const moduleRequire = createRequire(process.execPath)
+
 function clearRequireCache(directory: string): void {
-  for (const key of Object.keys(require.cache)) {
-    if (isInside(directory, key)) delete require.cache[key]
+  for (const key of Object.keys(moduleRequire.cache)) {
+    if (isInside(directory, key)) delete moduleRequire.cache[key]
   }
 }
 
@@ -3887,13 +3878,53 @@ function UriFromPath(filePath: string): unknown {
   return uriObject(filePath)
 }
 
-function machineId(): string {
-  return crypto.createHash('sha256').update(`${app.getPath('userData')}|veylora`).digest('hex')
+function machineId(userDataDir: string): string {
+  return crypto.createHash('sha256').update(`${userDataDir}|veylora`).digest('hex')
 }
 
 function isInside(parent: string, child: string): boolean {
   const relative = path.relative(path.resolve(parent), path.resolve(child))
   return relative === '' || (!relative.startsWith('..') && !path.isAbsolute(relative))
+}
+
+function mimeForPath(filePath: string): string {
+  switch (path.extname(filePath).toLowerCase()) {
+    case '.svg':
+      return 'image/svg+xml'
+    case '.png':
+      return 'image/png'
+    case '.jpg':
+    case '.jpeg':
+      return 'image/jpeg'
+    case '.gif':
+      return 'image/gif'
+    case '.webp':
+      return 'image/webp'
+    case '.ico':
+      return 'image/x-icon'
+    case '.woff':
+      return 'font/woff'
+    case '.woff2':
+      return 'font/woff2'
+    case '.ttf':
+      return 'font/ttf'
+    case '.otf':
+      return 'font/otf'
+    case '.css':
+      return 'text/css'
+    case '.js':
+    case '.mjs':
+      return 'text/javascript'
+    case '.json':
+      return 'application/json'
+    case '.html':
+    case '.htm':
+      return 'text/html'
+    case '.wasm':
+      return 'application/wasm'
+    default:
+      return 'application/octet-stream'
+  }
 }
 
 function readPath(object: Record<string, unknown>, key: string): unknown {

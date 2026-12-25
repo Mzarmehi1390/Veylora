@@ -37,7 +37,7 @@ const BRIDGE = `
 </script>
 `
 
-const CSP = `<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https: http: veylora-webview:; img-src 'self' data: blob: https: http: veylora-webview:; style-src 'self' 'unsafe-inline' https: http: veylora-webview:; font-src 'self' data: https: http: veylora-webview:; script-src 'unsafe-inline' 'unsafe-eval' https: http: veylora-webview: data: blob:; connect-src *; media-src * data: blob:;">`
+const CSP = `<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https: http: veylora-webview:; img-src 'self' data: blob: https: http: veylora-webview:; style-src 'self' 'unsafe-inline' data: https: http: veylora-webview:; font-src 'self' data: https: http: veylora-webview:; script-src 'unsafe-inline' 'unsafe-eval' https: http: veylora-webview: data: blob:; connect-src *; media-src * data: blob:;">`
 
 export function buildWebviewDocument(html: string): string {
   const cleaned = String(html ?? '').replace(

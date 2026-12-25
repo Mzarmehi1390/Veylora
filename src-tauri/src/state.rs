@@ -2,10 +2,14 @@ use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 
+use crate::ai::AiService;
 use crate::debug::DebugService;
+use crate::extensions::ExtensionsService;
+use crate::history::LocalHistoryService;
 use crate::index::WorkspaceIndex;
 use crate::lsp::LspService;
 use crate::settings::SettingsStore;
+use crate::tasks::TasksService;
 use crate::terminal::TerminalManager;
 use crate::watcher::WorkspaceWatcher;
 use crate::window_state::WindowState;
@@ -33,4 +37,12 @@ pub struct AppState {
     pub lsp: Arc<LspService>,
     /// Debug adapter and Node inspector sessions.
     pub debug: Arc<DebugService>,
+    /// Snapshots captured before files are overwritten.
+    pub history: Arc<LocalHistoryService>,
+    /// Workspace tasks (tasks.json, package scripts and detected builds).
+    pub tasks: Arc<TasksService>,
+    /// Streaming chat completions for the AI assistant.
+    pub ai: Arc<AiService>,
+    /// Installed extensions and the lazy Node extension host sidecar.
+    pub extensions: Arc<ExtensionsService>,
 }

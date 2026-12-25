@@ -1,13 +1,19 @@
+mod ai;
 mod commands;
+mod crypto;
 mod debug;
+mod extensions;
 mod fs_ops;
 mod git;
+mod history;
 mod index;
 mod json_store;
+mod jsonc;
 mod lsp;
 mod search;
 mod settings;
 mod state;
+mod tasks;
 mod terminal;
 mod watcher;
 mod window_state;
@@ -132,6 +138,44 @@ pub fn run() {
             commands::debug_variables,
             commands::debug_evaluate,
             commands::debug_session,
+            commands::history_list,
+            commands::history_read,
+            commands::history_restore,
+            commands::history_delete,
+            commands::history_clear,
+            commands::tasks_list,
+            commands::tasks_run,
+            commands::tasks_run_label,
+            commands::tasks_terminate,
+            commands::tasks_running,
+            commands::ai_start,
+            commands::ai_abort,
+            commands::extensions_list,
+            commands::extensions_contributions,
+            commands::extensions_search,
+            commands::extensions_install,
+            commands::extensions_install_vsix,
+            commands::extensions_uninstall,
+            commands::extensions_set_enabled,
+            commands::extensions_open_folder,
+            commands::extensions_reload,
+            commands::extensions_activate_all,
+            commands::extensions_activate_language,
+            commands::extensions_activate_view,
+            commands::extensions_execute_command,
+            commands::extensions_provide_language,
+            commands::extensions_tree_children,
+            commands::extensions_resolve_webview_view,
+            commands::extensions_webview_message,
+            commands::extensions_webview_disposed,
+            commands::extensions_notify,
+            commands::extensions_respond,
+            commands::tests_snapshot,
+            commands::tests_activate,
+            commands::tests_run,
+            commands::tests_resolve,
+            commands::tests_refresh,
+            commands::tests_cancel,
         ])
         .build(tauri::generate_context!())
         .expect("error while building Veylora");

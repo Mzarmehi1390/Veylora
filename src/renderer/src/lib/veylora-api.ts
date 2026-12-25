@@ -11,6 +11,7 @@ import { Channel, invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import type { MessageDialogOptions, VeyloraApi } from '@shared/api'
 import type {
+  AiRequest,
   DebugBreakpoint,
   DebugEvaluateResult,
   DebugEvent,
@@ -18,6 +19,10 @@ import type {
   DebugSessionInfo,
   DebugVariable,
   ExtensionContributionBundle,
+  ExtensionEvent,
+  ExtensionInfo,
+  ExtensionLanguageRequest,
+  ExtensionRequest,
   GitBranchListing,
   GitCommitDetails,
   GitDiff,
@@ -25,11 +30,20 @@ import type {
   GitOperationResult,
   GitStashEntry,
   GitStatus,
+  LocalHistoryEntry,
   LspDiagnosticEvent,
   LspServerStatus,
+  TaskDefinition,
+  TaskEvent,
+  TaskRunInfo,
   TerminalCreateOptions,
   TerminalInfo,
   TerminalProfile,
+  TestControllerSnapshot,
+  TestEvent,
+  TreeChildrenResult,
+  WebviewHostEvent,
+  WebviewViewInfo,
 } from '@shared/types'
 
 function subscribe<T>(event: string, callback: (payload: T) => void): () => void {
@@ -49,10 +63,6 @@ function subscribe<T>(event: string, callback: (payload: T) => void): () => void
 
 function fire(command: string, args?: Record<string, unknown>): void {
   void invoke(command, args).catch(() => undefined)
-}
-
-function notAvailable(feature: string): Promise<never> {
-  return Promise.reject(new Error(`${feature} is not available yet in this build.`))
 }
 
 function detectPlatform(): string {
@@ -125,26 +135,6 @@ function showMessageDialog(options: MessageDialogOptions): Promise<number> {
     target?.focus()
   })
 }
-
-const EMPTY_CONTRIBUTIONS: ExtensionContributionBundle = {
-  commands: [],
-  languages: [],
-  themes: [],
-  snippets: [],
-  grammars: [],
-  keybindings: [],
-  configuration: {},
-  views: [],
-  viewContainers: [],
-  menus: [],
-}
-
-const aiChunkListeners = new Set<(id: string, text: string) => void>()
-const aiDoneListeners = new Set<(id: string) => void>()
-const aiErrorListeners = new Set<(id: string, message: string) => void>()
-
-const noop = (): void => undefined
-const unsubscribeNone = (): (() => void) => noop
 
 type TerminalChannelEvent =
   | { kind: 'data'; data: string; bytes: number }
@@ -253,11 +243,11 @@ const api: VeyloraApi = {
   },
 
   history: {
-    list: () => Promise.resolve([]),
-    read: () => notAvailable('Local history'),
-    restore: () => notAvailable('Local history'),
-    delete: () => Promise.resolve(),
-    clear: () => Promise.resolve(),
+    list: (path) => invoke<LocalHistoryEntry[]>('history_list', { path }),
+    read: (path, id) => invoke<string>('history_read', { path, id }),
+    restore: (path, id) => invoke<string>('history_restore', { path, id }),
+    delete: (path, id) => invoke<void>('history_delete', { path, id }),
+    clear: (path) => invoke<void>('history_clear', { path }),
   },
 
   search: {
@@ -332,26 +322,13 @@ const api: VeyloraApi = {
   },
 
   ai: {
-    start: (request) => {
-      setTimeout(() => {
-        for (const listener of aiErrorListeners) {
-          listener(request.id, 'AI requests are not available yet in this build.')
-        }
-      }, 0)
-    },
-    abort: noop,
-    onChunk: (cb) => {
-      aiChunkListeners.add(cb)
-      return () => aiChunkListeners.delete(cb)
-    },
-    onDone: (cb) => {
-      aiDoneListeners.add(cb)
-      return () => aiDoneListeners.delete(cb)
-    },
-    onError: (cb) => {
-      aiErrorListeners.add(cb)
-      return () => aiErrorListeners.delete(cb)
-    },
+    start: (request: AiRequest) => fire('ai_start', { request }),
+    abort: (id) => fire('ai_abort', { id }),
+    onChunk: (cb) =>
+      subscribe<{ id: string; text: string }>('ai:chunk', (payload) => cb(payload.id, payload.text)),
+    onDone: (cb) => subscribe<{ id: string }>('ai:done', (payload) => cb(payload.id)),
+    onError: (cb) =>
+      subscribe<{ id: string; message: string }>('ai:error', (payload) => cb(payload.id, payload.message)),
   },
 
   lsp: {
@@ -367,12 +344,12 @@ const api: VeyloraApi = {
   },
 
   tasks: {
-    list: () => Promise.resolve([]),
-    run: () => Promise.resolve(null),
-    runLabel: () => Promise.resolve(null),
-    terminate: () => Promise.resolve(),
-    running: () => Promise.resolve([]),
-    onEvent: () => unsubscribeNone(),
+    list: (force) => invoke<TaskDefinition[]>('tasks_list', { force: force ?? false }),
+    run: (taskId) => invoke<TaskRunInfo | null>('tasks_run', { taskId }),
+    runLabel: (label) => invoke<TaskRunInfo | null>('tasks_run_label', { label }),
+    terminate: (runId) => invoke<void>('tasks_terminate', { runId }),
+    running: () => invoke<TaskRunInfo[]>('tasks_running'),
+    onEvent: (cb) => subscribe<TaskEvent>('tasks:event', cb),
   },
 
   debug: {
@@ -406,39 +383,52 @@ const api: VeyloraApi = {
   },
 
   extensions: {
-    list: () => Promise.resolve([]),
-    contributions: () => Promise.resolve(EMPTY_CONTRIBUTIONS),
-    search: () => Promise.resolve([]),
-    install: () => notAvailable('Extensions'),
-    installVsix: () => notAvailable('Extensions'),
-    uninstall: () => notAvailable('Extensions'),
-    setEnabled: () => notAvailable('Extensions'),
-    openFolder: () => Promise.resolve(),
-    reload: () => Promise.resolve(),
-    activateAll: () => Promise.resolve(),
-    activateForLanguage: () => Promise.resolve(),
-    executeCommand: () => Promise.resolve(undefined),
-    provideLanguage: () => Promise.resolve(null),
-    activateView: () => Promise.resolve(),
-    treeChildren: () => Promise.resolve({ items: [] }),
-    resolveWebviewView: () => Promise.resolve(null),
-    webviewMessage: noop,
-    webviewDisposed: noop,
-    notify: noop,
-    onEvent: () => unsubscribeNone(),
-    onRequest: () => unsubscribeNone(),
-    onWebview: () => unsubscribeNone(),
-    respond: noop,
+    list: () => invoke<ExtensionInfo[]>('extensions_list'),
+    contributions: () => invoke<ExtensionContributionBundle>('extensions_contributions'),
+    search: (query) => invoke<ExtensionInfo[]>('extensions_search', { query }),
+    install: (id) => invoke<ExtensionInfo>('extensions_install', { id }),
+    installVsix: () => invoke<ExtensionInfo | null>('extensions_install_vsix'),
+    uninstall: (id) => invoke<void>('extensions_uninstall', { id }),
+    setEnabled: (id, enabled) => invoke<void>('extensions_set_enabled', { id, enabled }),
+    openFolder: () => invoke<void>('extensions_open_folder'),
+    reload: () => invoke<void>('extensions_reload'),
+    activateAll: () => invoke<void>('extensions_activate_all'),
+    activateForLanguage: (languageId) =>
+      invoke<void>('extensions_activate_language', { languageId }),
+    executeCommand: (id, args) =>
+      invoke<unknown>('extensions_execute_command', { id, args: args ?? null }),
+    provideLanguage: (request: ExtensionLanguageRequest) =>
+      invoke<unknown>('extensions_provide_language', { request }),
+    activateView: (viewId) => invoke<void>('extensions_activate_view', { viewId }),
+    treeChildren: (viewId, navId) =>
+      invoke<TreeChildrenResult>('extensions_tree_children', { viewId, navId: navId ?? null }),
+    resolveWebviewView: (viewId) =>
+      invoke<WebviewViewInfo | null>('extensions_resolve_webview_view', { viewId }),
+    webviewMessage: (id, message) => fire('extensions_webview_message', { id, message }),
+    webviewDisposed: (id) => fire('extensions_webview_disposed', { id }),
+    notify: (event) => fire('extensions_notify', { event }),
+    onEvent: (cb) => subscribe<ExtensionEvent>('extensions:event', cb),
+    onRequest: (cb) => subscribe<ExtensionRequest>('extensions:request', cb),
+    onWebview: (cb) => subscribe<WebviewHostEvent>('extensions:webview', cb),
+    respond: (id, result, error) =>
+      fire('extensions_respond', { id, result: result ?? null, error: error ?? null }),
   },
 
   tests: {
-    snapshot: () => Promise.resolve([]),
-    activate: () => Promise.resolve(),
-    run: () => Promise.resolve(null),
-    resolve: () => Promise.resolve(),
-    refresh: () => Promise.resolve(),
-    cancel: noop,
-    onEvent: () => unsubscribeNone(),
+    snapshot: () => invoke<TestControllerSnapshot[]>('tests_snapshot'),
+    activate: () => invoke<void>('tests_activate'),
+    run: (controllerId, profileId, itemIds) =>
+      invoke<string | null>('tests_run', {
+        controllerKey: controllerId,
+        profileId: profileId ?? null,
+        itemIds: itemIds ?? null,
+      }),
+    resolve: (controllerId, itemId) =>
+      invoke<void>('tests_resolve', { controllerKey: controllerId, itemId: itemId ?? null }),
+    refresh: (controllerId) =>
+      invoke<void>('tests_refresh', { controllerKey: controllerId ?? null }),
+    cancel: (runId) => fire('tests_cancel', { runId }),
+    onEvent: (cb) => subscribe<TestEvent>('tests:event', cb),
   },
 }
 

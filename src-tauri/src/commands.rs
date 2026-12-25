@@ -22,10 +22,12 @@ use crate::git::{
 };
 use crate::index::WorkspaceIndex;
 use crate::json_store::write_json;
+use crate::history::LocalHistoryEntry;
 use crate::lsp::{self, LspRequestOptions, LspServerStatus};
 use crate::search::{self, ReplaceResponse, SearchOptions, SearchResponse};
 use crate::settings::{SettingsScopeInfo, SettingsStore};
 use crate::state::AppState;
+use crate::tasks::{TaskDefinition, TaskRunInfo};
 use crate::terminal::{self, TerminalCreateOptions, TerminalEvent, TerminalInfo, TerminalProfile};
 use crate::window_state;
 use crate::workspace::{RecentFolder, WorkspaceInfo, WorkspaceStore};
@@ -59,6 +61,13 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let maximized = state.maximized;
     let lsp_service = Arc::new(lsp::LspService::new(app.handle().clone()));
     let debug_service = debug::DebugService::new(app.handle().clone());
+    let history_service = Arc::new(crate::history::LocalHistoryService::new(&user_data));
+    let tasks_service = Arc::new(crate::tasks::TasksService::new(app.handle().clone()));
+    let ai_service = Arc::new(crate::ai::AiService::new(app.handle().clone()));
+    let extensions_service = Arc::new(crate::extensions::ExtensionsService::new(
+        app.handle().clone(),
+        &user_data,
+    ));
 
     app.manage(AppState {
         user_data,
@@ -74,6 +83,10 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         terminals: Arc::new(Mutex::new(terminal::TerminalManager::new())),
         lsp: lsp_service,
         debug: debug_service,
+        history: history_service,
+        tasks: tasks_service,
+        ai: ai_service,
+        extensions: extensions_service,
     });
 
     create_main_window(app, width, height, position_x, position_y, maximized)?;
@@ -571,6 +584,7 @@ pub async fn workspace_open(
         store.get()
     };
     emit_settings(&app, &settings);
+    state.extensions.sync_context(&settings, Some(&info.root));
     Ok(Some(info))
 }
 
@@ -597,6 +611,7 @@ pub async fn workspace_close(app: AppHandle, state: State<'_, AppState>) -> Resu
         store.get()
     };
     emit_settings(&app, &settings);
+    state.extensions.sync_context(&settings, None);
     Ok(())
 }
 
@@ -708,6 +723,7 @@ pub async fn fs_read_binary(path: String) -> Result<BinaryResult, String> {
 
 #[tauri::command]
 pub async fn fs_write_file(
+    state: State<'_, AppState>,
     path: String,
     content: String,
     options: Option<WriteOptions>,
@@ -716,7 +732,14 @@ pub async fn fs_write_file(
         Some(options) => (options.eol, options.bom),
         None => (None, None),
     };
-    fs_ops::write_file(&path, &content, eol.as_deref(), bom)
+    let root = workspace_root_snapshot(&state);
+    let history = state.history.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        history.capture_before_write(root.as_deref(), &path);
+        fs_ops::write_file(&path, &content, eol.as_deref(), bom)
+    })
+    .await
+    .map_err(|error| error.to_string())?
 }
 
 #[tauri::command]
@@ -802,6 +825,8 @@ pub async fn settings_update(
         store.update(&patch, &target)?
     };
     emit_settings(&app, &settings);
+    let root = workspace_root_snapshot(&state);
+    state.extensions.sync_context(&settings, root.as_deref());
     Ok(settings)
 }
 
@@ -827,6 +852,8 @@ pub async fn settings_reload_workspace(
         store.reload_workspace()
     };
     emit_settings(&app, &settings);
+    let root = workspace_root_snapshot(&state);
+    state.extensions.sync_context(&settings, root.as_deref());
     Ok(settings)
 }
 
@@ -863,7 +890,7 @@ pub async fn settings_open_file(
 /* Terminal                                                                   */
 /* -------------------------------------------------------------------------- */
 
-/// Stops every terminal child process when the app exits.
+/// Stops every terminal child process and background service when the app exits.
 pub fn shutdown(app: &AppHandle) {
     let state = app.state::<AppState>();
     {
@@ -873,6 +900,9 @@ pub fn shutdown(app: &AppHandle) {
             .unwrap_or_else(|error| error.into_inner());
         manager.kill_all();
     }
+    state.tasks.terminate_all();
+    state.ai.abort_all();
+    state.extensions.dispose();
     state.lsp.reset();
     state.debug.dispose();
 }
@@ -1423,4 +1453,485 @@ pub async fn debug_evaluate(
 #[tauri::command]
 pub fn debug_session(state: State<'_, AppState>) -> Option<DebugSessionInfo> {
     state.debug.session()
+}
+
+/* -------------------------------------------------------------------------- */
+/* Local history                                                              */
+/* -------------------------------------------------------------------------- */
+
+#[tauri::command]
+pub async fn history_list(state: State<'_, AppState>, path: String) -> Vec<LocalHistoryEntry> {
+    let service = state.history.clone();
+    tauri::async_runtime::spawn_blocking(move || service.list(&path))
+        .await
+        .unwrap_or_default()
+}
+
+#[tauri::command]
+pub async fn history_read(
+    state: State<'_, AppState>,
+    path: String,
+    id: String,
+) -> Result<String, String> {
+    let service = state.history.clone();
+    tauri::async_runtime::spawn_blocking(move || service.read(&path, &id))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn history_restore(
+    state: State<'_, AppState>,
+    path: String,
+    id: String,
+) -> Result<String, String> {
+    let root = workspace_root_snapshot(&state);
+    let service = state.history.clone();
+    tauri::async_runtime::spawn_blocking(move || service.restore(root.as_deref(), &path, &id))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn history_delete(state: State<'_, AppState>, path: String, id: String) {
+    let service = state.history.clone();
+    let _ = tauri::async_runtime::spawn_blocking(move || service.delete(&path, &id)).await;
+}
+
+#[tauri::command]
+pub async fn history_clear(state: State<'_, AppState>, path: String) {
+    let service = state.history.clone();
+    let _ = tauri::async_runtime::spawn_blocking(move || service.clear(&path)).await;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Tasks                                                                      */
+/* -------------------------------------------------------------------------- */
+
+#[tauri::command]
+pub async fn tasks_list(state: State<'_, AppState>, force: Option<bool>) -> Vec<TaskDefinition> {
+    let root = workspace_root_snapshot(&state);
+    let service = state.tasks.clone();
+    let force = force.unwrap_or(false);
+    tauri::async_runtime::spawn_blocking(move || service.list(root.as_deref(), force))
+        .await
+        .unwrap_or_default()
+}
+
+#[tauri::command]
+pub async fn tasks_run(state: State<'_, AppState>, task_id: String) -> Option<TaskRunInfo> {
+    let root = workspace_root_snapshot(&state);
+    let service = state.tasks.clone();
+    tauri::async_runtime::spawn_blocking(move || service.run(root.as_deref(), &task_id))
+        .await
+        .unwrap_or(None)
+}
+
+#[tauri::command]
+pub async fn tasks_run_label(state: State<'_, AppState>, label: String) -> Option<TaskRunInfo> {
+    let root = workspace_root_snapshot(&state);
+    let service = state.tasks.clone();
+    tauri::async_runtime::spawn_blocking(move || service.run_label(root.as_deref(), &label))
+        .await
+        .unwrap_or(None)
+}
+
+#[tauri::command]
+pub async fn tasks_terminate(state: State<'_, AppState>, run_id: String) {
+    let service = state.tasks.clone();
+    let _ = tauri::async_runtime::spawn_blocking(move || service.terminate(&run_id)).await;
+}
+
+#[tauri::command]
+pub fn tasks_running(state: State<'_, AppState>) -> Vec<TaskRunInfo> {
+    state.tasks.running_tasks()
+}
+
+/* -------------------------------------------------------------------------- */
+/* AI assistant                                                               */
+/* -------------------------------------------------------------------------- */
+
+#[tauri::command]
+pub fn ai_start(state: State<'_, AppState>, request: Value) -> Result<(), String> {
+    let id = request
+        .get("id")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    if id.is_empty() {
+        return Err("AI request is missing an id.".to_string());
+    }
+    let settings = match state.settings.lock() {
+        Ok(store) => store.get(),
+        Err(poisoned) => poisoned.into_inner().get(),
+    };
+    let ai_settings = settings.get("ai").cloned().unwrap_or(Value::Null);
+    state.ai.start(request, ai_settings);
+    Ok(())
+}
+
+#[tauri::command]
+pub fn ai_abort(state: State<'_, AppState>, id: String) {
+    state.ai.abort(&id);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Extensions                                                                 */
+/* -------------------------------------------------------------------------- */
+
+#[tauri::command]
+pub async fn extensions_list(state: State<'_, AppState>) -> Result<Vec<Value>, String> {
+    let service = state.extensions.clone();
+    tauri::async_runtime::spawn_blocking(move || service.list())
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn extensions_contributions(state: State<'_, AppState>) -> Result<Value, String> {
+    let service = state.extensions.clone();
+    tauri::async_runtime::spawn_blocking(move || service.contributions())
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn extensions_search(
+    state: State<'_, AppState>,
+    query: String,
+) -> Result<Vec<Value>, String> {
+    let service = state.extensions.clone();
+    tauri::async_runtime::spawn_blocking(move || service.search(&query))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn extensions_install(
+    state: State<'_, AppState>,
+    id: String,
+) -> Result<Value, String> {
+    let (settings, root) = lsp_inputs(&state);
+    let service = state.extensions.clone();
+    tauri::async_runtime::spawn_blocking(move || -> Result<Value, String> {
+        let info = service.install(&id)?;
+        service.refresh_sidecar(&settings, root.as_deref())?;
+        Ok(info)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn extensions_install_vsix(
+    app: AppHandle,
+    state: State<'_, AppState>,
+) -> Result<Option<Value>, String> {
+    let picked = tauri::async_runtime::spawn_blocking(move || {
+        app.dialog()
+            .file()
+            .set_title("Install VS Code Extension")
+            .add_filter("VS Code Extension", &["vsix"])
+            .add_filter("All Files", &["*"])
+            .blocking_pick_file()
+    })
+    .await
+    .map_err(|error| error.to_string())?;
+    let Some(path) = file_path_string(picked) else {
+        return Ok(None);
+    };
+    let (settings, root) = lsp_inputs(&state);
+    let service = state.extensions.clone();
+    tauri::async_runtime::spawn_blocking(move || -> Result<Option<Value>, String> {
+        let info = service.install_vsix_path(&path)?;
+        service.refresh_sidecar(&settings, root.as_deref())?;
+        Ok(Some(info))
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn extensions_uninstall(
+    state: State<'_, AppState>,
+    id: String,
+) -> Result<(), String> {
+    let (settings, root) = lsp_inputs(&state);
+    let service = state.extensions.clone();
+    tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
+        service.uninstall(&id)?;
+        service.refresh_sidecar(&settings, root.as_deref())
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn extensions_set_enabled(
+    state: State<'_, AppState>,
+    id: String,
+    enabled: bool,
+) -> Result<(), String> {
+    let (settings, root) = lsp_inputs(&state);
+    let service = state.extensions.clone();
+    tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
+        service.set_enabled(&id, enabled)?;
+        service.refresh_sidecar(&settings, root.as_deref())
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn extensions_open_folder(state: State<'_, AppState>) -> Result<(), String> {
+    let service = state.extensions.clone();
+    tauri::async_runtime::spawn_blocking(move || service.open_folder())
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn extensions_reload(state: State<'_, AppState>) -> Result<(), String> {
+    let (settings, root) = lsp_inputs(&state);
+    let service = state.extensions.clone();
+    tauri::async_runtime::spawn_blocking(move || service.reload(&settings, root.as_deref()))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn extensions_activate_all(state: State<'_, AppState>) -> Result<(), String> {
+    let (settings, root) = lsp_inputs(&state);
+    let service = state.extensions.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        service.activate_all(&settings, root.as_deref())
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn extensions_activate_language(
+    state: State<'_, AppState>,
+    language_id: String,
+) -> Result<(), String> {
+    let (settings, root) = lsp_inputs(&state);
+    let service = state.extensions.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        service.activate_for_language(&settings, root.as_deref(), &language_id)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn extensions_activate_view(
+    state: State<'_, AppState>,
+    view_id: String,
+) -> Result<(), String> {
+    let (settings, root) = lsp_inputs(&state);
+    let service = state.extensions.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        service.activate_for_view(&settings, root.as_deref(), &view_id)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn extensions_execute_command(
+    state: State<'_, AppState>,
+    id: String,
+    args: Option<Vec<Value>>,
+) -> Result<Value, String> {
+    let (settings, root) = lsp_inputs(&state);
+    let service = state.extensions.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        service.execute_command(&settings, root.as_deref(), &id, args.unwrap_or_default())
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn extensions_provide_language(
+    state: State<'_, AppState>,
+    request: Value,
+) -> Result<Value, String> {
+    let (settings, root) = lsp_inputs(&state);
+    let service = state.extensions.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        service.provide_language(&settings, root.as_deref(), request)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn extensions_tree_children(
+    state: State<'_, AppState>,
+    view_id: String,
+    nav_id: Option<String>,
+) -> Result<Value, String> {
+    let (settings, root) = lsp_inputs(&state);
+    let service = state.extensions.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        service.tree_children(&settings, root.as_deref(), &view_id, nav_id.as_deref())
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn extensions_resolve_webview_view(
+    state: State<'_, AppState>,
+    view_id: String,
+) -> Result<Value, String> {
+    let (settings, root) = lsp_inputs(&state);
+    let service = state.extensions.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        service.resolve_webview_view(&settings, root.as_deref(), &view_id)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn extensions_webview_message(
+    state: State<'_, AppState>,
+    id: String,
+    message: Value,
+) -> Result<(), String> {
+    let (settings, root) = lsp_inputs(&state);
+    let service = state.extensions.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        service.webview_message(&settings, root.as_deref(), &id, message)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn extensions_webview_disposed(
+    state: State<'_, AppState>,
+    id: String,
+) -> Result<(), String> {
+    let (settings, root) = lsp_inputs(&state);
+    let service = state.extensions.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        service.webview_disposed(&settings, root.as_deref(), &id)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn extensions_notify(
+    state: State<'_, AppState>,
+    event: Value,
+) -> Result<(), String> {
+    let (settings, root) = lsp_inputs(&state);
+    let service = state.extensions.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        service.notify(&settings, root.as_deref(), event)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub fn extensions_respond(
+    state: State<'_, AppState>,
+    id: String,
+    result: Option<Value>,
+    error: Option<String>,
+) {
+    state.extensions.respond(&id, result, error);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Tests                                                                      */
+/* -------------------------------------------------------------------------- */
+
+#[tauri::command]
+pub async fn tests_snapshot(state: State<'_, AppState>) -> Result<Value, String> {
+    let (settings, root) = lsp_inputs(&state);
+    let service = state.extensions.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        service.tests_snapshot(&settings, root.as_deref())
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn tests_activate(state: State<'_, AppState>) -> Result<(), String> {
+    let (settings, root) = lsp_inputs(&state);
+    let service = state.extensions.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        service.tests_activate(&settings, root.as_deref())
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn tests_run(
+    state: State<'_, AppState>,
+    controller_key: String,
+    profile_id: Option<String>,
+    item_ids: Option<Vec<String>>,
+) -> Result<Value, String> {
+    let (settings, root) = lsp_inputs(&state);
+    let service = state.extensions.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        service.tests_run(
+            &settings,
+            root.as_deref(),
+            &controller_key,
+            profile_id.as_deref(),
+            item_ids,
+        )
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn tests_resolve(
+    state: State<'_, AppState>,
+    controller_key: String,
+    item_id: Option<String>,
+) -> Result<(), String> {
+    let (settings, root) = lsp_inputs(&state);
+    let service = state.extensions.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        service.tests_resolve(&settings, root.as_deref(), &controller_key, item_id.as_deref())
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn tests_refresh(
+    state: State<'_, AppState>,
+    controller_key: Option<String>,
+) -> Result<(), String> {
+    let (settings, root) = lsp_inputs(&state);
+    let service = state.extensions.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        service.tests_refresh(&settings, root.as_deref(), controller_key.as_deref())
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn tests_cancel(state: State<'_, AppState>, run_id: String) -> Result<(), String> {
+    let (settings, root) = lsp_inputs(&state);
+    let service = state.extensions.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        service.tests_cancel(&settings, root.as_deref(), &run_id)
+    })
+    .await
+    .map_err(|error| error.to_string())?
 }
