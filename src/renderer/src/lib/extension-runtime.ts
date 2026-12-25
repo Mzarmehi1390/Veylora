@@ -8,6 +8,7 @@ import type {
 } from '@shared/types'
 import { registerExtensionLanguages } from '@shared/language'
 import { monaco } from '../monaco/runtime'
+import type * as Monaco from 'monaco-editor'
 import { registerExtensionTheme } from '../monaco/theme-registry'
 import { applyExtensionGrammars, disposeGrammarProviders } from '../monaco/textmate'
 import { getModel } from '../monaco/model-registry'
@@ -30,7 +31,7 @@ import {
 } from './language-features'
 
 let initialized = false
-let contributionDisposables: monaco.IDisposable[] = []
+let contributionDisposables: Monaco.IDisposable[] = []
 let ownedCommands = new Set<string>()
 let diagnostics = new Map<string, Map<string, SerializedDiagnostic[]>>()
 
@@ -86,7 +87,7 @@ export function applyContributions(bundle: ExtensionContributionBundle): void {
         try {
           monaco.languages.setLanguageConfiguration(
             language.id,
-            language.configuration as monaco.languages.LanguageConfiguration,
+            language.configuration as Monaco.languages.LanguageConfiguration,
           )
         } catch {
           /* Ignore malformed language configuration. */
@@ -105,7 +106,7 @@ export function applyContributions(bundle: ExtensionContributionBundle): void {
       try {
         monaco.languages.setLanguageConfiguration(
           language.id,
-          language.configuration as monaco.languages.LanguageConfiguration,
+          language.configuration as Monaco.languages.LanguageConfiguration,
         )
       } catch {
         /* Ignore. */
@@ -180,7 +181,7 @@ function registerSnippetProvider(contribution: ExtensionSnippetContribution): vo
             sortText: `9${prefixes[0] || name}`,
             filterText: prefixes.join(' '),
             range,
-          } satisfies monaco.languages.CompletionItem
+          } satisfies Monaco.languages.CompletionItem
         })
         return { suggestions }
       },
@@ -189,7 +190,7 @@ function registerSnippetProvider(contribution: ExtensionSnippetContribution): vo
   }
 }
 
-export function resolveSnippetVariables(body: string, model: monaco.editor.ITextModel): string {
+export function resolveSnippetVariables(body: string, model: Monaco.editor.ITextModel): string {
   return resolveSnippetVariablesFrom(body, model)
 }
 
@@ -398,7 +399,7 @@ async function handleRequest(request: ExtensionRequest): Promise<void> {
 /* Diagnostics                                                         */
 /* ------------------------------------------------------------------ */
 
-const SEVERITY: Record<number, monaco.MarkerSeverity> = {
+const SEVERITY: Record<number, Monaco.MarkerSeverity> = {
   0: monaco.MarkerSeverity.Error,
   1: monaco.MarkerSeverity.Warning,
   2: monaco.MarkerSeverity.Info,
@@ -416,7 +417,7 @@ function setDiagnostics(path: string, collection: string, items: SerializedDiagn
 
   const model = getModel(path)
   if (!model) return
-  const markers: monaco.editor.IMarkerData[] = items.map((item) => ({
+  const markers: Monaco.editor.IMarkerData[] = items.map((item) => ({
     severity: SEVERITY[item.severity] ?? monaco.MarkerSeverity.Error,
     message: item.message,
     source: item.source ?? 'Extension',
@@ -429,7 +430,7 @@ function setDiagnostics(path: string, collection: string, items: SerializedDiagn
   monaco.editor.setModelMarkers(model, collection, markers)
 }
 
-function applyDiagnosticsForModel(model: monaco.editor.ITextModel): void {
+function applyDiagnosticsForModel(model: Monaco.editor.ITextModel): void {
   const uri = model.uri
   const path = uri.scheme === 'file' ? uri.fsPath : uri.toString()
   const collections = diagnostics.get(path)

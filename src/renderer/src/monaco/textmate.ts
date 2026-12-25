@@ -3,6 +3,7 @@ import * as vsctm from 'vscode-textmate'
 import onigWasmUrl from 'vscode-oniguruma/release/onig.wasm?url'
 import type { ExtensionGrammarContribution } from '@shared/types'
 import { monaco } from './runtime'
+import type * as Monaco from 'monaco-editor'
 
 /**
  * TextMate grammar support for languages contributed by VS Code extensions.
@@ -18,7 +19,7 @@ const INITIAL_STATE = vsctm.INITIAL
 let onigLib: Promise<vsctm.IOnigLib> | null = null
 let generation = 0
 
-const providers = new Map<string, monaco.IDisposable>()
+const providers = new Map<string, Monaco.IDisposable>()
 
 interface CompileResult {
   registry: vsctm.Registry
@@ -126,12 +127,12 @@ async function installProviders(result: CompileResult, current: number): Promise
   )
 }
 
-function createProvider(grammar: vsctm.IGrammar): monaco.languages.TokensProvider {
+function createProvider(grammar: vsctm.IGrammar): Monaco.languages.TokensProvider {
   return {
-    getInitialState(): monaco.languages.IState {
+    getInitialState(): Monaco.languages.IState {
       return new TextMateState(INITIAL_STATE)
     },
-    tokenize(line: string, state: monaco.languages.IState): monaco.languages.ILineTokens {
+    tokenize(line: string, state: Monaco.languages.IState): Monaco.languages.ILineTokens {
       const previous = state instanceof TextMateState ? state.stack : INITIAL_STATE
       let tokens: vsctm.IToken[]
       let ruleStack: vsctm.StateStack
@@ -154,14 +155,14 @@ function createProvider(grammar: vsctm.IGrammar): monaco.languages.TokensProvide
   }
 }
 
-class TextMateState implements monaco.languages.IState {
+class TextMateState implements Monaco.languages.IState {
   constructor(readonly stack: vsctm.StateStack) {}
 
-  clone(): monaco.languages.IState {
+  clone(): Monaco.languages.IState {
     return new TextMateState(this.stack)
   }
 
-  equals(other: monaco.languages.IState): boolean {
+  equals(other: Monaco.languages.IState): boolean {
     return other instanceof TextMateState && other.stack === this.stack
   }
 }

@@ -1,5 +1,6 @@
 import type { ExtensionThemeContribution } from '@shared/types'
 import { monaco } from './runtime'
+import type * as Monaco from 'monaco-editor'
 
 interface RegisteredTheme {
   contribution: ExtensionThemeContribution
@@ -151,9 +152,9 @@ function applyWorkbenchColors(theme: ExtensionThemeContribution): void {
   root.style.setProperty('color-scheme', light ? 'light' : 'dark')
 }
 
-function toMonacoTheme(theme: ExtensionThemeContribution): monaco.editor.IStandaloneThemeData {
+function toMonacoTheme(theme: ExtensionThemeContribution): Monaco.editor.IStandaloneThemeData {
   const base = theme.uiTheme === 'vs' ? 'vs' : theme.uiTheme === 'hc-black' || theme.uiTheme === 'hc-light' ? 'hc-black' : 'vs-dark'
-  const ruleMap = new Map<string, monaco.editor.ITokenThemeRule>()
+  const ruleMap = new Map<string, Monaco.editor.ITokenThemeRule>()
   const tokenColors = theme.tokenColors as {
     scope?: string | string[]
     settings?: { foreground?: string; background?: string; fontStyle?: string }
@@ -163,7 +164,7 @@ function toMonacoTheme(theme: ExtensionThemeContribution): monaco.editor.IStanda
     if (!entry || typeof entry !== 'object') continue
     const scopes = Array.isArray(entry.scope) ? entry.scope : entry.scope ? [entry.scope] : []
     const settings = entry.settings ?? {}
-    const rule: monaco.editor.ITokenThemeRule = { token: '' }
+    const rule: Monaco.editor.ITokenThemeRule = { token: '' }
     if (settings.foreground) rule.foreground = normalizeHex(settings.foreground)
     if (settings.background) rule.background = normalizeHex(settings.background)
     if (settings.fontStyle) rule.fontStyle = settings.fontStyle.replace(/strikethrough/g, 'strikethrough').trim()

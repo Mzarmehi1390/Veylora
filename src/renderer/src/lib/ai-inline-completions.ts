@@ -1,9 +1,10 @@
 import { monaco } from '../monaco/runtime'
+import type * as Monaco from 'monaco-editor'
 import { useSettingsStore } from '../stores/settings'
 
 let counter = 0
 
-export function registerAiInlineCompletions(): monaco.IDisposable {
+export function registerAiInlineCompletions(): Monaco.IDisposable {
   return monaco.languages.registerInlineCompletionsProvider('*', {
     async provideInlineCompletions(model, position, _context, token) {
       const settings = useSettingsStore.getState().settings

@@ -1,6 +1,7 @@
 import type { LspDiagnosticEvent } from '@shared/types'
 import { allModels, getModel } from '../monaco/model-registry'
 import { monaco } from '../monaco/runtime'
+import type * as Monaco from 'monaco-editor'
 import { logOutput } from '../stores/output'
 import { useLspStore } from '../stores/lsp'
 import { applyWorkspaceEntries, mapCompletionKind } from './language-features'
@@ -56,7 +57,7 @@ let initialized = false
 const enabledLanguages = new Set<string>()
 const openedModels = new Set<string>()
 const debounceTimers = new Map<string, ReturnType<typeof setTimeout>>()
-const providerDisposables: monaco.IDisposable[] = []
+const providerDisposables: Monaco.IDisposable[] = []
 const loggedStatus = new Map<string, string>()
 
 /* ------------------------------------------------------------------ */
@@ -126,7 +127,7 @@ async function refreshLanguages(): Promise<void> {
 /* Document synchronisation                                           */
 /* ------------------------------------------------------------------ */
 
-function trackModel(model: monaco.editor.ITextModel): void {
+function trackModel(model: Monaco.editor.ITextModel): void {
   if (model.uri.scheme !== 'file') return
   const language = model.getLanguageId()
   if (!enabledLanguages.has(language)) return
@@ -195,7 +196,7 @@ export function notifyLspSaved(path: string, text: string): void {
 function applyDiagnostics(event: LspDiagnosticEvent): void {
   const model = getModel(event.path)
   if (!model || model.isDisposed()) return
-  const markers: monaco.editor.IMarkerData[] = event.diagnostics.map((item) => ({
+  const markers: Monaco.editor.IMarkerData[] = event.diagnostics.map((item) => ({
     severity:
       item.severity === 1
         ? monaco.MarkerSeverity.Warning
@@ -219,11 +220,11 @@ function applyDiagnostics(event: LspDiagnosticEvent): void {
 /* Helpers                                                            */
 /* ------------------------------------------------------------------ */
 
-function toPosition(position: monaco.Position): LspPosition {
+function toPosition(position: Monaco.Position): LspPosition {
   return { line: position.lineNumber - 1, character: position.column - 1 }
 }
 
-function toRange(range: LspSerializedRange): monaco.Range {
+function toRange(range: LspSerializedRange): Monaco.Range {
   return new monaco.Range(range.startLine + 1, range.startColumn + 1, range.endLine + 1, range.endColumn + 1)
 }
 
@@ -243,7 +244,7 @@ function documentationOf(value: unknown): string | undefined {
   return undefined
 }
 
-function request(model: monaco.editor.ITextModel, method: string, params: Record<string, unknown>): Promise<unknown> {
+function request(model: Monaco.editor.ITextModel, method: string, params: Record<string, unknown>): Promise<unknown> {
   if (model.getValueLength() > 800_000) return Promise.resolve(null)
   return window.veylora.lsp.request({
     language: model.getLanguageId(),
@@ -298,7 +299,7 @@ function registerProviders(language: string): void {
               })),
               commitCharacters: item.commitCharacters,
               preselect: item.preselect,
-            } satisfies monaco.languages.CompletionItem
+            } satisfies Monaco.languages.CompletionItem
           }),
         }
       },
@@ -341,7 +342,7 @@ function registerProviders(language: string): void {
             if (!target || !range) return null
             return { uri: monaco.Uri.parse(target), range: toRange(lspRangeToSerialized(range)) }
           })
-          .filter(Boolean) as monaco.languages.Location[]
+          .filter(Boolean) as Monaco.languages.Location[]
       },
     }),
   )
@@ -361,7 +362,7 @@ function registerProviders(language: string): void {
             if (!target || !range) return null
             return { uri: monaco.Uri.parse(target), range: toRange(lspRangeToSerialized(range)) }
           })
-          .filter(Boolean) as monaco.languages.Location[]
+          .filter(Boolean) as Monaco.languages.Location[]
       },
     }),
   )
@@ -371,7 +372,7 @@ function registerProviders(language: string): void {
       provideDocumentSymbols: async (model) => {
         const result = (await request(model, 'textDocument/documentSymbol', {})) as unknown[] | null
         if (!Array.isArray(result)) return []
-        const convert = (raw: unknown): monaco.languages.DocumentSymbol[] => {
+        const convert = (raw: unknown): Monaco.languages.DocumentSymbol[] => {
           const symbol = raw as {
             name?: string
             detail?: string
@@ -388,7 +389,7 @@ function registerProviders(language: string): void {
             {
               name: symbol.name,
               detail: symbol.detail ?? '',
-              kind: Math.max(0, (symbol.kind ?? 13) - 1) as monaco.languages.SymbolKind,
+              kind: Math.max(0, (symbol.kind ?? 13) - 1) as Monaco.languages.SymbolKind,
               range: toRange(lspRangeToSerialized(range)),
               selectionRange: toRange(lspRangeToSerialized(symbol.selectionRange ?? range)),
               tags: [],
@@ -472,7 +473,7 @@ function registerProviders(language: string): void {
           },
         })) as unknown[] | null
         if (!Array.isArray(result)) return { actions: [], dispose: () => undefined }
-        const actions: monaco.languages.CodeAction[] = []
+        const actions: Monaco.languages.CodeAction[] = []
         for (const raw of result) {
           const item = raw as {
             title?: string
@@ -652,7 +653,7 @@ function registerProviders(language: string): void {
   )
 }
 
-function mapTextEdits(result: { range: LspRange; newText: string }[] | null): monaco.languages.TextEdit[] {
+function mapTextEdits(result: { range: LspRange; newText: string }[] | null): Monaco.languages.TextEdit[] {
   if (!Array.isArray(result)) return []
   return result.map((item) => ({
     range: toRange(lspRangeToSerialized(item.range)),
@@ -660,7 +661,7 @@ function mapTextEdits(result: { range: LspRange; newText: string }[] | null): mo
   }))
 }
 
-function markerSeverityToLsp(severity: monaco.MarkerSeverity): number {
+function markerSeverityToLsp(severity: Monaco.MarkerSeverity): number {
   switch (severity) {
     case monaco.MarkerSeverity.Error:
       return 1

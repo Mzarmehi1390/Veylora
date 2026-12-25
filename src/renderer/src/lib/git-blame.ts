@@ -1,4 +1,5 @@
 import { monaco } from '../monaco/runtime'
+import type * as Monaco from 'monaco-editor'
 import { getActiveEditor } from '../monaco/editor-ref'
 import { notify } from '../stores/notifications'
 
@@ -39,7 +40,7 @@ export async function toggleBlame(): Promise<void> {
   }
 
   ensureStyles()
-  const decorations: monaco.editor.IModelDeltaDecoration[] = entries.map((entry) => ({
+  const decorations: Monaco.editor.IModelDeltaDecoration[] = entries.map((entry) => ({
     range: new monaco.Range(entry.line, 1, entry.line, 1),
     options: {
       isWholeLine: true,

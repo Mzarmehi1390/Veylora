@@ -1,5 +1,6 @@
 import { getActiveEditor } from '../monaco/editor-ref'
 import { monaco } from '../monaco/runtime'
+import type * as Monaco from 'monaco-editor'
 import { notify } from '../stores/notifications'
 import {
   conflictAtLine,
@@ -15,7 +16,7 @@ let registered = false
 
 /** Eliminates one conflict block using the selected side. */
 export function applyMergeChoice(
-  model: monaco.editor.ITextModel,
+  model: Monaco.editor.ITextModel,
   conflict: MergeConflictBlock,
   choice: MergeChoice,
 ): void {
@@ -76,10 +77,10 @@ export function goToAdjacentConflict(direction: 1 | -1): void {
 
 /** Line decorations that tint current and incoming conflict sections. */
 export function mergeConflictDecorations(
-  model: monaco.editor.ITextModel,
-): monaco.editor.IModelDeltaDecoration[] {
+  model: Monaco.editor.ITextModel,
+): Monaco.editor.IModelDeltaDecoration[] {
   const conflicts = findMergeConflicts(model.getLinesContent())
-  const decorations: monaco.editor.IModelDeltaDecoration[] = []
+  const decorations: Monaco.editor.IModelDeltaDecoration[] = []
   for (const conflict of conflicts) {
     decorations.push(
       {
@@ -143,7 +144,7 @@ export function registerMergeConflictSupport(): void {
     provideCodeLenses(model) {
       const conflicts = findMergeConflicts(model.getLinesContent())
       if (conflicts.length === 0) return { lenses: [] }
-      const lenses: monaco.languages.CodeLens[] = []
+      const lenses: Monaco.languages.CodeLens[] = []
       for (const conflict of conflicts) {
         const range = new monaco.Range(conflict.startLine, 1, conflict.startLine, 1)
         const uri = model.uri.toString()

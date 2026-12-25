@@ -3,6 +3,7 @@ import type { TestItemSnapshot, ThemeId } from '@shared/types'
 import { getActiveEditor, revealLine } from '../monaco/editor-ref'
 import { getModel } from '../monaco/model-registry'
 import { monaco } from '../monaco/runtime'
+import type * as Monaco from 'monaco-editor'
 import {
   closeAllTabs,
   closeTab,
@@ -127,7 +128,7 @@ export function showCommandPalette(): void {
 
 let outlineCache: { key: string; symbols: OutlineSymbol[] } | null = null
 
-async function outlineForModel(model: monaco.editor.ITextModel): Promise<OutlineSymbol[]> {
+async function outlineForModel(model: Monaco.editor.ITextModel): Promise<OutlineSymbol[]> {
   const key = `${model.uri.toString()}:${model.getVersionId()}`
   if (outlineCache?.key === key) return outlineCache.symbols
   const symbols = await getOutlineSymbols(model)

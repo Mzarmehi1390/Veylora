@@ -2,6 +2,7 @@ import type { ExtensionLanguageRequest, LanguageProviderKind } from '@shared/typ
 import { getActiveEditor } from '../monaco/editor-ref'
 import { getModel } from '../monaco/model-registry'
 import { monaco } from '../monaco/runtime'
+import type * as Monaco from 'monaco-editor'
 import { notify } from '../stores/notifications'
 import { promptDialog, useUiStore } from '../stores/ui'
 import { useFilesStore } from '../stores/files'
@@ -83,19 +84,19 @@ const COMPLETION_KIND = [
   monaco.languages.CompletionItemKind.TypeParameter,
 ]
 
-export function mapCompletionKind(kind: number | undefined): monaco.languages.CompletionItemKind {
+export function mapCompletionKind(kind: number | undefined): Monaco.languages.CompletionItemKind {
   if (typeof kind !== 'number') return monaco.languages.CompletionItemKind.Text
   return COMPLETION_KIND[kind] ?? monaco.languages.CompletionItemKind.Text
 }
 
-const SEVERITY: Record<number, monaco.MarkerSeverity> = {
+const SEVERITY: Record<number, Monaco.MarkerSeverity> = {
   0: monaco.MarkerSeverity.Error,
   1: monaco.MarkerSeverity.Warning,
   2: monaco.MarkerSeverity.Info,
   3: monaco.MarkerSeverity.Hint,
 }
 
-function toRange(range: SerializedRange): monaco.Range {
+function toRange(range: SerializedRange): Monaco.Range {
   return new monaco.Range(range.startLine + 1, range.startColumn + 1, range.endLine + 1, range.endColumn + 1)
 }
 
@@ -103,7 +104,7 @@ function toRange(range: SerializedRange): monaco.Range {
 /* Provider registration                                               */
 /* ------------------------------------------------------------------ */
 
-const providerDisposables = new Map<string, monaco.IDisposable[]>()
+const providerDisposables = new Map<string, Monaco.IDisposable[]>()
 
 function languagesToRegister(languages: string[]): string[] {
   if (languages.includes('*')) return monaco.languages.getLanguages().map((language) => language.id)
@@ -116,7 +117,7 @@ export function registerExtensionLanguageProvider(
   languages: string[],
 ): void {
   if (providerDisposables.has(id)) return
-  const disposables: monaco.IDisposable[] = []
+  const disposables: Monaco.IDisposable[] = []
   for (const language of languagesToRegister(languages)) {
     const registered = registerForLanguage(kind, language)
     if (registered) disposables.push(registered)
@@ -137,7 +138,7 @@ export function disposeAllLanguageProviders(): void {
   providerDisposables.clear()
 }
 
-function registerForLanguage(kind: LanguageProviderKind, language: string): monaco.IDisposable | null {
+function registerForLanguage(kind: LanguageProviderKind, language: string): Monaco.IDisposable | null {
   switch (kind) {
     case 'completion':
       return monaco.languages.registerCompletionItemProvider(language, {
@@ -152,7 +153,7 @@ function registerForLanguage(kind: LanguageProviderKind, language: string): mona
           const wordRange = new monaco.Range(position.lineNumber, word.startColumn, position.lineNumber, word.endColumn)
           const suggestions = list
             .map((item) => completionToMonaco(item, wordRange))
-            .filter(Boolean) as monaco.languages.CompletionItem[]
+            .filter(Boolean) as Monaco.languages.CompletionItem[]
           return { suggestions }
         },
       })
@@ -397,7 +398,7 @@ function registerForLanguage(kind: LanguageProviderKind, language: string): mona
 /* Serialized -> Monaco converters                                     */
 /* ------------------------------------------------------------------ */
 
-function completionToMonaco(item: unknown, fallbackRange: monaco.Range): monaco.languages.CompletionItem | null {
+function completionToMonaco(item: unknown, fallbackRange: Monaco.Range): Monaco.languages.CompletionItem | null {
   const value = item as {
     label?: string
     labelDetail?: string
@@ -428,7 +429,7 @@ function completionToMonaco(item: unknown, fallbackRange: monaco.Range): monaco.
   }
 }
 
-function locationsFrom(result: unknown): monaco.languages.Location[] {
+function locationsFrom(result: unknown): Monaco.languages.Location[] {
   const list = Array.isArray(result) ? result : []
   return list
     .map((item) => {
@@ -436,12 +437,12 @@ function locationsFrom(result: unknown): monaco.languages.Location[] {
       if (!location.path || !location.range) return null
       return { uri: monaco.Uri.file(location.path), range: toRange(location.range) }
     })
-    .filter(Boolean) as monaco.languages.Location[]
+    .filter(Boolean) as Monaco.languages.Location[]
 }
 
-function documentSymbolsFrom(result: unknown): monaco.languages.DocumentSymbol[] {
+function documentSymbolsFrom(result: unknown): Monaco.languages.DocumentSymbol[] {
   const list = Array.isArray(result) ? result : []
-  const convert = (raw: unknown): monaco.languages.DocumentSymbol[] => {
+  const convert = (raw: unknown): Monaco.languages.DocumentSymbol[] => {
     const symbol = raw as {
       name?: string
       detail?: string
@@ -457,7 +458,7 @@ function documentSymbolsFrom(result: unknown): monaco.languages.DocumentSymbol[]
       {
         name: symbol.name,
         detail: symbol.detail ?? '',
-        kind: (symbol.kind ?? 13) as monaco.languages.SymbolKind,
+        kind: (symbol.kind ?? 13) as Monaco.languages.SymbolKind,
         range,
         selectionRange,
         tags: [],
@@ -474,7 +475,7 @@ interface SignatureHelpPayload {
   activeParameter: number
 }
 
-function textEditsFrom(result: unknown): monaco.languages.TextEdit[] {
+function textEditsFrom(result: unknown): Monaco.languages.TextEdit[] {
   const list = Array.isArray(result) ? result : []
   return list
     .map((item) => {
@@ -482,10 +483,10 @@ function textEditsFrom(result: unknown): monaco.languages.TextEdit[] {
       if (!edit?.range) return null
       return { range: toRange(edit.range), text: edit.newText ?? '' }
     })
-    .filter(Boolean) as monaco.languages.TextEdit[]
+    .filter(Boolean) as Monaco.languages.TextEdit[]
 }
 
-function codeActionToMonaco(action: SerializedAction): monaco.languages.CodeAction {
+function codeActionToMonaco(action: SerializedAction): Monaco.languages.CodeAction {
   return {
     title: action.title,
     kind: action.kind,
@@ -513,8 +514,8 @@ function codeActionToMonaco(action: SerializedAction): monaco.languages.CodeActi
 /* ------------------------------------------------------------------ */
 
 function requestPayload(
-  model: monaco.editor.ITextModel,
-  position: monaco.Position,
+  model: Monaco.editor.ITextModel,
+  position: Monaco.Position,
   kind: LanguageProviderKind,
   extra: Partial<ExtensionLanguageRequest> = {},
 ): ExtensionLanguageRequest {
@@ -531,8 +532,8 @@ function requestPayload(
 }
 
 async function requestFeature(
-  model: monaco.editor.ITextModel,
-  position: monaco.Position,
+  model: Monaco.editor.ITextModel,
+  position: Monaco.Position,
   kind: LanguageProviderKind,
   extra: Partial<ExtensionLanguageRequest> = {},
 ): Promise<unknown> {
@@ -681,7 +682,7 @@ export async function renameSymbol(): Promise<void> {
 }
 
 async function lspRequest(
-  model: monaco.editor.ITextModel,
+  model: Monaco.editor.ITextModel,
   method: string,
   params: Record<string, unknown>,
 ): Promise<unknown> {
@@ -701,7 +702,7 @@ async function lspRequest(
  * Returns a flat outline for the active document, preferring extension providers
  * and falling back to the LSP document-symbol request. Used by the `@` quick-open mode.
  */
-export async function getOutlineSymbols(model: monaco.editor.ITextModel): Promise<OutlineSymbol[]> {
+export async function getOutlineSymbols(model: Monaco.editor.ITextModel): Promise<OutlineSymbol[]> {
   if (model.isDisposed()) return []
   const extensionResult = await requestFeature(model, new monaco.Position(1, 1), 'documentSymbol')
   const fromProviders = serializedOutline(extensionResult)

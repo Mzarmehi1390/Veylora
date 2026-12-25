@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { basename } from '../lib/path'
 import { monaco } from '../monaco/runtime'
+import type * as Monaco from 'monaco-editor'
 import { useFilesStore } from '../stores/files'
 import { useSettingsStore } from '../stores/settings'
 import { Icon } from './Icon'
@@ -12,7 +13,7 @@ export function DiffView() {
   const closeDiff = useFilesStore((state) => state.closeDiff)
   const settings = useSettingsStore((state) => state.settings)
   const hostRef = useRef<HTMLDivElement>(null)
-  const editorRef = useRef<monaco.editor.IStandaloneDiffEditor | null>(null)
+  const editorRef = useRef<Monaco.editor.IStandaloneDiffEditor | null>(null)
 
   useEffect(() => {
     const host = hostRef.current

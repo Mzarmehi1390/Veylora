@@ -1,4 +1,5 @@
 import { monaco } from '../monaco/runtime'
+import type * as Monaco from 'monaco-editor'
 import { useWorkspaceStore } from '../stores/workspace'
 import { parseJsonc } from './debug-config'
 import { resolveSnippetVariables } from './snippet-variables'
@@ -26,7 +27,7 @@ interface RawSnippet {
 }
 
 let snippets: UserSnippet[] = []
-let disposables: monaco.IDisposable[] = []
+let disposables: Monaco.IDisposable[] = []
 let loadToken = 0
 
 export function initUserSnippets(): () => void {
@@ -159,7 +160,7 @@ function registerProviders(): void {
           filterText: snippet.prefixes.join(' '),
           sortText: `9${snippet.prefixes[0] ?? snippet.name}`,
           range,
-        })) satisfies monaco.languages.CompletionItem[],
+        })) satisfies Monaco.languages.CompletionItem[],
       }
     },
   })

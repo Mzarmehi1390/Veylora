@@ -5,6 +5,7 @@ import { notifyDocument } from '../lib/extension-notify'
 import { getActiveEditor, setActiveEditor, revealLine } from '../monaco/editor-ref'
 import { getModel, getViewState, isDirty, saveViewState } from '../monaco/model-registry'
 import { monaco } from '../monaco/runtime'
+import type * as Monaco from 'monaco-editor'
 import { useDebugStore } from '../stores/debug'
 import { useEditorStatusStore } from '../stores/editor-status'
 import { useFilesStore } from '../stores/files'
@@ -13,15 +14,15 @@ import { samePath } from '../lib/path'
 import { openBreakpointMenu } from '../lib/breakpoint-menu'
 import { mergeConflictDecorations } from '../lib/merge-conflicts'
 
-function pathOfModel(model: monaco.editor.ITextModel | null): string | null {
+function pathOfModel(model: Monaco.editor.ITextModel | null): string | null {
   if (!model) return null
   const uri = model.uri
   return uri.scheme === 'file' ? uri.fsPath : uri.toString()
 }
 
 function refreshMergeDecorations(
-  editor: monaco.editor.IStandaloneCodeEditor,
-  collection: monaco.editor.IEditorDecorationsCollection | null,
+  editor: Monaco.editor.IStandaloneCodeEditor,
+  collection: Monaco.editor.IEditorDecorationsCollection | null,
 ): void {
   if (!collection) return
   const model = editor.getModel()
@@ -30,11 +31,11 @@ function refreshMergeDecorations(
 
 export function MonacoEditor({ path, pane = 'main' }: { path: string | null; pane?: 'main' | 'side' }) {
   const hostRef = useRef<HTMLDivElement>(null)
-  const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null)
+  const editorRef = useRef<Monaco.editor.IStandaloneCodeEditor | null>(null)
   const autosaveRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const breakpointDecorations = useRef<monaco.editor.IEditorDecorationsCollection | null>(null)
-  const executionDecorations = useRef<monaco.editor.IEditorDecorationsCollection | null>(null)
-  const mergeDecorations = useRef<monaco.editor.IEditorDecorationsCollection | null>(null)
+  const breakpointDecorations = useRef<Monaco.editor.IEditorDecorationsCollection | null>(null)
+  const executionDecorations = useRef<Monaco.editor.IEditorDecorationsCollection | null>(null)
+  const mergeDecorations = useRef<Monaco.editor.IEditorDecorationsCollection | null>(null)
 
   const tabs = useFilesStore((state) => state.tabs)
   const reveal = useFilesStore((state) => state.reveal)

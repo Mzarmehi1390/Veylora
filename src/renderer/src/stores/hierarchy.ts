@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { getActiveEditor } from '../monaco/editor-ref'
 import { getModel } from '../monaco/model-registry'
 import { monaco } from '../monaco/runtime'
+import type * as Monaco from 'monaco-editor'
 import { useFilesStore } from './files'
 import { notify } from './notifications'
 
@@ -206,7 +207,7 @@ function rootNode(kind: HierarchyKind, path: string): HierarchyNode {
 export const useHierarchyStore = create<HierarchyState>()((set, get) => {
   async function prepare(
     kind: HierarchyKind,
-    model: monaco.editor.ITextModel,
+    model: Monaco.editor.ITextModel,
     line: number,
     column: number,
     path?: string,
