@@ -103,8 +103,9 @@ export function RemoteView() {
   }
 
   const handleDisconnect = async (): Promise<void> => {
-    if (root?.startsWith('ssh://')) {
-      await useWorkspaceStore.getState().close()
+    const workspace = useWorkspaceStore.getState()
+    if (workspace.roots.length > 0 && workspace.roots.every((item) => item.path.startsWith('ssh://'))) {
+      await workspace.close()
     }
     await useRemoteStore.getState().disconnect()
   }

@@ -177,9 +177,17 @@ export interface RecentFolder {
   lastOpened: number
 }
 
+export interface WorkspaceRoot {
+  path: string
+  name: string
+}
+
 export interface WorkspaceInfo {
   root: string
   name: string
+  roots?: WorkspaceRoot[]
+  activeRoot?: string | null
+  workspaceFile?: string | null
 }
 
 export interface RemoteProfile {
@@ -220,6 +228,7 @@ export interface RemoteStatus {
 export interface Bootstrap {
   recentFolders: RecentFolder[]
   lastFolder: string | null
+  lastWorkspace?: WorkspaceInfo | null
   settings: Settings
   version: string
   platform: string

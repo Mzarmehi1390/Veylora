@@ -37,7 +37,47 @@ export async function openFileDialog(): Promise<void> {
 }
 
 export async function openPath(path: string, line?: number, column?: number, preview = false): Promise<void> {
+  await useWorkspaceStore.getState().activateRootForPath(path)
   await useFilesStore.getState().open(path, { line, column, preview })
+}
+
+export async function createWorkspaceFile(): Promise<boolean> {
+  const state = useWorkspaceStore.getState()
+  if (state.roots.length === 0) {
+    notify.info('Open a folder first to create a workspace file.', 'Workspace')
+    return false
+  }
+  const safeName = (state.name || 'workspace').replace(/[\\/:*?"<>|]/g, '-')
+  const defaultPath =
+    state.root && !state.root.startsWith('ssh://')
+      ? joinPath(state.root, `${safeName}.veylora-workspace`)
+      : `${safeName}.veylora-workspace`
+  const filePath = await window.veylora.dialog.saveFile({
+    defaultPath,
+    filters: [{ name: 'Veylora Workspace', extensions: ['veylora-workspace'] }],
+  })
+  if (!filePath) return false
+  return state.createWorkspaceFile(filePath)
+}
+
+export async function openWorkspaceFile(): Promise<boolean> {
+  if (!(await confirmSaveAll())) return false
+  const filePath = await window.veylora.dialog.openFile()
+  if (!filePath) return false
+  const opened = await useWorkspaceStore.getState().open(filePath)
+  if (opened) useLayoutStore.getState().setSidebarView('explorer')
+  return opened
+}
+
+export async function addFolderToWorkspace(): Promise<boolean> {
+  if (useWorkspaceStore.getState().roots.length === 0) return openFolderDialog()
+  const folderPath = await window.veylora.dialog.openFolder()
+  if (!folderPath) return false
+  return useWorkspaceStore.getState().addRoot(folderPath)
+}
+
+export async function removeFolderFromWorkspace(folderPath: string): Promise<boolean> {
+  return useWorkspaceStore.getState().removeRoot(folderPath)
 }
 
 export async function savePath(path: string): Promise<boolean> {
@@ -366,7 +406,7 @@ export function runActiveFile(): void {
 }
 
 export function runNpmScript(script: string): void {
-  const root = useWorkspaceStore.getState().root
+  const root = useWorkspaceStore.getState().activeRoot ?? useWorkspaceStore.getState().root
   if (!root) return
   runInTerminal(root, `npm run ${script}`, `npm run ${script}`)
 }

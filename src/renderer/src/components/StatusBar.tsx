@@ -16,6 +16,7 @@ import { Icon } from './Icon'
 export function StatusBar() {
   const status = useGitStore((state) => state.status)
   const root = useWorkspaceStore((state) => state.root)
+  const activeRoot = useWorkspaceStore((state) => state.activeRoot ?? state.root)
   const problems = useProblemsStore((state) => state.items)
   const active = useFilesStore((state) => state.active)
   const tab = useFilesStore((state) => state.tabs.find((item) => item.path === active))
@@ -65,21 +66,21 @@ export function StatusBar() {
         </button>
       ) : null}
 
-      {root && status?.isRepo && status.behind > 0 ? (
+      {activeRoot && status?.isRepo && status.behind > 0 ? (
         <button
           className="status-item"
           title={`Pull ${status.behind} commit(s)`}
-          onClick={() => runInTerminal(root, 'git pull', 'git pull')}
+          onClick={() => runInTerminal(activeRoot, 'git pull', 'git pull')}
         >
           <Icon name="codicon-cloud-download" />
           {status.behind}
         </button>
       ) : null}
-      {root && status?.isRepo && status.ahead > 0 ? (
+      {activeRoot && status?.isRepo && status.ahead > 0 ? (
         <button
           className="status-item"
           title={`Push ${status.ahead} commit(s)`}
-          onClick={() => runInTerminal(root, 'git push', 'git push')}
+          onClick={() => runInTerminal(activeRoot, 'git push', 'git push')}
         >
           <Icon name="codicon-cloud-upload" />
           {status.ahead}

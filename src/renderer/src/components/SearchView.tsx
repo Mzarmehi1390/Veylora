@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { SearchResponse } from '@shared/types'
 import { fileVisual } from '../lib/file-icons'
 import { dirname, relativePath } from '../lib/path'
+import { workspaceDisplayPath } from '../lib/workspace-roots'
 import { openPath } from '../lib/actions'
 import { recordPerformanceMetrics } from '../lib/performance'
 import { notify } from '../stores/notifications'
@@ -11,6 +12,8 @@ import { Icon } from './Icon'
 
 export function SearchView() {
   const root = useWorkspaceStore((state) => state.root)
+  const roots = useWorkspaceStore((state) => state.roots)
+  const rootsKey = roots.map((item) => item.path).join('\u0000')
   const [query, setQuery] = useState('')
   const [replacement, setReplacement] = useState('')
   const [showReplace, setShowReplace] = useState(false)
@@ -26,7 +29,7 @@ export function SearchView() {
   const token = useRef(0)
 
   const run = async (): Promise<void> => {
-    if (!root || !query.trim()) {
+    if (roots.length === 0 || !query.trim()) {
       setResults(null)
       return
     }
@@ -74,15 +77,16 @@ export function SearchView() {
     const timer = setTimeout(() => void run(), 420)
     return () => clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, caseSensitive, wholeWord, isRegex, include, exclude, root])
+  }, [query, caseSensitive, wholeWord, isRegex, include, exclude, rootsKey])
 
   const relative = useMemo(
-    () => (path: string) => (root ? relativePath(root, path) : path),
-    [root],
+    () => (path: string) =>
+      roots.length > 1 ? workspaceDisplayPath(roots, path) : root ? relativePath(root, path) : path,
+    [root, roots],
   )
 
   const replaceAll = async (): Promise<void> => {
-    if (!root || !query || !results) return
+    if (roots.length === 0 || !query || !results) return
     const confirmed = await confirmDialog({
       title: 'Replace All',
       message: `Replace ${results.totalMatches} occurrence${results.totalMatches === 1 ? '' : 's'} across ${results.totalFiles} file${results.totalFiles === 1 ? '' : 's'}?`,
@@ -122,7 +126,7 @@ export function SearchView() {
     }
   }
 
-  if (!root) {
+  if (roots.length === 0) {
     return <div className="search-empty">Open a folder to search across files.</div>
   }
 

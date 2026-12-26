@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { AppInfo } from '@shared/types'
-import { openFileDialog, openFolderDialog, openFolder, newUntitledFile } from '../lib/actions'
+import { openFileDialog, openFolderDialog, openFolder, openWorkspaceFile, newUntitledFile } from '../lib/actions'
 import { showCommandPalette, showQuickOpen } from '../lib/commands'
 import { useLayoutStore } from '../stores/layout'
 import { useWorkspaceStore } from '../stores/workspace'
@@ -47,6 +47,9 @@ export function Welcome() {
           <button className="btn" onClick={() => void openFolderDialog()}>
             <Icon name="codicon-folder-opened" /> Open Folder
           </button>
+          <button className="btn" onClick={() => void openWorkspaceFile()}>
+            <Icon name="codicon-layout" /> Open Workspace…
+          </button>
           <button className="btn" onClick={() => useLayoutStore.getState().setSidebarView('remote')}>
             <Icon name="codicon-remote" /> Remote SSH
           </button>
@@ -75,7 +78,7 @@ export function Welcome() {
                       void useWorkspaceStore.getState().removeRecent(folder.path)
                     }}
                   >
-                    <Icon name="codicon-folder-opened" />
+                    <Icon name={folder.path.endsWith('.veylora-workspace') ? 'codicon-layout' : 'codicon-folder-opened'} />
                     <div style={{ minWidth: 0, flex: 1 }}>
                       <div className="name truncate">{folder.name}</div>
                       <div className="path truncate">{folder.path}</div>

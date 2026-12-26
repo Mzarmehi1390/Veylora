@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { closeAllTabs, closeTab, savePath } from '../lib/actions'
 import { runCommand } from '../lib/commands'
 import { fileVisual } from '../lib/file-icons'
-import { relativePath } from '../lib/path'
+import { findRootForPath, workspaceRelativePath } from '../lib/workspace-roots'
 import { useFilesStore } from '../stores/files'
 import { useLayoutStore } from '../stores/layout'
 import { useUiStore, type ContextItem } from '../stores/ui'
@@ -12,7 +12,7 @@ import { Icon } from './Icon'
 export function TabBar() {
   const tabs = useFilesStore((state) => state.tabs)
   const active = useFilesStore((state) => state.active)
-  const root = useWorkspaceStore((state) => state.root)
+  const roots = useWorkspaceStore((state) => state.roots)
   const scrollRef = useRef<HTMLDivElement>(null)
 
   const showTabMenu = (event: React.MouseEvent, path: string): void => {
@@ -58,12 +58,12 @@ export function TabBar() {
       },
       { separator: true },
       { label: 'Copy Path', icon: 'codicon-copy', action: () => void navigator.clipboard.writeText(path) },
-      ...(root
+      ...(findRootForPath(roots, path)
         ? [
             {
               label: 'Copy Relative Path',
               icon: 'codicon-copy',
-              action: () => void navigator.clipboard.writeText(relativePath(root, path)),
+              action: () => void navigator.clipboard.writeText(workspaceRelativePath(roots, path)),
             },
           ]
         : []),

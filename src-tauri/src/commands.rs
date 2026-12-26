@@ -31,7 +31,9 @@ use crate::state::AppState;
 use crate::tasks::{TaskDefinition, TaskRunInfo};
 use crate::terminal::{self, TerminalCreateOptions, TerminalEvent, TerminalInfo, TerminalProfile};
 use crate::window_state;
-use crate::workspace::{RecentFolder, WorkspaceInfo, WorkspaceStore};
+use crate::workspace::{
+    RecentFolder, WorkspaceInfo, WorkspaceRoot, WorkspaceStore,
+};
 
 const WINDOW_LABEL: &str = "main";
 const BACKGROUND: tauri::window::Color = tauri::window::Color(11, 13, 18, 255);
@@ -90,7 +92,7 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         launch_folder: Mutex::new(launch_folder),
         zoom_level: Mutex::new(0.0),
         index: WorkspaceIndex::new(),
-        watcher: Mutex::new(None),
+        watcher: Mutex::new(Vec::new()),
         terminals: Arc::new(Mutex::new(terminal::TerminalManager::new())),
         lsp: lsp_service,
         debug: debug_service,
@@ -301,7 +303,7 @@ fn lock_error(context: &str) -> String {
 
 fn stop_workspace_watching(state: &State<'_, AppState>) {
     if let Ok(mut guard) = state.watcher.lock() {
-        if let Some(watcher) = guard.take() {
+        for watcher in guard.drain(..) {
             watcher.stop();
         }
     }
@@ -533,10 +535,115 @@ pub async fn dialog_save_file(app: AppHandle, options: Option<SaveFileOptions>) 
 pub struct Bootstrap {
     recent_folders: Vec<RecentFolder>,
     last_folder: Option<String>,
+    last_workspace: Option<WorkspaceInfo>,
     settings: Value,
     version: String,
     platform: String,
     home: String,
+}
+
+async fn validate_workspace_roots(
+    state: &State<'_, AppState>,
+    roots: Vec<WorkspaceRoot>,
+) -> Result<Vec<WorkspaceRoot>, String> {
+    let mut validated: Vec<WorkspaceRoot> = Vec::new();
+    for root in roots {
+        let (path, name) = if crate::remote::is_virtual(&root.path) {
+            let service = state.remote.clone();
+            let requested = root.path.clone();
+            let normalized =
+                tauri::async_runtime::spawn_blocking(move || service.prepare_workspace(&requested))
+                    .await
+                    .map_err(|error| error.to_string())??;
+            let name = if root.name.trim().is_empty() {
+                crate::workspace::root_display_name(&normalized)
+            } else {
+                root.name.trim().to_string()
+            };
+            (normalized, name)
+        } else {
+            let path = PathBuf::from(root.path.trim());
+            let is_directory = std::fs::metadata(&path)
+                .map(|meta| meta.is_dir())
+                .unwrap_or(false);
+            if !is_directory {
+                return Err(format!("Folder does not exist: {}", root.path));
+            }
+            let resolved = std::path::absolute(&path)
+                .map_err(|error| error.to_string())?
+                .to_string_lossy()
+                .to_string();
+            let name = if root.name.trim().is_empty() {
+                crate::workspace::root_display_name(&resolved)
+            } else {
+                root.name.trim().to_string()
+            };
+            (resolved, name)
+        };
+        if !validated.iter().any(|entry| entry.path == path) {
+            validated.push(WorkspaceRoot { path, name });
+        }
+    }
+    if validated.is_empty() {
+        return Err("A workspace needs at least one folder.".to_string());
+    }
+    Ok(validated)
+}
+
+fn apply_workspace_runtime(
+    app: &AppHandle,
+    state: &State<'_, AppState>,
+    info: &WorkspaceInfo,
+    previous_roots: &[String],
+) -> Result<(), String> {
+    let new_paths: Vec<String> = info.roots.iter().map(|root| root.path.clone()).collect();
+    let had_remote = previous_roots
+        .iter()
+        .any(|root| crate::remote::is_virtual(root));
+    let has_remote = new_paths
+        .iter()
+        .any(|root| crate::remote::is_virtual(root));
+    if had_remote && !has_remote {
+        state.remote.disconnect();
+    }
+
+    emit_workspace(
+        app,
+        if info.roots.is_empty() {
+            None
+        } else {
+            Some(info.root.as_str())
+        },
+    );
+    state.lsp.reset();
+    stop_workspace_watching(state);
+    let local_roots: Vec<String> = new_paths
+        .iter()
+        .filter(|root| !crate::remote::is_virtual(root))
+        .cloned()
+        .collect();
+    let mut watchers = Vec::new();
+    for root in &local_roots {
+        if let Some(watcher) = crate::watcher::start(app, root) {
+            watchers.push(watcher);
+        }
+    }
+    if let Ok(mut guard) = state.watcher.lock() {
+        *guard = watchers;
+    }
+    state.index.reset(local_roots);
+
+    let settings = {
+        let mut store = state
+            .settings
+            .lock()
+            .map_err(|_| lock_error("Settings"))?;
+        store.set_workspace_root(Some(info.root.clone()));
+        store.get()
+    };
+    emit_settings(app, &settings);
+    state.extensions.sync_context(&settings, Some(&info.root));
+    Ok(())
 }
 
 #[tauri::command]
@@ -544,12 +651,16 @@ pub async fn workspace_bootstrap(
     app: AppHandle,
     state: State<'_, AppState>,
 ) -> Result<Bootstrap, String> {
-    let (recent_folders, last_folder) = {
+    let (recent_folders, last_folder, last_workspace) = {
         let workspace = state
             .workspace
             .lock()
             .map_err(|_| lock_error("Workspace state"))?;
-        (workspace.recent(), workspace.last_folder())
+        (
+            workspace.recent(),
+            workspace.last_folder(),
+            workspace.last_workspace(),
+        )
     };
     let settings = {
         let store = state
@@ -561,6 +672,7 @@ pub async fn workspace_bootstrap(
     Ok(Bootstrap {
         recent_folders,
         last_folder,
+        last_workspace,
         settings,
         version: app.package_info().version.to_string(),
         platform: platform_name().to_string(),
@@ -589,73 +701,187 @@ pub async fn workspace_open(
         }
     };
 
-    let previous_root = workspace_root_snapshot(&state);
-    let normalized_target = if crate::remote::is_virtual(&target) {
+    let previous_roots = workspace_roots_snapshot(&state);
+    let info = if crate::remote::is_virtual(&target) {
         let service = state.remote.clone();
         let requested = target.clone();
-        tauri::async_runtime::spawn_blocking(move || service.prepare_workspace(&requested))
-            .await
-            .map_err(|error| error.to_string())??
+        let normalized =
+            tauri::async_runtime::spawn_blocking(move || service.prepare_workspace(&requested))
+                .await
+                .map_err(|error| error.to_string())??;
+        let name = crate::workspace::root_display_name(&normalized);
+        let mut workspace = state
+            .workspace
+            .lock()
+            .map_err(|_| lock_error("Workspace state"))?;
+        workspace.open_remote(&normalized, &name)?
     } else {
-        target.clone()
+        let path = PathBuf::from(&target);
+        let is_file = std::fs::metadata(&path)
+            .map(|meta| meta.is_file())
+            .unwrap_or(false);
+        if is_file {
+            let file_path = std::path::absolute(&path)
+                .map_err(|error| error.to_string())?
+                .to_string_lossy()
+                .to_string();
+            let (name, roots) = crate::workspace::read_workspace_file(&file_path)?;
+            let roots = validate_workspace_roots(&state, roots).await?;
+            let mut workspace = state
+                .workspace
+                .lock()
+                .map_err(|_| lock_error("Workspace state"))?;
+            workspace.open_workspace(&file_path, &name, roots, None)?
+        } else {
+            let mut workspace = state
+                .workspace
+                .lock()
+                .map_err(|_| lock_error("Workspace state"))?;
+            workspace.open(&target)?
+        }
     };
+    apply_workspace_runtime(&app, &state, &info, &previous_roots)?;
+    Ok(Some(info))
+}
 
+#[tauri::command]
+pub async fn workspace_restore(
+    app: AppHandle,
+    state: State<'_, AppState>,
+) -> Result<Option<WorkspaceInfo>, String> {
+    let saved = {
+        let workspace = state
+            .workspace
+            .lock()
+            .map_err(|_| lock_error("Workspace state"))?;
+        workspace.last_workspace()
+    };
+    let Some(saved) = saved else {
+        return Ok(None);
+    };
+    let previous_roots = workspace_roots_snapshot(&state);
+    let info = if let Some(file_path) = saved.workspace_file.clone() {
+        if !Path::new(&file_path).is_file() {
+            return Err(format!("Workspace file no longer exists: {file_path}"));
+        }
+        let (name, roots) = crate::workspace::read_workspace_file(&file_path)?;
+        let roots = validate_workspace_roots(&state, roots).await?;
+        let mut workspace = state
+            .workspace
+            .lock()
+            .map_err(|_| lock_error("Workspace state"))?;
+        workspace.open_workspace(&file_path, &name, roots, saved.active_root.clone())?
+    } else {
+        let roots = if saved.roots.is_empty() {
+            vec![WorkspaceRoot {
+                path: saved.root.clone(),
+                name: saved.name.clone(),
+            }]
+        } else {
+            saved.roots.clone()
+        };
+        let roots = validate_workspace_roots(&state, roots).await?;
+        let mut workspace = state
+            .workspace
+            .lock()
+            .map_err(|_| lock_error("Workspace state"))?;
+        if roots.len() == 1 && crate::remote::is_virtual(&roots[0].path) {
+            workspace.open_remote(&roots[0].path, &roots[0].name)?
+        } else if roots.len() == 1 {
+            workspace.open(&roots[0].path)?
+        } else {
+            workspace.restore_roots(roots, saved.active_root.clone(), saved.name.clone())?
+        }
+    };
+    apply_workspace_runtime(&app, &state, &info, &previous_roots)?;
+    Ok(Some(info))
+}
+
+#[tauri::command]
+pub fn workspace_create_file(
+    state: State<'_, AppState>,
+    file_path: String,
+) -> Result<WorkspaceInfo, String> {
+    if crate::remote::is_virtual(&file_path) {
+        return Err("Workspace files must be saved on this device.".to_string());
+    }
+    let absolute = std::path::absolute(PathBuf::from(file_path.trim()))
+        .map_err(|error| error.to_string())?
+        .to_string_lossy()
+        .to_string();
+    let mut workspace = state
+        .workspace
+        .lock()
+        .map_err(|_| lock_error("Workspace state"))?;
+    workspace.save_as_workspace_file(&absolute)
+}
+
+#[tauri::command]
+pub async fn workspace_add_root(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    folder_path: String,
+) -> Result<WorkspaceInfo, String> {
+    let previous_roots = workspace_roots_snapshot(&state);
+    if previous_roots.is_empty() {
+        return Err("Open a folder first.".to_string());
+    }
+    let validated = validate_workspace_roots(
+        &state,
+        vec![WorkspaceRoot {
+            path: folder_path,
+            name: String::new(),
+        }],
+    )
+    .await?;
+    let root = validated
+        .into_iter()
+        .next()
+        .ok_or_else(|| "No folder was selected.".to_string())?;
     let info = {
         let mut workspace = state
             .workspace
             .lock()
             .map_err(|_| lock_error("Workspace state"))?;
-        if crate::remote::is_virtual(&normalized_target) {
-            let remote_path = crate::remote::remote_path_of(&normalized_target)
-                .unwrap_or_else(|| "/".to_string());
-            let name = remote_path
-                .trim_end_matches('/')
-                .rsplit('/')
-                .next()
-                .filter(|value| !value.is_empty())
-                .unwrap_or("/")
-                .to_string();
-            workspace.open_remote(&normalized_target, &name)?
-        } else {
-            workspace.open(&normalized_target)?
-        }
+        workspace.add_root(root)?
     };
-    emit_workspace(&app, Some(&info.root));
-    state.lsp.reset();
+    apply_workspace_runtime(&app, &state, &info, &previous_roots)?;
+    Ok(info)
+}
 
-    if let Some(previous) = previous_root {
-        if crate::remote::is_virtual(&previous) && !crate::remote::is_virtual(&info.root) {
-            state.remote.disconnect();
-        }
-    }
-
-    stop_workspace_watching(&state);
-    if crate::remote::is_virtual(&info.root) {
-        state.index.reset(None);
-    } else {
-        state.index.reset(Some(info.root.clone()));
-        let started_watcher = crate::watcher::start(&app, &info.root);
-        if let Ok(mut guard) = state.watcher.lock() {
-            *guard = started_watcher;
-        }
-    }
-
-    let settings = {
-        let mut store = state
-            .settings
+#[tauri::command]
+pub async fn workspace_remove_root(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    folder_path: String,
+) -> Result<WorkspaceInfo, String> {
+    let previous_roots = workspace_roots_snapshot(&state);
+    let info = {
+        let mut workspace = state
+            .workspace
             .lock()
-            .map_err(|_| lock_error("Settings"))?;
-        store.set_workspace_root(Some(info.root.clone()));
-        store.get()
+            .map_err(|_| lock_error("Workspace state"))?;
+        workspace.remove_root(&folder_path)?
     };
-    emit_settings(&app, &settings);
-    state.extensions.sync_context(&settings, Some(&info.root));
-    Ok(Some(info))
+    apply_workspace_runtime(&app, &state, &info, &previous_roots)?;
+    Ok(info)
+}
+
+#[tauri::command]
+pub fn workspace_set_active_root(
+    state: State<'_, AppState>,
+    folder_path: String,
+) -> Result<WorkspaceInfo, String> {
+    let mut workspace = state
+        .workspace
+        .lock()
+        .map_err(|_| lock_error("Workspace state"))?;
+    workspace.set_active_root(&folder_path)
 }
 
 #[tauri::command]
 pub async fn workspace_close(app: AppHandle, state: State<'_, AppState>) -> Result<(), String> {
-    let previous_root = workspace_root_snapshot(&state);
+    let previous_roots = workspace_roots_snapshot(&state);
     {
         let mut workspace = state
             .workspace
@@ -663,17 +889,16 @@ pub async fn workspace_close(app: AppHandle, state: State<'_, AppState>) -> Resu
             .map_err(|_| lock_error("Workspace state"))?;
         workspace.close();
     }
-    if previous_root
-        .as_deref()
-        .map(crate::remote::is_virtual)
-        .unwrap_or(false)
+    if previous_roots
+        .iter()
+        .any(|root| crate::remote::is_virtual(root))
     {
         state.remote.disconnect();
     }
     emit_workspace(&app, None);
     state.lsp.reset();
     stop_workspace_watching(&state);
-    state.index.reset(None);
+    state.index.reset(Vec::new());
 
     let settings = {
         let mut store = state
@@ -718,18 +943,25 @@ pub async fn workspace_remove_recent(
 
 #[tauri::command]
 pub async fn workspace_list_files(state: State<'_, AppState>) -> Result<Vec<String>, String> {
-    if let Some(root) = workspace_root_snapshot(&state) {
-        if crate::remote::is_virtual(&root) {
-            let service = state.remote.clone();
-            return tauri::async_runtime::spawn_blocking(move || service.list_files(&root))
-                .await
-                .map_err(|error| error.to_string())?;
-        }
+    let roots = workspace_roots_snapshot(&state);
+    if roots.is_empty() {
+        return Ok(Vec::new());
     }
     let index = state.index.clone();
-    tauri::async_runtime::spawn_blocking(move || index.list_files())
-        .await
-        .map_err(|error| error.to_string())
+    let service = state.remote.clone();
+    tauri::async_runtime::spawn_blocking(move || -> Result<Vec<String>, String> {
+        let mut files = index.list_files();
+        for root in roots {
+            if crate::remote::is_virtual(&root) {
+                files.extend(service.list_files(&root)?);
+            }
+        }
+        files.sort();
+        files.dedup();
+        Ok(files)
+    })
+    .await
+    .map_err(|error| error.to_string())?
 }
 
 /* -------------------------------------------------------------------------- */
@@ -793,23 +1025,37 @@ pub async fn search_run(
     state: State<'_, AppState>,
     options: SearchOptions,
 ) -> Result<SearchResponse, String> {
-    let root = {
-        let workspace = state
-            .workspace
-            .lock()
-            .map_err(|_| lock_error("Workspace state"))?;
-        workspace.root()
-    };
-    let Some(root) = root else {
+    let roots = workspace_roots_snapshot(&state);
+    if roots.is_empty() {
         return Ok(search::empty_response());
-    };
+    }
     let service = state.remote.clone();
-    tauri::async_runtime::spawn_blocking(move || {
-        if crate::remote::is_virtual(&root) {
-            service.search(&root, &options)
-        } else {
-            search::search(&root, &options)
+    tauri::async_runtime::spawn_blocking(move || -> Result<SearchResponse, String> {
+        let started = std::time::Instant::now();
+        let max_budget = options.max_results.unwrap_or(2000).max(1);
+        let mut combined = search::empty_response();
+        for root in roots {
+            if combined.total_matches >= max_budget {
+                combined.truncated = true;
+                break;
+            }
+            let mut part_options = options.clone();
+            part_options.max_results = Some(max_budget.saturating_sub(combined.total_matches));
+            let part = if crate::remote::is_virtual(&root) {
+                service.search(&root, &part_options)?
+            } else {
+                search::search(&root, &part_options)?
+            };
+            combined.truncated |= part.truncated;
+            combined.total_matches += part.total_matches;
+            combined.files.extend(part.files);
         }
+        combined
+            .files
+            .sort_by(|left, right| left.path.cmp(&right.path));
+        combined.total_files = combined.files.len();
+        combined.took_ms = started.elapsed().as_millis() as u64;
+        Ok(combined)
     })
     .await
     .map_err(|error| error.to_string())?
@@ -820,23 +1066,27 @@ pub async fn search_replace_all(
     state: State<'_, AppState>,
     options: SearchOptions,
 ) -> Result<ReplaceResponse, String> {
-    let root = {
-        let workspace = state
-            .workspace
-            .lock()
-            .map_err(|_| lock_error("Workspace state"))?;
-        workspace.root()
-    };
-    let Some(root) = root else {
+    let roots = workspace_roots_snapshot(&state);
+    if roots.is_empty() {
         return Ok(search::empty_replace_response());
-    };
+    }
     let service = state.remote.clone();
-    tauri::async_runtime::spawn_blocking(move || {
-        if crate::remote::is_virtual(&root) {
-            service.replace_all(&root, &options)
-        } else {
-            search::replace_all(&root, &options)
+    tauri::async_runtime::spawn_blocking(move || -> Result<ReplaceResponse, String> {
+        let mut files_changed = 0usize;
+        let mut replacements = 0usize;
+        for root in roots {
+            let part = if crate::remote::is_virtual(&root) {
+                service.replace_all(&root, &options)?
+            } else {
+                search::replace_all(&root, &options)?
+            };
+            files_changed += part.files_changed;
+            replacements += part.replacements;
         }
+        Ok(ReplaceResponse {
+            files_changed,
+            replacements,
+        })
     })
     .await
     .map_err(|error| error.to_string())?
@@ -1188,10 +1438,7 @@ where
     T: Send + 'static,
     F: FnOnce(Option<&str>) -> Result<T, String> + Send + 'static,
 {
-    let root = match state.workspace.lock() {
-        Ok(workspace) => workspace.root(),
-        Err(poisoned) => poisoned.into_inner().root(),
-    };
+    let root = workspace_active_root_snapshot(state);
     tauri::async_runtime::spawn_blocking(move || task(root.as_deref()))
         .await
         .map_err(|error| error.to_string())?
@@ -1520,6 +1767,20 @@ fn workspace_root_snapshot(state: &State<'_, AppState>) -> Option<String> {
     match state.workspace.lock() {
         Ok(workspace) => workspace.root(),
         Err(poisoned) => poisoned.into_inner().root(),
+    }
+}
+
+fn workspace_roots_snapshot(state: &State<'_, AppState>) -> Vec<String> {
+    match state.workspace.lock() {
+        Ok(workspace) => workspace.root_paths(),
+        Err(poisoned) => poisoned.into_inner().root_paths(),
+    }
+}
+
+fn workspace_active_root_snapshot(state: &State<'_, AppState>) -> Option<String> {
+    match state.workspace.lock() {
+        Ok(workspace) => workspace.active_root(),
+        Err(poisoned) => poisoned.into_inner().active_root(),
     }
 }
 

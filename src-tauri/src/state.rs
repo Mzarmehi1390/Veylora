@@ -31,8 +31,8 @@ pub struct AppState {
     pub zoom_level: Mutex<f64>,
     /// Incremental quick-open index of the open workspace.
     pub index: Arc<WorkspaceIndex>,
-    /// Recursive file watcher of the open workspace.
-    pub watcher: Mutex<Option<WorkspaceWatcher>>,
+    /// Recursive file watchers of the open workspace roots.
+    pub watcher: Mutex<Vec<WorkspaceWatcher>>,
     /// Native terminal sessions running in pty child processes.
     pub terminals: Arc<Mutex<TerminalManager>>,
     /// Language server processes and their JSON-RPC connections.

@@ -5,14 +5,17 @@ import { getModel, pathForModel } from '../monaco/model-registry'
 import { monaco } from '../monaco/runtime'
 import type * as Monaco from 'monaco-editor'
 import {
+  addFolderToWorkspace,
   closeAllTabs,
   closeTab,
   createEntry,
+  createWorkspaceFile,
   openFileDialog,
   openFolderDialog,
   openFolder,
   openPath,
   openSettingsJson,
+  openWorkspaceFile,
   runActiveFile,
   runNpmScript,
   saveActive,
@@ -30,6 +33,7 @@ import {
 } from './language-features'
 import { lspRangeToSerialized, uriToPath } from './lsp-edit'
 import { dirname, joinPath, relativePath, samePath } from './path'
+import { workspaceDisplayPath, workspaceRelativePath } from './workspace-roots'
 import { ensureSnippetFile, getSnippetsForLanguage } from './user-snippets'
 import { notify } from '../stores/notifications'
 import { useDebugStore } from '../stores/debug'
@@ -288,7 +292,8 @@ function lineQuickItems(query: string): QuickPickItem[] {
 
 function fileQuickItems(query: string): QuickPickItem[] {
   const state = useWorkspaceStore.getState()
-  if (!state.root) {
+  const roots = state.roots
+  if (roots.length === 0) {
     return [{ id: 'no-folder', label: 'Open a folder to search files by name', icon: 'codicon-folder-opened', run: () => undefined }]
   }
   const root = state.root
@@ -296,16 +301,36 @@ function fileQuickItems(query: string): QuickPickItem[] {
   const search = lineMatch ? lineMatch[1] : query
   const targetLine = lineMatch ? Number.parseInt(lineMatch[2], 10) : undefined
   const targetColumn = lineMatch?.[3] ? Number.parseInt(lineMatch[3], 10) : undefined
-  const files = fuzzyFilter(state.fileIndex, search, (path) => relativePath(root, path), 120)
+  const nameCounts = new Map<string, number>()
+  for (const path of state.fileIndex) {
+    const name = (path.split(/[\\/]/).pop() ?? path).toLowerCase()
+    nameCounts.set(name, (nameCounts.get(name) ?? 0) + 1)
+  }
+  const files = fuzzyFilter(
+    state.fileIndex,
+    search,
+    (path) => (roots.length > 1 ? workspaceDisplayPath(roots, path) : root ? relativePath(root, path) : path),
+    120,
+  )
   return files.map((path) => {
-    const name = path.split(/[\\/]/).pop() ?? path
+    const ownerRoot = state.rootForPath(path) ?? roots[0]
+    const relative = roots.length > 1 ? workspaceRelativePath(roots, path) : root ? relativePath(root, path) : path
+    const name = relative.split(/[\\/]/).pop() ?? relative
     const visual = fileVisual(name)
+    const duplicate = (nameCounts.get(name.toLowerCase()) ?? 0) > 1
+    const dir = relative.replace(/[\\/][^\\/]+$/, '')
+    const description =
+      roots.length > 1 && ownerRoot
+        ? `${ownerRoot.name}${dir && dir !== relative ? `/${dir}` : ''}`
+        : dir === relative
+          ? ''
+          : dir
     return {
       id: path,
-      label: name,
-      description: relativePath(root, path).replace(/[\\/][^\\/]+$/, ''),
+      label: duplicate && ownerRoot ? `${ownerRoot.name}/${name}` : name,
+      description,
       icon: visual.icon,
-      group: targetLine ? `Go to line ${targetLine}` : state.name,
+      group: targetLine ? `Go to line ${targetLine}` : ownerRoot?.name ?? state.name,
       keybinding: targetLine ? `:${targetLine}` : undefined,
       run: () => openPath(path, targetLine, targetColumn),
     }
@@ -665,7 +690,8 @@ export async function mergeBranch(): Promise<void> {
 }
 
 export async function pickNpmScript(): Promise<void> {
-  const root = useWorkspaceStore.getState().root
+  const workspace = useWorkspaceStore.getState()
+  const root = workspace.activeRoot ?? workspace.root
   if (!root) return
   try {
     const raw = await window.veylora.fs.readFile(joinPath(root, 'package.json'))
@@ -722,36 +748,58 @@ export async function pickTask(group?: 'build' | 'test'): Promise<void> {
 
 async function newFilePrompt(): Promise<void> {
   const state = useWorkspaceStore.getState()
-  if (!state.root) {
+  if (state.roots.length === 0) {
     notify.info('Open a folder first.')
     return
   }
   const active = useFilesStore.getState().active
-  const parent = active && !active.startsWith('untitled:') ? dirname(active) : state.root
+  const activeRoot = active && !active.startsWith('untitled:') ? state.rootForPath(active) : null
+  const targetRoot =
+    activeRoot ?? state.rootForPath(state.activeRoot) ?? state.roots[0]
+  if (!targetRoot) {
+    notify.info('Open a folder first.')
+    return
+  }
+  const parent = activeRoot && active ? dirname(active) : targetRoot.path
+  const relativeParent = workspaceRelativePath(state.roots, parent)
   const name = await promptDialog({
     title: 'New File',
-    message: `Create a file inside ${relativePath(state.root, parent) || state.name}`,
+    message: `Create a file inside ${relativeParent || targetRoot.name}`,
     placeholder: 'file.ts',
     confirmLabel: 'Create',
   })
-  if (name) await createEntry(parent, name, false)
+  if (name) {
+    await state.setActiveRoot(targetRoot.path)
+    await createEntry(parent, name, false)
+  }
 }
 
 async function newFolderPrompt(): Promise<void> {
   const state = useWorkspaceStore.getState()
-  if (!state.root) {
+  if (state.roots.length === 0) {
     notify.info('Open a folder first.')
     return
   }
   const active = useFilesStore.getState().active
-  const parent = active && !active.startsWith('untitled:') ? dirname(active) : state.root
+  const activeRoot = active && !active.startsWith('untitled:') ? state.rootForPath(active) : null
+  const targetRoot =
+    activeRoot ?? state.rootForPath(state.activeRoot) ?? state.roots[0]
+  if (!targetRoot) {
+    notify.info('Open a folder first.')
+    return
+  }
+  const parent = activeRoot && active ? dirname(active) : targetRoot.path
+  const relativeParent = workspaceRelativePath(state.roots, parent)
   const name = await promptDialog({
     title: 'New Folder',
-    message: `Create a folder inside ${relativePath(state.root, parent) || state.name}`,
+    message: `Create a folder inside ${relativeParent || targetRoot.name}`,
     placeholder: 'folder-name',
     confirmLabel: 'Create',
   })
-  if (name) await createEntry(parent, name, true)
+  if (name) {
+    await state.setActiveRoot(targetRoot.path)
+    await createEntry(parent, name, true)
+  }
 }
 
 export function toggleTerminal(): void {
@@ -804,9 +852,8 @@ export async function newTerminalWithProfile(): Promise<void> {
 }
 
 function terminalCwd(): string | null {
-  const active = useFilesStore.getState().active
-  if (active && !active.startsWith('untitled:')) return dirname(active)
-  return useWorkspaceStore.getState().root
+  const workspace = useWorkspaceStore.getState()
+  return workspace.activeRoot ?? workspace.root
 }
 
 function clearTerminal(): void {
@@ -909,6 +956,26 @@ function registerCore(): void {
   register({ id: 'file.newFolder', title: 'New Folder', category: 'File', icon: 'codicon-new-folder', run: newFolderPrompt })
   register({ id: 'file.openFile', title: 'Open File…', category: 'File', icon: 'codicon-go-to-file', keybinding: 'Ctrl+O', run: openFileDialog })
   register({ id: 'file.openFolder', title: 'Open Folder…', category: 'File', icon: 'codicon-folder-opened', keybinding: 'Ctrl+K Ctrl+O', run: openFolderDialog })
+  register({ id: 'workspace.createFile', title: 'Workspaces: Create Workspace File…', category: 'Workspaces', icon: 'codicon-save-as', run: createWorkspaceFile })
+  register({ id: 'workspace.openFile', title: 'Workspaces: Open Workspace File…', category: 'Workspaces', icon: 'codicon-folder-opened', run: openWorkspaceFile })
+  register({ id: 'workspace.addFolder', title: 'Workspaces: Add Folder to Workspace…', category: 'Workspaces', icon: 'codicon-add', run: addFolderToWorkspace })
+  register({
+    id: 'workspace.removeActiveFolder',
+    title: 'Workspaces: Remove Active Folder from Workspace',
+    category: 'Workspaces',
+    icon: 'codicon-close',
+    run: async () => {
+      const state = useWorkspaceStore.getState()
+      if (state.roots.length <= 1) {
+        notify.info('The workspace must keep at least one folder.', 'Workspace')
+        return
+      }
+      const active = state.activeRoot ?? state.root
+      if (!active) return
+      const { removeFolderFromWorkspace } = await import('./actions')
+      await removeFolderFromWorkspace(active)
+    },
+  })
   register({ id: 'file.openRecent', title: 'Open Recent…', category: 'File', icon: 'codicon-history', run: showRecent })
   register({ id: 'file.save', title: 'Save', category: 'File', icon: 'codicon-save', keybinding: 'Ctrl+S', run: saveActive })
   register({ id: 'file.saveAs', title: 'Save As…', category: 'File', icon: 'codicon-save-as', keybinding: 'Ctrl+Shift+S', run: saveAs })

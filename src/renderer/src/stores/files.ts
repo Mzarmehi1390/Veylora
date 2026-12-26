@@ -538,7 +538,8 @@ export const useFilesStore = create<FilesState>((set, get) => ({
   },
 
   persistSession() {
-    const root = useWorkspaceStore.getState().root
+    const workspace = useWorkspaceStore.getState()
+    const root = workspace.workspaceFile ?? workspace.root
     const key = `veylora.session:${root ?? 'none'}`
     const tabs = get()
       .tabs.filter((tab) => !isUntitled(tab.path) && !tab.path.startsWith('webview:'))

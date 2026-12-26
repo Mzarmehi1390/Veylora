@@ -28,7 +28,7 @@ export function SourceControlView() {
   const busy = useGitStore((state) => state.busy)
   const stashes = useGitStore((state) => state.stashes)
   const log = useGitStore((state) => state.log)
-  const root = useWorkspaceStore((state) => state.root)
+  const root = useWorkspaceStore((state) => state.activeRoot ?? state.root)
   const [message, setMessage] = useState('')
   const [generatingMessage, setGeneratingMessage] = useState(false)
   const [stagedOpen, setStagedOpen] = useState(true)

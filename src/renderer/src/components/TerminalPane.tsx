@@ -17,17 +17,11 @@ export function TerminalPane({ visible }: { visible: boolean }) {
   const sessions = useTerminalStore((state) => state.sessions)
   const activeId = useTerminalStore((state) => state.activeId)
   const splitId = useTerminalStore((state) => state.splitId)
-  const root = useWorkspaceStore((state) => state.root)
-  const activeFile = useFilesStore((state) => state.active)
+  const root = useWorkspaceStore((state) => state.activeRoot ?? state.root)
   const splitSession = splitId ? sessions.find((session) => session.id === splitId) : undefined
   const activeSession = sessions.find((session) => session.id === activeId) ?? sessions[0]
 
-  const cwd = (() => {
-    if (activeFile && !activeFile.startsWith('untitled:') && dirname(activeFile) !== activeFile) {
-      return dirname(activeFile)
-    }
-    return root
-  })()
+  const cwd = root
 
   useEffect(() => {
     if (!visible) return
@@ -299,7 +293,8 @@ function parsePathToken(raw: string): Omit<PathLink, 'index'> | null {
 }
 
 async function openTerminalPath(link: PathLink): Promise<void> {
-  const root = useWorkspaceStore.getState().root
+  const workspace = useWorkspaceStore.getState()
+  const root = workspace.activeRoot ?? workspace.root
   const active = useFilesStore.getState().active
   const base = active && !active.startsWith('untitled:') ? dirname(active) : root
   const isAbsolute = /^[A-Za-z]:[\\/]/.test(link.path) || /^[\\/]/.test(link.path) || link.path.startsWith('\\\\')

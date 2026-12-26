@@ -9,7 +9,7 @@ const MAX_INDEX_DEPTH: usize = 18;
 const MAX_INDEX_FILES: usize = 40_000;
 
 struct IndexState {
-    root: Option<String>,
+    roots: Vec<String>,
     files: Vec<String>,
     set: HashSet<String>,
     building: bool,
@@ -17,8 +17,9 @@ struct IndexState {
     pending: Vec<String>,
 }
 
-/// Incremental quick-open index: a workspace is walked once in the background,
-/// then kept in sync from watcher events and Veylora's own file operations.
+/// Incremental quick-open index: each workspace root is walked once in the
+/// background, then kept in sync from watcher events and Veylora's own file
+/// operations.
 pub struct WorkspaceIndex {
     state: Mutex<IndexState>,
     ready: Condvar,
@@ -28,7 +29,7 @@ impl WorkspaceIndex {
     pub fn new() -> Arc<Self> {
         Arc::new(Self {
             state: Mutex::new(IndexState {
-                root: None,
+                roots: Vec::new(),
                 files: Vec::new(),
                 set: HashSet::new(),
                 building: false,
@@ -39,28 +40,35 @@ impl WorkspaceIndex {
         })
     }
 
-    /// Switches the index to a new workspace. The walk runs on a background
-    /// thread; changes reported while it runs are queued and applied when it
-    /// finishes.
-    pub fn reset(self: &Arc<Self>, root: Option<String>) {
+    /// Switches the index to a new set of local roots. The walk runs on a
+    /// background thread; changes reported while it runs are queued and
+    /// applied when it finishes.
+    pub fn reset(self: &Arc<Self>, roots: Vec<String>) {
         let generation = {
             let mut state = lock(&self.state);
             state.generation += 1;
             let generation = state.generation;
-            state.root = root.clone();
+            state.roots = roots.clone();
             state.files.clear();
             state.set.clear();
             state.pending.clear();
-            state.building = root.is_some();
+            state.building = !roots.is_empty();
             generation
         };
-        let Some(root) = root else {
+        if roots.is_empty() {
             self.ready.notify_all();
             return;
-        };
+        }
         let index = Arc::clone(self);
         std::thread::spawn(move || {
-            let files = fs_ops::list_files(&root);
+            let mut files = Vec::new();
+            for root in &roots {
+                files.extend(fs_ops::list_files(root));
+                if files.len() >= MAX_INDEX_FILES {
+                    files.truncate(MAX_INDEX_FILES);
+                    break;
+                }
+            }
             let pending = {
                 let mut state = lock(&index.state);
                 if state.generation != generation {
@@ -94,7 +102,7 @@ impl WorkspaceIndex {
     pub fn apply_paths(self: &Arc<Self>, paths: &[String]) {
         {
             let mut state = lock(&self.state);
-            if state.root.is_none() {
+            if state.roots.is_empty() {
                 return;
             }
             if state.building {
@@ -110,10 +118,18 @@ impl WorkspaceIndex {
     fn apply_path(self: &Arc<Self>, path: &str) {
         let root = {
             let state = lock(&self.state);
-            match state.root.clone() {
-                Some(root) if !state.building => root,
-                _ => return,
+            if state.building {
+                return;
             }
+            let candidate = Path::new(path);
+            state
+                .roots
+                .iter()
+                .find(|root| candidate.strip_prefix(Path::new(root.as_str())).is_ok())
+                .cloned()
+        };
+        let Some(root) = root else {
+            return;
         };
         let candidate = Path::new(path);
         let Ok(relative) = candidate.strip_prefix(Path::new(&root)) else {
@@ -131,7 +147,7 @@ impl WorkspaceIndex {
             Ok(meta) if meta.is_file() => {
                 if component_count <= MAX_INDEX_DEPTH + 1 {
                     let mut state = lock(&self.state);
-                    if state.root.as_deref() == Some(root.as_str()) {
+                    if state.roots.iter().any(|entry| entry == &root) {
                         add_file(&mut state, path);
                     }
                 }
@@ -140,7 +156,7 @@ impl WorkspaceIndex {
                 if component_count <= MAX_INDEX_DEPTH {
                     let files = fs_ops::list_files(path);
                     let mut state = lock(&self.state);
-                    if state.root.as_deref() == Some(root.as_str()) {
+                    if state.roots.iter().any(|entry| entry == &root) {
                         for file in files {
                             add_file(&mut state, &file);
                         }
@@ -149,7 +165,7 @@ impl WorkspaceIndex {
             }
             _ => {
                 let mut state = lock(&self.state);
-                if state.root.as_deref() == Some(root.as_str()) {
+                if state.roots.iter().any(|entry| entry == &root) {
                     remove_under(&mut state, path);
                 }
             }

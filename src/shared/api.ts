@@ -106,6 +106,11 @@ export interface VeyloraApi {
   workspace: {
     bootstrap(): Promise<Bootstrap>
     open(path?: string): Promise<WorkspaceInfo | null>
+    restore(): Promise<WorkspaceInfo | null>
+    createFile(filePath: string): Promise<WorkspaceInfo>
+    addRoot(folderPath: string): Promise<WorkspaceInfo>
+    removeRoot(folderPath: string): Promise<WorkspaceInfo>
+    setActiveRoot(folderPath: string): Promise<WorkspaceInfo>
     close(): Promise<void>
     getRoot(): Promise<string | null>
     recent(): Promise<RecentFolder[]>

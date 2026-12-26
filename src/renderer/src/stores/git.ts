@@ -49,7 +49,8 @@ export const useGitStore = create<GitStore>((set, get) => ({
   log: [],
 
   async refresh() {
-    if (!useWorkspaceStore.getState().root) {
+    const workspace = useWorkspaceStore.getState()
+    if (!(workspace.activeRoot ?? workspace.root)) {
       set({ status: null, loading: false, branches: EMPTY_BRANCHES, stashes: [], log: [] })
       return
     }
@@ -279,8 +280,8 @@ window.veylora.git.onChanged(() => {
 })
 
 useWorkspaceStore.subscribe((state, previous) => {
-  if (state.root !== previous.root) {
-    if (state.root) void useGitStore.getState().refresh()
+  if (state.activeRoot !== previous.activeRoot || state.root !== previous.root) {
+    if (state.activeRoot ?? state.root) void useGitStore.getState().refresh()
     else
       useGitStore.setState({
         status: null,

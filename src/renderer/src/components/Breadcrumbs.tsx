@@ -1,5 +1,6 @@
 import { fileVisual } from '../lib/file-icons'
 import { joinPath } from '../lib/path'
+import { findRootForPath } from '../lib/workspace-roots'
 import { useFilesStore } from '../stores/files'
 import { useLayoutStore } from '../stores/layout'
 import { useWorkspaceStore } from '../stores/workspace'
@@ -14,21 +15,23 @@ interface Segment {
 export function Breadcrumbs() {
   const active = useFilesStore((state) => state.active)
   const tab = useFilesStore((state) => state.tabs.find((item) => item.path === active))
-  const root = useWorkspaceStore((state) => state.root)
+  const roots = useWorkspaceStore((state) => state.roots)
   const workspaceName = useWorkspaceStore((state) => state.name)
 
   if (!active || !tab) return null
 
   const segments: Segment[] = []
+  const activeRoot = active.startsWith('untitled:') ? null : findRootForPath(roots, active)
 
-  if (active.startsWith('untitled:') || !root) {
+  if (active.startsWith('untitled:') || !activeRoot) {
     segments.push({ label: tab.name, path: active, isDirectory: false })
   } else {
+    const root = activeRoot.path
     const prefix = root.replace(/\\/g, '/').replace(/\/+$/, '')
     const normalized = active.replace(/\\/g, '/')
     if (normalized.toLowerCase().startsWith(`${prefix.toLowerCase()}/`)) {
       const relative = normalized.slice(prefix.length + 1)
-      segments.push({ label: workspaceName || root.split(/[\\/]/).pop() || root, path: root, isDirectory: true })
+      segments.push({ label: activeRoot.name || workspaceName || root, path: root, isDirectory: true })
       let current = root
       for (const part of relative.split('/').filter(Boolean)) {
         current = joinPath(current, part)

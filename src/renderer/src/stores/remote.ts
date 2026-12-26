@@ -3,6 +3,7 @@ import type { RemoteProfile, RemoteProfileInput, RemoteStatus } from '@shared/ty
 import { notify } from './notifications'
 import { useWorkspaceStore } from './workspace'
 import { useGitStore } from './git'
+import { sameWorkspacePath } from '../lib/workspace-roots'
 
 interface RemoteStore {
   profiles: RemoteProfile[]
@@ -29,7 +30,8 @@ async function reloadRemoteWorkspace(status: RemoteStatus): Promise<void> {
   const root = status.root
   if (!root) return
   const workspace = useWorkspaceStore.getState()
-  if (workspace.root !== root) {
+  const knownRoot = workspace.roots.some((entry) => sameWorkspacePath(entry.path, root))
+  if (workspace.root !== root && !knownRoot) {
     await workspace.open(root)
   } else {
     void workspace.refreshIndex()

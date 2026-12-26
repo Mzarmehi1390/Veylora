@@ -222,6 +222,11 @@ const api: VeyloraApi = {
   workspace: {
     bootstrap: () => invoke('workspace_bootstrap'),
     open: (path) => invoke('workspace_open', { folderPath: path ?? null }),
+    restore: () => invoke('workspace_restore'),
+    createFile: (filePath) => invoke('workspace_create_file', { filePath }),
+    addRoot: (folderPath) => invoke('workspace_add_root', { folderPath }),
+    removeRoot: (folderPath) => invoke('workspace_remove_root', { folderPath }),
+    setActiveRoot: (folderPath) => invoke('workspace_set_active_root', { folderPath }),
     close: () => invoke<void>('workspace_close'),
     getRoot: () => invoke<string | null>('workspace_get_root'),
     recent: () => invoke('workspace_recent'),

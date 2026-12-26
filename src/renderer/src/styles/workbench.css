@@ -5035,6 +5035,58 @@ hr {
   border-left: 2px solid rgba(215, 186, 125, 0.6);
 }
 
+/* ------------------------------- multi-root -------------------------------- */
+.root-section + .root-section {
+  border-top: 1px solid var(--border);
+  margin-top: 4px;
+  padding-top: 4px;
+}
+
+.tree-row.root-row {
+  height: auto;
+  min-height: 36px;
+  padding-top: 3px;
+  padding-bottom: 3px;
+  gap: 6px;
+}
+
+.root-label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.25;
+}
+
+.root-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.root-path {
+  font-size: 10px;
+  color: var(--text-faint);
+  font-family: var(--mono-font);
+}
+
+.root-row .root-remove {
+  width: 18px;
+  height: 18px;
+  opacity: 0;
+  flex: none;
+}
+
+.root-row:hover .root-remove,
+.root-row.selected .root-remove {
+  opacity: 1;
+}
+
+.root-empty {
+  padding: 6px 14px;
+  font-size: 11px;
+}
+
 /* ------------------------------- remote ssh -------------------------------- */
 .remote-view {
   display: flex;

@@ -1,14 +1,33 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { FileEntry, GitChangeStatus } from '@shared/types'
-import { createEntry, deleteEntry, moveEntryToDir, openFolderDialog, openPath, renameEntry } from '../lib/actions'
+import type { FileEntry, GitChangeStatus, WorkspaceRoot } from '@shared/types'
+import {
+  addFolderToWorkspace,
+  closeFolder,
+  createEntry,
+  createWorkspaceFile,
+  deleteEntry,
+  moveEntryToDir,
+  openFolderDialog,
+  openPath,
+  openWorkspaceFile,
+  removeFolderFromWorkspace,
+  renameEntry,
+} from '../lib/actions'
 import { fileVisual } from '../lib/file-icons'
-import { basename, dirname, isInside, joinPath } from '../lib/path'
+import { dirname, isInside, joinPath } from '../lib/path'
+import {
+  findRootForPath,
+  isPathInRoot,
+  sameWorkspacePath,
+  workspaceRelativePath,
+} from '../lib/workspace-roots'
 import { useFilesStore } from '../stores/files'
 import { useGitStore } from '../stores/git'
 import { useLayoutStore } from '../stores/layout'
 import { useSettingsStore } from '../stores/settings'
 import { useUiStore, type ContextItem } from '../stores/ui'
 import { useWorkspaceStore } from '../stores/workspace'
+import { useTerminalStore } from '../stores/terminal'
 import { Icon } from './Icon'
 
 interface Editing {
@@ -30,9 +49,13 @@ const STATUS_LETTER: Record<GitChangeStatus, string> = {
 
 export function ExplorerView() {
   const root = useWorkspaceStore((state) => state.root)
+  const roots = useWorkspaceStore((state) => state.roots)
+  const activeRoot = useWorkspaceStore((state) => state.activeRoot)
   const workspaceName = useWorkspaceStore((state) => state.name)
+  const workspaceFile = useWorkspaceStore((state) => state.workspaceFile)
   const [entries, setEntries] = useState<Record<string, FileEntry[]>>({})
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
+  const [collapsedRoots, setCollapsedRoots] = useState<Set<string>>(new Set())
   const [selected, setSelected] = useState<string | null>(null)
   const [editing, setEditing] = useState<Editing | null>(null)
   const [dragOver, setDragOver] = useState<string | null>(null)
@@ -40,6 +63,12 @@ export function ExplorerView() {
   const autoReveal = useSettingsStore((state) => state.settings.autoReveal)
   const gitStatus = useGitStore((state) => state.status)
   const loadVersion = useRef(0)
+
+  const multiRoot = roots.length > 1 || Boolean(workspaceFile)
+  const rootsKey = useMemo(() => roots.map((item) => item.path).join('\u0000'), [roots])
+  const expansionKey = workspaceFile ?? root ?? 'none'
+  const activeRootPath =
+    roots.find((item) => sameWorkspacePath(item.path, activeRoot ?? ''))?.path ?? root
 
   const changes = useMemo(() => {
     const map = new Map<string, GitChangeStatus>()
@@ -59,26 +88,27 @@ export function ExplorerView() {
   useEffect(() => {
     setEntries({})
     setExpanded(new Set())
+    setCollapsedRoots(new Set())
     setSelected(null)
     setEditing(null)
-    if (!root) return
-    void loadDir(root)
+    if (roots.length === 0) return
+    for (const item of roots) void loadDir(item.path)
     try {
-      const saved = localStorage.getItem(`veylora.expanded:${root}`)
+      const saved = localStorage.getItem(`veylora.expanded:${workspaceFile ?? root}`)
       if (saved) setExpanded(new Set(JSON.parse(saved) as string[]))
     } catch {
       /* Ignore malformed state. */
     }
-  }, [root, loadDir])
+  }, [rootsKey, workspaceFile, root, loadDir])
 
   useEffect(() => {
     if (!root) return
     try {
-      localStorage.setItem(`veylora.expanded:${root}`, JSON.stringify([...expanded]))
+      localStorage.setItem(`veylora.expanded:${expansionKey}`, JSON.stringify([...expanded]))
     } catch {
       /* Ignore storage errors. */
     }
-  }, [expanded, root])
+  }, [expanded, root, expansionKey])
 
   useEffect(() => {
     for (const dir of expanded) {
@@ -87,7 +117,7 @@ export function ExplorerView() {
   }, [expanded, entries, loadDir])
 
   useEffect(() => {
-    if (!root) return
+    if (roots.length === 0) return
     let timer: ReturnType<typeof setTimeout> | null = null
     let pending = new Set<string>()
     const unsubscribe = window.veylora.fs.onChanged((paths) => {
@@ -101,13 +131,16 @@ export function ExplorerView() {
         pending = new Set()
         const version = ++loadVersion.current
         void (async () => {
-          const keys = new Set([root, ...Object.keys(entries)])
+          const keys = new Set<string>([...roots.map((item) => item.path), ...Object.keys(entries)])
           for (const dir of dirs) {
-            if (isInside(root, dir)) keys.add(dir)
-            else if (isInside(dir, root)) keys.add(root)
+            if (roots.some((item) => isPathInRoot(item.path, dir))) keys.add(dir)
+            else if (roots.some((item) => isPathInRoot(dir, item.path))) {
+              for (const item of roots) keys.add(item.path)
+            }
           }
           for (const dir of keys) {
-            if (dir === root || expanded.has(dir) || dirs.has(dir)) {
+            const isRoot = roots.some((item) => sameWorkspacePath(item.path, dir))
+            if (isRoot || expanded.has(dir) || dirs.has(dir)) {
               if (version === loadVersion.current) await loadDir(dir)
             }
           }
@@ -118,17 +151,26 @@ export function ExplorerView() {
       unsubscribe()
       if (timer) clearTimeout(timer)
     }
-  }, [root, entries, expanded, loadDir])
+  }, [rootsKey, entries, expanded, loadDir])
 
   useEffect(() => {
-    if (!root || !autoReveal || !active || active.startsWith('untitled:')) return
-    if (!isInside(root, active)) return
-    const parts = active.slice(root.length).split(/[\\/]/).filter(Boolean)
+    if (!autoReveal || !active || active.startsWith('untitled:')) return
+    const activeRoot = findRootForPath(roots, active)
+    if (!activeRoot) return
+    const rootPath = activeRoot.path
+    const parts = active.slice(rootPath.length).split(/[\\/]/).filter(Boolean)
     const ancestors: string[] = []
-    let current = root
+    let current = rootPath
     for (let i = 0; i < parts.length - 1; i += 1) {
       current = joinPath(current, parts[i])
       ancestors.push(current)
+    }
+    if (collapsedRoots.has(rootPath)) {
+      setCollapsedRoots((previous) => {
+        const next = new Set(previous)
+        next.delete(rootPath)
+        return next
+      })
     }
     if (ancestors.length > 0) {
       setExpanded((previous) => {
@@ -141,23 +183,60 @@ export function ExplorerView() {
     setTimeout(() => {
       document.getElementById(`tree-row-${encodeURIComponent(active)}`)?.scrollIntoView({ block: 'nearest' })
     }, 80)
-  }, [active, root, autoReveal])
+  }, [active, rootsKey, autoReveal])
 
-  const startCreate = (isDirectory: boolean): void => {
-    if (!root) return
-    const baseDir = selected
-      ? (() => {
-          const entry = findEntry(entries, selected)
-          return entry?.isDirectory ? selected : dirname(selected)
-        })()
-      : root
+  const activateRoot = (path: string): void => {
+    void useWorkspaceStore.getState().setActiveRoot(path)
+  }
+
+  const toggleRootCollapsed = (path: string): void => {
+    setCollapsedRoots((previous) => {
+      const next = new Set(previous)
+      if (next.has(path)) next.delete(path)
+      else next.add(path)
+      return next
+    })
+  }
+
+  const expandRoot = (path: string): void => {
+    setCollapsedRoots((previous) => {
+      if (!previous.has(path)) return previous
+      const next = new Set(previous)
+      next.delete(path)
+      return next
+    })
+  }
+
+  const startCreate = (isDirectory: boolean, targetPath?: string): void => {
+    const targetRoot =
+      (targetPath ? findRootForPath(roots, targetPath) : null) ??
+      findRootForPath(roots, selected) ??
+      findRootForPath(roots, activeRoot) ??
+      roots[0]
+    if (!targetRoot) return
+    let baseDir = targetPath ?? targetRoot.path
+    if (!targetPath && selected) {
+      const entry = findEntry(entries, selected)
+      if (entry) baseDir = entry.isDirectory ? selected : dirname(selected)
+      else if (roots.some((item) => sameWorkspacePath(item.path, selected))) baseDir = selected
+      else if (isPathInRoot(targetRoot.path, selected)) baseDir = dirname(selected)
+    }
+    const baseRoot = findRootForPath(roots, baseDir) ?? targetRoot
+    activateRoot(baseRoot.path)
+    expandRoot(baseRoot.path)
     setExpanded((previous) => new Set(previous).add(baseDir))
     setEditing({ mode: 'create', parent: baseDir, name: '', isDirectory })
-    if (baseDir !== root && !(baseDir in entries)) void loadDir(baseDir)
+    if (baseDir !== baseRoot.path && !(baseDir in entries)) void loadDir(baseDir)
   }
 
   const startRename = (entry: FileEntry): void => {
-    setEditing({ mode: 'rename', parent: dirname(entry.path), path: entry.path, name: entry.name, isDirectory: entry.isDirectory })
+    setEditing({
+      mode: 'rename',
+      parent: dirname(entry.path),
+      path: entry.path,
+      name: entry.name,
+      isDirectory: entry.isDirectory,
+    })
   }
 
   const submitEditing = async (value: string): Promise<void> => {
@@ -186,13 +265,32 @@ export function ExplorerView() {
   const showContextMenu = (event: React.MouseEvent, entry: FileEntry | null): void => {
     event.preventDefault()
     event.stopPropagation()
-    const target = entry ?? (root ? ({ path: root, isDirectory: true } as FileEntry) : null)
+    const fallbackRoot =
+      roots.find((item) => sameWorkspacePath(item.path, activeRoot ?? '')) ?? roots[0]
+    const target =
+      entry ??
+      (fallbackRoot ? ({ path: fallbackRoot.path, isDirectory: true } as FileEntry) : null)
     if (!target) return
+    const targetRoot = findRootForPath(roots, target.path) ?? fallbackRoot
     const parent = target.isDirectory ? target.path : dirname(target.path)
     if (entry) setSelected(entry.path)
     const items: ContextItem[] = [
-      { label: 'New File…', icon: 'codicon-new-file', action: () => { setEditing({ mode: 'create', parent, name: '', isDirectory: false }) } },
-      { label: 'New Folder…', icon: 'codicon-new-folder', action: () => { setEditing({ mode: 'create', parent, name: '', isDirectory: true }) } },
+      {
+        label: 'New File…',
+        icon: 'codicon-new-file',
+        action: () => {
+          if (targetRoot) activateRoot(targetRoot.path)
+          setEditing({ mode: 'create', parent, name: '', isDirectory: false })
+        },
+      },
+      {
+        label: 'New Folder…',
+        icon: 'codicon-new-folder',
+        action: () => {
+          if (targetRoot) activateRoot(targetRoot.path)
+          setEditing({ mode: 'create', parent, name: '', isDirectory: true })
+        },
+      },
       { separator: true },
       ...(entry
         ? [
@@ -206,8 +304,7 @@ export function ExplorerView() {
         label: 'Copy Relative Path',
         icon: 'codicon-copy',
         action: () => {
-          if (!root) return
-          const rel = target.path.replace(root, '').replace(/^[\\/]/, '')
+          const rel = workspaceRelativePath(roots, target.path)
           void navigator.clipboard.writeText(rel)
         },
       },
@@ -222,9 +319,9 @@ export function ExplorerView() {
             return
           }
           useLayoutStore.getState().setPanelTab('terminal')
-          void import('../stores/terminal').then(({ useTerminalStore }) =>
-            useTerminalStore.getState().create(target.isDirectory ? target.path : dirname(target.path)),
-          )
+          void useTerminalStore
+            .getState()
+            .create(target.isDirectory ? target.path : dirname(target.path))
         },
       },
       { label: 'Refresh', icon: 'codicon-refresh', action: () => void loadDir(parent) },
@@ -232,11 +329,106 @@ export function ExplorerView() {
     useUiStore.getState().openContextMenu(event.clientX, event.clientY, items)
   }
 
+  const showRootMenu = (event: React.MouseEvent, item: WorkspaceRoot): void => {
+    event.preventDefault()
+    event.stopPropagation()
+    activateRoot(item.path)
+    const items: ContextItem[] = [
+      {
+        label: 'New File…',
+        icon: 'codicon-new-file',
+        action: () => {
+          expandRoot(item.path)
+          setEditing({ mode: 'create', parent: item.path, name: '', isDirectory: false })
+        },
+      },
+      {
+        label: 'New Folder…',
+        icon: 'codicon-new-folder',
+        action: () => {
+          expandRoot(item.path)
+          setEditing({ mode: 'create', parent: item.path, name: '', isDirectory: true })
+        },
+      },
+      { separator: true },
+      {
+        label: 'Open in Integrated Terminal',
+        icon: 'codicon-terminal',
+        action: () => {
+          useLayoutStore.getState().setPanelTab('terminal')
+          void useTerminalStore.getState().create(item.path)
+        },
+      },
+      { label: 'Copy Path', icon: 'codicon-copy', action: () => void window.veylora.fs.copyPath(item.path) },
+      { label: 'Reveal in File Explorer', icon: 'codicon-go-to-file', action: () => void window.veylora.fs.reveal(item.path) },
+      { separator: true },
+      {
+        label: 'Remove Folder from Workspace',
+        icon: 'codicon-close',
+        danger: true,
+        disabled: roots.length <= 1,
+        action: () => void removeFolderFromWorkspace(item.path),
+      },
+    ]
+    useUiStore.getState().openContextMenu(event.clientX, event.clientY, items)
+  }
+
+  const showWorkspaceMenu = (x: number, y: number): void => {
+    const items: ContextItem[] = [
+      {
+        label: 'Create Workspace File…',
+        icon: 'codicon-save-as',
+        action: () => void createWorkspaceFile(),
+      },
+      {
+        label: 'Open Workspace File…',
+        icon: 'codicon-folder-opened',
+        action: () => void openWorkspaceFile(),
+      },
+      { separator: true },
+      {
+        label: 'Add Folder to Workspace…',
+        icon: 'codicon-add',
+        action: () => void addFolderToWorkspace(),
+      },
+      {
+        label: 'Remove Active Folder from Workspace',
+        icon: 'codicon-close',
+        danger: true,
+        disabled: roots.length <= 1 || !activeRootPath,
+        action: () => {
+          if (activeRootPath) void removeFolderFromWorkspace(activeRootPath)
+        },
+      },
+      { separator: true },
+      {
+        label: 'Refresh',
+        icon: 'codicon-refresh',
+        action: () => {
+          for (const item of roots) void loadDir(item.path)
+          for (const dir of Object.keys(entries)) void loadDir(dir)
+        },
+      },
+      {
+        label: 'Collapse Folders',
+        icon: 'codicon-collapse-all',
+        action: () => {
+          setExpanded(new Set())
+          setCollapsedRoots(new Set(roots.map((item) => item.path)))
+          setEditing(null)
+        },
+      },
+      { separator: true },
+      { label: 'Close Workspace', icon: 'codicon-close-all', action: () => void closeFolder() },
+    ]
+    useUiStore.getState().openContextMenu(x, y, items)
+  }
+
   const onDrop = async (event: React.DragEvent, targetDir: string): Promise<void> => {
     event.preventDefault()
     setDragOver(null)
     const source = event.dataTransfer.getData('text/veylora-path')
-    if (!source || !root) return
+    if (!source) return
     if (source === targetDir || isInside(source, targetDir)) return
     if (dirname(source) === targetDir) return
     await moveEntryToDir(source, targetDir)
@@ -244,7 +436,7 @@ export function ExplorerView() {
     await loadDir(dirname(source))
   }
 
-  if (!root) {
+  if (roots.length === 0 || !root) {
     return (
       <div className="explorer-view">
         <div className="explorer-empty">
@@ -253,93 +445,224 @@ export function ExplorerView() {
           <button className="btn primary block" onClick={openFolderDialog}>
             <Icon name="codicon-folder-opened" /> Open Folder
           </button>
+          <div style={{ height: 8 }} />
+          <button className="btn block" onClick={() => void openWorkspaceFile()}>
+            <Icon name="codicon-layout" /> Open Workspace File…
+          </button>
         </div>
       </div>
     )
   }
 
+  const handleIconAction = (index: number): void => {
+    if (index === 0) startCreate(false)
+    else if (index === 1) startCreate(true)
+    else if (index === 2) void addFolderToWorkspace()
+    else if (index === 3) {
+      for (const item of roots) void loadDir(item.path)
+      for (const dir of Object.keys(entries)) void loadDir(dir)
+    } else if (index === 4) {
+      setExpanded(new Set())
+      setCollapsedRoots(new Set(roots.map((item) => item.path)))
+      setEditing(null)
+    }
+  }
+
+  const renderTreeRow = (entry: FileEntry, depth: number, ownerRoot: string) => (
+    <TreeRow
+      key={entry.path}
+      entry={entry}
+      depth={depth}
+      entries={entries}
+      expanded={expanded}
+      selected={selected}
+      editing={editing}
+      dragOver={dragOver}
+      changes={changes}
+      onToggle={(path) =>
+        setExpanded((previous) => {
+          const next = new Set(previous)
+          if (next.has(path)) next.delete(path)
+          else next.add(path)
+          return next
+        })
+      }
+      onSelect={(path) => {
+        setSelected(path)
+        activateRoot(ownerRoot)
+      }}
+      onOpen={(path, preview) => {
+        activateRoot(ownerRoot)
+        const files = useFilesStore.getState()
+        void files.open(path, { preview })
+        if (!preview) files.pin(path)
+      }}
+      onContextMenu={showContextMenu}
+      onStartRename={startRename}
+      onEditingCancel={() => setEditing(null)}
+      onEditingSubmit={submitEditing}
+      onDragOver={setDragOver}
+      onDrop={onDrop}
+    />
+  )
+
   return (
-    <div className="explorer-view" onContextMenu={(event) => !(event.target as HTMLElement).closest('.tree-row') && showContextMenu(event, null)}>
-      <div className="workspace-name">
-        <span className="truncate" title={root}>{workspaceName || root}</span>
+    <div
+      className="explorer-view"
+      onContextMenu={(event) =>
+        !(event.target as HTMLElement).closest('.tree-row') && showContextMenu(event, null)
+      }
+    >
+      <div
+        className="workspace-name"
+        onContextMenu={(event) => {
+          event.preventDefault()
+          event.stopPropagation()
+          showWorkspaceMenu(event.clientX, event.clientY)
+        }}
+      >
+        <span className="truncate" title={workspaceFile ?? root}>
+          {workspaceName || root}
+        </span>
+        {multiRoot ? <Icon name="codicon-layout" size={12} style={{ color: 'var(--text-faint)' }} /> : null}
         <span className="grow" />
-        {(['codicon-new-file', 'codicon-new-folder', 'codicon-refresh', 'codicon-collapse-all'] as const).map((icon, index) => (
-          <button
-            key={icon}
-            className="icon-btn"
-            title={['New File', 'New Folder', 'Refresh', 'Collapse Folders'][index]}
-            onClick={(event) => {
-              event.stopPropagation()
-              if (index === 0) startCreate(false)
-              else if (index === 1) startCreate(true)
-              else if (index === 2) {
-                for (const dir of Object.keys(entries)) void loadDir(dir)
-                void loadDir(root)
-              } else {
-                setExpanded(new Set())
-                setEditing(null)
+        {(['codicon-new-file', 'codicon-new-folder', 'codicon-folder-opened', 'codicon-refresh', 'codicon-collapse-all'] as const).map(
+          (icon, index) => (
+            <button
+              key={icon}
+              className="icon-btn"
+              title={
+                ['New File', 'New Folder', 'Add Folder to Workspace', 'Refresh', 'Collapse Folders'][index]
               }
-            }}
-          >
-            <Icon name={icon} size={14} />
-          </button>
-        ))}
+              onClick={(event) => {
+                event.stopPropagation()
+                handleIconAction(index)
+              }}
+            >
+              <Icon name={icon} size={14} />
+            </button>
+          ),
+        )}
+        <button
+          className="icon-btn"
+          title="Workspace Actions"
+          onClick={(event) => {
+            event.stopPropagation()
+            const rect = event.currentTarget.getBoundingClientRect()
+            showWorkspaceMenu(rect.left, rect.bottom + 4)
+          }}
+        >
+          <Icon name="codicon-ellipsis" size={14} />
+        </button>
       </div>
       <div
         className="sidebar-content"
         onDragOver={(event) => {
           event.preventDefault()
-          setDragOver(root)
+          if (activeRootPath) setDragOver(activeRootPath)
         }}
-        onDragLeave={() => setDragOver((value) => (value === root ? null : value))}
-        onDrop={(event) => void onDrop(event, root)}
+        onDragLeave={() => setDragOver((value) => (value === activeRootPath ? null : value))}
+        onDrop={(event) => {
+          if (activeRootPath) void onDrop(event, activeRootPath)
+        }}
       >
         <div className="tree">
-          {editing?.mode === 'create' && editing.parent === root ? (
-            <InlineEditor
-              depth={0}
-              isDirectory={editing.isDirectory}
-              initial=""
-              onCancel={() => setEditing(null)}
-              onSubmit={submitEditing}
-            />
-          ) : null}
-          {(entries[root] ?? []).map((entry) => (
-            <TreeRow
-              key={entry.path}
-              entry={entry}
-              depth={0}
-              entries={entries}
-              expanded={expanded}
-              selected={selected}
-              editing={editing}
-              dragOver={dragOver}
-              changes={changes}
-              onToggle={(path) =>
-                setExpanded((previous) => {
-                  const next = new Set(previous)
-                  if (next.has(path)) next.delete(path)
-                  else next.add(path)
-                  return next
-                })
-              }
-              onSelect={setSelected}
-              onOpen={(path, preview) => {
-                const files = useFilesStore.getState()
-                void files.open(path, { preview })
-                if (!preview) files.pin(path)
-              }}
-              onContextMenu={showContextMenu}
-              onStartRename={startRename}
-              onEditingCancel={() => setEditing(null)}
-              onEditingSubmit={submitEditing}
-              onDragOver={setDragOver}
-              onDrop={onDrop}
-            />
-          ))}
-          {(entries[root] ?? []).length === 0 && !editing ? (
-            <div className="explorer-empty">This folder is empty. Create a file to get started.</div>
-          ) : null}
+          {multiRoot ? (
+            roots.map((item) => {
+              const collapsed = collapsedRoots.has(item.path)
+              const isActive = sameWorkspacePath(item.path, activeRoot ?? '')
+              return (
+                <div key={item.path} className="root-section">
+                  <div
+                    className={`tree-row root-row ${isActive ? 'selected active-root' : ''} ${
+                      dragOver === item.path ? 'drop-target' : ''
+                    }`}
+                    style={{ paddingLeft: 6 }}
+                    title={item.path}
+                    onClick={() => {
+                      activateRoot(item.path)
+                      toggleRootCollapsed(item.path)
+                    }}
+                    onContextMenu={(event) => showRootMenu(event, item)}
+                    onDragOver={(event) => {
+                      event.preventDefault()
+                      event.stopPropagation()
+                      setDragOver(item.path)
+                    }}
+                    onDragLeave={() => setDragOver((value) => (value === item.path ? null : value))}
+                    onDrop={(event) => {
+                      event.stopPropagation()
+                      void onDrop(event, item.path)
+                    }}
+                  >
+                    <span
+                      className={`tree-twistie ${collapsed ? '' : 'expanded'}`}
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        activateRoot(item.path)
+                        toggleRootCollapsed(item.path)
+                      }}
+                    >
+                      <Icon name="codicon-chevron-right" />
+                    </span>
+                    <span className="tree-icon" style={{ color: isActive ? 'var(--accent-strong)' : 'var(--text-dim)' }}>
+                      <Icon name="codicon-folder-opened" />
+                    </span>
+                    <span className="root-label">
+                      <span className="root-name truncate">{item.name}</span>
+                      <span className="root-path truncate">{item.path}</span>
+                    </span>
+                    {roots.length > 1 ? (
+                      <button
+                        className="icon-btn root-remove"
+                        title="Remove Folder from Workspace"
+                        onClick={(event) => {
+                          event.stopPropagation()
+                          void removeFolderFromWorkspace(item.path)
+                        }}
+                      >
+                        <Icon name="codicon-close" size={12} />
+                      </button>
+                    ) : null}
+                  </div>
+                  {!collapsed ? (
+                    <div className="root-children">
+                      {editing?.mode === 'create' && editing.parent === item.path ? (
+                        <InlineEditor
+                          depth={0}
+                          isDirectory={editing.isDirectory}
+                          initial=""
+                          onCancel={() => setEditing(null)}
+                          onSubmit={submitEditing}
+                        />
+                      ) : null}
+                      {(entries[item.path] ?? []).map((entry) => renderTreeRow(entry, 0, item.path))}
+                      {(entries[item.path] ?? []).length === 0 &&
+                      !(editing?.mode === 'create' && editing.parent === item.path) ? (
+                        <div className="explorer-empty root-empty">This folder is empty.</div>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </div>
+              )
+            })
+          ) : (
+            <>
+              {editing?.mode === 'create' && editing.parent === root ? (
+                <InlineEditor
+                  depth={0}
+                  isDirectory={editing.isDirectory}
+                  initial=""
+                  onCancel={() => setEditing(null)}
+                  onSubmit={submitEditing}
+                />
+              ) : null}
+              {(entries[root] ?? []).map((entry) => renderTreeRow(entry, 0, root))}
+              {(entries[root] ?? []).length === 0 && !editing ? (
+                <div className="explorer-empty">This folder is empty. Create a file to get started.</div>
+              ) : null}
+            </>
+          )}
         </div>
       </div>
     </div>
