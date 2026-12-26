@@ -314,7 +314,7 @@ pub fn services_snapshot(state: &AppState) -> Vec<Value> {
     let watcher = state
         .watcher
         .lock()
-        .map(|guard| guard.is_some())
+        .map(|guard| !guard.is_empty())
         .unwrap_or(false);
     let terminals = state
         .terminals
